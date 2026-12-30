@@ -83,12 +83,14 @@ async function lookup(c,x){
 let S={v:'home'},hype=0,leak=0,wrong=[];
 const mult=()=>hype>=75?3:hype>=40?2:1;
 function setLang(l){L=LANGS[l]?l:'en';document.documentElement.lang=L;document.documentElement.dir=U().rtl?'rtl':'ltr';sv.lang=L;store();S={v:'home'};show();sync()}
+// Nom du thème enregistré avec la partie : absent des parties jouées avant l'arrivée des thèmes
+const themeOf=d=>SEMAINE[jour(d)][0][L];
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x??'';return e};
 function show(){
  const u=U();for(const v of['home','play','res','end'])$(v).hidden=S.v!==v;
  if(S.v==='home'){
-  const d=dayNo();$('tag').textContent=u.tag;$('bday').textContent=sv.d[L]?.day===d?u.seen:u.day+' : '+SEMAINE[jour(d)][0][L];
-  $('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const b=el('li',j===jour(d)?'now':''),w=new Date(Date.UTC(2026,11,28+j)).toLocaleDateString(u.loc,{weekday:'short',timeZone:'UTC'});b.append(el('small','',w),el('b','',n[L]));return b}));
+  const d=dayNo(),done=sv.d[L]?.day===d,on=!done||sv.d[L].th===themeOf(d);$('tag').textContent=u.tag;$('bday').textContent=done?u.seen:u.day+' : '+themeOf(d);
+  $('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const b=el('li',on&&j===jour(d)?'now':''),w=new Date(Date.UTC(2026,11,28+j)).toLocaleDateString(u.loc,{weekday:'short',timeZone:'UTC'});b.append(el('small','',w),el('b','',n[L]));return b}));
   $('rules').innerHTML=u.rules.map(r=>'<li>'+r+'</li>').join('');
   $('tiers').replaceChildren(...u.tiers.map((t,i)=>el('span','t'+i,t+' '+fmt(PTS[i]))));
   $('ll').textContent=u.lang;$('how').textContent=u.how;$('lang').value=L;
@@ -108,7 +110,7 @@ function show(){
   $('next').textContent=S.i+1<S.qs.length?u.next:u.fin;
  }
  if(S.v==='end'){
-  $('et').textContent=S.day!=null?u.day+' #'+S.day+' : '+SEMAINE[jour(S.day)][0][L]:u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];
+  $('et').textContent=S.day!=null?u.day+' #'+S.day+(S.th?' : '+S.th:''):u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];
   $('rec').replaceChildren(...S.hist.map((h,i)=>{const l=el('li'),d=el('div');const z=parse(S.qs[i]);l.append(el('span','',z.c.q+(z.con?' · '+conText(z.con):'')),el('b','','+'+fmt(h.gain)));d.append(...h.got.map(g=>el('i','t'+g.t,g.n+' +'+fmt(g.p))));l.append(d);if(h.ex?.length)l.append(el('p','',U().also+h.ex.join(L==='ar'?'، ':', ')+'.'));return l}));
   $('miss').hidden=!S.no?.length;$('miss').textContent=S.no?.length?u.miss+S.no.join(' • '):'';$('copy').textContent=u.copy;$('again').textContent=u.again;
  }
@@ -118,7 +120,7 @@ function start(){
  if(sv.d[L]?.day===d){S=JSON.parse(JSON.stringify(sv.d[L]));show();return}
  const qs=remoteDay?.d===d?remoteDay.q:daily(d);
  (sv.seen[L]||=[]).push(...qs);store();
- S={v:'play',day:d,qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
+ S={v:'play',day:d,th:themeOf(d),qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
 }
 function ask(){leak=0;wrong=[];S.v='play';S.got=[];S.left=SEC;$('a').value='';$('say').textContent='';show();scrollTo(0,0);$('a').focus({preventScroll:true})}
 function finish(){
@@ -158,7 +160,7 @@ $('next').onclick=()=>{if(S.v!=='res')return;if(S.i+1<S.qs.length){S.i++;ask()}e
 $('bday').onclick=()=>start();
 $('again').onclick=()=>{S={v:'home'};show();scrollTo(0,0)};
 $('lang').replaceChildren(...Object.entries(LANGS).map(([k,v])=>{const o=el('option','',v.name);o.value=k;return o}));$('lang').onchange=e=>setLang(e.target.value);
-$('copy').onclick=async()=>{const u=U(),t='MAX AURA '+(S.day!=null?'#'+S.day+' '+SEMAINE[jour(S.day)][0][L]:'')+' '+L.toUpperCase()+'\n'+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'0').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
+$('copy').onclick=async()=>{const u=U(),t='MAX AURA '+(S.day!=null?'#'+S.day+(S.th?' '+S.th:''):'')+' '+L.toUpperCase()+'\n'+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'0').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
  try{await navigator.clipboard.writeText(t);$('copy').textContent=u.copied}catch{$('copy').textContent=u.cfail}};
 // --- Sons synthétisés, coupables avec le bouton
 let ac=null;const tone=(f,t,d,v=.05,type='sawtooth',f2=f)=>{const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(v,n+.012);a.gain.setValueAtTime(v,n+d*.7);a.gain.linearRampToValueAtTime(0,n+d);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d+.02)};
