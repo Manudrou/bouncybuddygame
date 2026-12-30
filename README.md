@@ -25,6 +25,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `data.js` | Questions et réponses |
 | `more.js` | Réponses de niche ajoutées à chaque question |
 | `cult.js` | Thèmes de culture pop et wikis consultés en direct |
+| `themes.js`, `themes2.js` | Thèmes simples : pays, films, animaux, sports... |
 | `config.js` | Adresse de la base du suivi mondial |
 | `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
 | `game.js` | Règles, jauge, scores et animation de la foule |

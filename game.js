@@ -7,7 +7,7 @@ let L='en';
 const cache={};
 function cats(lang){
  if(cache[lang])return cache[lang];
- const mk=(q,s,x={})=>{const m=new Map(),items=[];const T=s.split('|');for(const t in x)T[t]=(T[t]?T[t]+',':'')+x[t];T.forEach((t,ti)=>t.split(',').forEach(x=>{const vs=x.split('/'),v=vs.map(y=>y.replace('~',''));const had=m.get(norm(v[0]));if(had){v.forEach(k=>{const n=norm(k);if(!m.has(n))m.set(n,{it:had.it,k})});return}const f=vs.findIndex(y=>y[0]==='~'),it={id:items.length,k0:v[0],t:ti,n:lang==='fr'&&f>0?v[f]:v[0]};items.push(it);v.forEach(k=>{const n=norm(k);if(!m.has(n))m.set(n,{it,k})})}));return{q,m,items}};
+ const mk=(q,s,x={})=>{const loc=typeof s==='function';if(loc)s=s(lang);const m=new Map(),items=[];const T=s.split('|');for(const t in x)T[t]=(T[t]?T[t]+',':'')+x[t];T.forEach((t,ti)=>t.split(',').forEach(x=>{const vs=x.split('/'),v=vs.map(y=>y.replace('~',''));const had=m.get(norm(v[0]));if(had){v.forEach(k=>{const n=norm(k);if(!m.has(n))m.set(n,{it:had.it,k})});return}const f=vs.findIndex(y=>y[0]==='~'),it={id:items.length,k0:v[0],t:ti,n:(loc||lang==='fr')&&f>0?v[f]:v[0]};items.push(it);v.forEach(k=>{const n=norm(k);if(!m.has(n))m.set(n,{it,k})})}));return{q,m,items,loc}};
  const c=[];for(const[p,l]of[['c',CULT.map(x=>[x[0][lang],x[1]])],['g',GAMES.map((x,i)=>[x[0][lang],x[1],MORE.g[i]])],['m',MEMES.map((x,i)=>[x[0][lang],x[1],MORE.m[i]])],['l',LOCAL[lang].map((x,i)=>[...x,MORE.l[lang]?.[i]])]])l.forEach((x,i)=>c.push({...mk(...x),p,cid:p+i}));
  for(const x of c)if(x.cid==='m3'||x.cid==='m0')RISK.split(',').forEach(y=>{const v=y.split('/');if(x.m.has(norm(v[0])))return;const it={id:x.items.length,k0:v[0],t:1,n:v[0],risk:1};x.items.push(it);v.forEach(k=>x.m.has(norm(k))||x.m.set(norm(k),{it,k:v[0]}))});c.by=Object.fromEntries(c.map(x=>[x.cid,x]));return cache[lang]=c}
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
@@ -99,7 +99,7 @@ function show(){
  }
  if(S.v==='play'){
   const{c,con}=parse(S.qs[S.i]);$('qn').textContent=u.q(S.i+1,S.qs.length);$('q').textContent=c.q;$('con').textContent=conText(con);$('con').hidden=!con;$('sc').textContent=fmt(S.score)+AU();
-  $('hint').textContent=c.p!=='l'||L==='hi'?u.latin:'';$('hint').hidden=!$('hint').textContent;$('a').placeholder=u.ph;$('a').setAttribute('aria-label',u.ph);$('skip').textContent=u.skip;
+  $('hint').textContent=L==='hi'||(c.p!=='l'&&!c.loc)?u.latin:'';$('hint').hidden=!$('hint').textContent;$('a').placeholder=u.ph;$('a').setAttribute('aria-label',u.ph);$('skip').textContent=u.skip;
   $('got').replaceChildren(...S.got.map(g=>el('span','t'+g.t,g.n+' +'+fmt(g.p))).reverse());
  }
  if(S.v==='res'){
