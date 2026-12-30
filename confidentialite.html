@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bouncy Buddy : confidentialité / privacy</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Baloo+Bhaijaan+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;color-scheme:light;background:#bf5a3c;color:#111;font:600 17px/1.5 "Baloo 2","Baloo Bhaijaan 2",system-ui,sans-serif}
+body{margin:0;color-scheme:light;background:#bf5a3c;color:#111;font:600 17px/1.5 "Baloo 2",system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:16px;display:grid;gap:14px}
 .card{background:#fff;border-radius:22px;padding:22px;overflow-wrap:anywhere}
 h1{font-size:clamp(32px,9vw,48px);line-height:1;margin:0 0 8px;font-weight:800}h2{font-size:20px;line-height:1.2;margin:20px 0 4px;font-weight:800}p{margin:0}.small{font-size:15px;color:#5c4a42}
@@ -18,7 +18,7 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 </head>
 <body>
 <main>
-<select id="lang" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português (Brasil)</option><option value="hi">हिन्दी</option><option value="ar">العربية</option></select>
+<select id="lang" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português (Brasil)</option></select>
 <section class="card" id="fr" lang="fr">
 <h1>Confidentialité</h1>
 <p class="small">Dernière mise à jour : 30 décembre 2026</p>
@@ -28,6 +28,8 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <p>Google transmet ton adresse courriel, ton nom, ta photo et ton identifiant Google. Ils servent à te reconnaître et ne sont jamais montrés aux autres joueurs. Tu choisis un nom d'utilisateur, et nous gardons la date de ce choix. Nous gardons aussi tes parties (date, langue, questions, réponses acceptées, score), ta série, ton record, ton aura par jour, ton avatar et tes statistiques, pour les retrouver sur tous tes appareils. Nous ne voyons jamais ton mot de passe.</p>
 <h2>Classement mondial</h2>
 <p>Il est facultatif et demande un compte. Si tu y entres, tout le monde peut voir ton nom d'utilisateur, ton avatar, ton aura totale et ton rang. Nous gardons aussi tes pièces et tes achats. « Quitter le classement » efface ta place tout de suite, et supprimer ton compte l'efface aussi.</p>
+<h2>Statistiques anonymes</h2>
+<p>Pour équilibrer les questions et ajouter les réponses qui manquent, le jeu envoie après chaque question le thème, la langue, le score, les réponses acceptées et les mots refusés. Nous gardons seulement des compteurs, sans nom, sans compte et sans lien avec toi. Évite donc d’écrire des informations personnelles dans tes réponses.</p>
 <h2>Où sont les données</h2>
 <p>Le compte et le progrès sont chez Supabase, notre hébergeur de base de données. Chaque joueur peut lire seulement ses propres données. Les responsables du jeu peuvent y accéder pour le faire fonctionner. Supabase peut aussi garder des journaux techniques, comme l'adresse IP.</p>
 <h2>Autres services</h2>
@@ -51,6 +53,8 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <p>Google sends us your email address, name, photo and Google ID. They are used to recognize you and are never shown to other players. You pick a username, and we keep the date of that choice. We also keep your games (date, language, questions, accepted answers, score), streak, best score, daily aura, avatar and stats, so you can find them on all your devices. We never see your password.</p>
 <h2>World leaderboard</h2>
 <p>It's optional and requires an account. If you join, everyone can see your username, avatar, total aura and rank. We also keep your coins and purchases. “Leave the leaderboard” erases your spot right away, and deleting your account erases it too.</p>
+<h2>Anonymous statistics</h2>
+<p>To balance the questions and add missing answers, the game sends the theme, language, score, accepted answers and refused words after each question. We only keep counters, with no name, no account and no link to you. So please avoid typing personal information in your answers.</p>
 <h2>Where the data is</h2>
 <p>Accounts and progress are stored with Supabase, our database host. Each player can only read their own data. The people running the game can access it to keep it working. Supabase may also keep technical logs, such as IP addresses.</p>
 <h2>Other services</h2>
@@ -74,6 +78,8 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <p>Google nos envía tu correo, tu nombre, tu foto y tu identificador de Google. Sirven para reconocerte y nunca se muestran a otros jugadores. Tú eliges un nombre de usuario, y guardamos la fecha de esa elección. También guardamos tus partidas (fecha, idioma, preguntas, respuestas aceptadas, puntaje), tu racha, tu récord, tu aura de cada día, tu avatar y tus estadísticas, para que los encuentres en todos tus dispositivos. Nunca vemos tu contraseña.</p>
 <h2>Clasificación mundial</h2>
 <p>Es opcional y requiere una cuenta. Si entras, todos pueden ver tu nombre de usuario, tu avatar, tu aura total y tu puesto. También guardamos tus monedas y tus compras. «Salir de la clasificación» borra tu lugar de inmediato, y eliminar tu cuenta también lo borra.</p>
+<h2>Estadísticas anónimas</h2>
+<p>Para equilibrar las preguntas y añadir las respuestas que faltan, el juego envía después de cada pregunta el tema, el idioma, la puntuación, las respuestas aceptadas y las palabras rechazadas. Solo guardamos contadores, sin nombre, sin cuenta y sin relación contigo. Evita escribir información personal en tus respuestas.</p>
 <h2>Dónde están los datos</h2>
 <p>Las cuentas y el progreso están en Supabase, que aloja nuestra base de datos. Cada jugador solo puede leer sus propios datos. Los responsables del juego pueden acceder a ellos para que funcione. Supabase también puede guardar registros técnicos, como la dirección IP.</p>
 <h2>Otros servicios</h2>
@@ -97,6 +103,8 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <p>O Google nos envia seu e-mail, seu nome, sua foto e seu identificador do Google. Eles servem para reconhecer você e nunca são mostrados a outros jogadores. Você escolhe um nome de usuário, e guardamos a data dessa escolha. Também guardamos suas partidas (data, idioma, perguntas, respostas aceitas, pontuação), sua sequência, seu recorde, sua aura de cada dia, seu avatar e suas estatísticas, para você encontrar tudo em todos os seus aparelhos. Nunca vemos sua senha.</p>
 <h2>Ranking mundial</h2>
 <p>É opcional e exige uma conta. Se você participar, todo mundo pode ver seu nome de usuário, seu avatar, sua aura total e sua posição. Também guardamos suas moedas e compras. “Sair do ranking” apaga seu lugar na hora, e excluir sua conta também o apaga.</p>
+<h2>Estatísticas anônimas</h2>
+<p>Para equilibrar as perguntas e adicionar as respostas que faltam, o jogo envia depois de cada pergunta o tema, o idioma, a pontuação, as respostas aceitas e as palavras recusadas. Guardamos só contadores, sem nome, sem conta e sem ligação com você. Evite escrever informações pessoais nas suas respostas.</p>
 <h2>Onde ficam os dados</h2>
 <p>As contas e o progresso ficam no Supabase, que hospeda nosso banco de dados. Cada jogador só pode ler os próprios dados. Os responsáveis pelo jogo podem acessá-los para mantê-lo funcionando. O Supabase também pode guardar registros técnicos, como o endereço IP.</p>
 <h2>Outros serviços</h2>
@@ -110,52 +118,6 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <h2>Dúvidas?</h2>
 <p>Escreva para <a href="mailto:bouncybuddygame@gmail.com" dir="ltr">bouncybuddygame@gmail.com</a>. Se você escrever, o Google (Gmail) guarda seu endereço e sua mensagem, e Claude, uma inteligência artificial da Anthropic, ajuda a gente a ler e responder. Uma pessoa aprova cada resposta.</p>
 <a class="retour" href="./">Voltar ao jogo</a>
-</section>
-<section class="card" id="hi" lang="hi">
-<h1>प्राइवेसी</h1>
-<p class="small">आखिरी अपडेट: 30 दिसंबर 2026</p>
-<h2>बिना अकाउंट</h2>
-<p>तुम्हारी स्ट्रीक, बेस्ट स्कोर, aura, अवतार, आँकड़े और पिछला गेम तुम्हारे ब्राउज़र में ही रहते हैं। ये हमें नहीं मिलते।</p>
-<h2>Google अकाउंट के साथ</h2>
-<p>Google हमें तुम्हारा ईमेल, नाम, फोटो और Google ID भेजता है। इनसे हम तुम्हें पहचानते हैं, और ये दूसरे खिलाड़ियों को कभी नहीं दिखते। तुम एक यूज़रनेम चुनते हो, और हम चुनने की तारीख रखते हैं। हम तुम्हारे गेम (तारीख, भाषा, सवाल, सही जवाब, स्कोर), स्ट्रीक, बेस्ट स्कोर, हर दिन की aura, अवतार और आँकड़े भी रखते हैं, ताकि वे हर डिवाइस पर मिलें। हम तुम्हारा पासवर्ड कभी नहीं देखते।</p>
-<h2>वर्ल्ड लीडरबोर्ड</h2>
-<p>ये ज़रूरी नहीं है, और इसके लिए अकाउंट चाहिए। शामिल होने पर तुम्हारा यूज़रनेम, अवतार, कुल aura और रैंक सबको दिखते हैं। हम तुम्हारे सिक्के और खरीदारी भी रखते हैं। “लीडरबोर्ड छोड़ो” से तुम्हारी जगह तुरंत मिट जाती है, और अकाउंट हटाने से भी।</p>
-<h2>डेटा कहाँ है</h2>
-<p>अकाउंट और प्रोग्रेस Supabase पर हैं, जो हमारा डेटाबेस होस्ट करता है। हर खिलाड़ी सिर्फ अपना डेटा पढ़ सकता है। गेम चलाने वाले लोग इसे चालू रखने के लिए डेटा देख सकते हैं। Supabase IP एड्रेस जैसे तकनीकी लॉग भी रख सकता है।</p>
-<h2>दूसरी सेवाएँ</h2>
-<p>पेज के फॉन्ट Google Fonts से आते हैं और पेज GitHub Pages पर है: इन सेवाओं को तुम्हारा IP एड्रेस मिलता है। जो शब्द हमारी लिस्ट में नहीं है, उसे Wikipedia, Wiktionary या Fandom पर खोजा जा सकता है। तब उन्हें वह शब्द और तुम्हारा IP एड्रेस मिलता है।</p>
-<h2>हम क्या नहीं करते</h2>
-<p>कोई विज्ञापन नहीं, और डेटा नहीं बेचते।</p>
-<h2>कब तक</h2>
-<p>अकाउंट का डेटा तब तक रहता है जब तक तुम अकाउंट नहीं हटाते।</p>
-<h2>अपना डेटा हटाओ</h2>
-<p>गेम में: होम > अकाउंट जुड़ा है > मेरा अकाउंट हटाओ। अकाउंट, यूज़रनेम और प्रोग्रेस डेटाबेस से तुरंत हट जाती है। जिस दूसरे ब्राउज़र में तुम साइन इन थे, वहाँ एक कॉपी रह सकती है: उसे हटाने के लिए साइट का डेटा साफ करो। तुम <a href="https://myaccount.google.com/connections">अपने Google अकाउंट</a> में Bouncy Buddy का एक्सेस भी हटा सकते हो।</p>
-<h2>कोई सवाल?</h2>
-<p><a href="mailto:bouncybuddygame@gmail.com" dir="ltr">bouncybuddygame@gmail.com</a> पर हमें लिखो। लिखने पर Google (Gmail) तुम्हारा पता और मैसेज रखता है, और Anthropic का आर्टिफ़िशियल इंटेलिजेंस Claude उसे पढ़ने और जवाब देने में हमारी मदद करता है। हर जवाब को एक इंसान मंज़ूर करता है।</p>
-<a class="retour" href="./">गेम पर वापस जाओ</a>
-</section>
-<section class="card" id="ar" lang="ar" dir=rtl>
-<h1>الخصوصية</h1>
-<p class="small">آخر تحديث: 30 ديسمبر 2026</p>
-<h2>بدون حساب</h2>
-<p>أيامك المتتالية ورقمك القياسي والأورا وشخصيتك وإحصاءاتك وآخر لعبة لك تبقى في متصفحك. نحن لا نستلمها.</p>
-<h2>مع حساب Google</h2>
-<p>يرسل لنا Google بريدك الإلكتروني واسمك وصورتك ومعرّف حسابك، ونستخدمها للتعرف عليك ولا نعرضها أبدًا للاعبين الآخرين. تختار اسم مستخدم، ونحفظ تاريخ هذا الاختيار. نحفظ أيضًا ألعابك (التاريخ واللغة والأسئلة والإجابات المقبولة والنتيجة) وأيامك المتتالية ورقمك القياسي وأورا كل يوم وشخصيتك وإحصاءاتك، لتجدها على كل أجهزتك. لا نرى كلمة مرورك أبدًا.</p>
-<h2>الترتيب العالمي</h2>
-<p>هو اختياري ويتطلب حسابًا. إذا دخلت، يستطيع الجميع رؤية اسم المستخدم وشخصيتك ومجموع الأورا ومركزك. نحفظ أيضًا عملاتك ومشترياتك. زر «مغادرة الترتيب» يمسح مكانك فورًا، وحذف حسابك يمسحه أيضًا.</p>
-<h2>أين البيانات</h2>
-<p>الحسابات والتقدم محفوظة لدى Supabase التي تستضيف قاعدة بياناتنا. كل لاعب يقرأ بياناته فقط. يمكن للقائمين على اللعبة الوصول إليها لتشغيلها. قد تحتفظ Supabase أيضًا بسجلات تقنية مثل عنوان IP.</p>
-<h2>خدمات أخرى</h2>
-<p>تحمّل الصفحة خطوطها من Google Fonts وتستضيفها GitHub Pages، وتستلم هذه الخدمات عنوان IP الخاص بك. الكلمة غير الموجودة في قوائمنا قد نبحث عنها في ويكيبيديا أو ويكاموس أو Fandom، فتستلم هذه المواقع الكلمة وعنوان IP الخاص بك.</p>
-<h2>ما لا نفعله</h2>
-<p>لا إعلانات ولا بيع للبيانات.</p>
-<h2>مدة الحفظ</h2>
-<p>تبقى بيانات الحساب محفوظة حتى تحذفه.</p>
-<h2>حذف بياناتك</h2>
-<p>في اللعبة: الرئيسية > الحساب متصل > حذف حسابي. يُحذف الحساب واسم المستخدم والتقدم من قاعدة البيانات فورًا. قد تبقى نسخة في متصفح آخر كنت متصلًا منه: امسح بيانات الموقع لإزالتها. يمكنك أيضًا إزالة وصول Bouncy Buddy من <a href="https://myaccount.google.com/connections">حسابك في Google</a>.</p>
-<h2>عندك سؤال؟</h2>
-<p>راسلنا على <a href="mailto:bouncybuddygame@gmail.com" dir="ltr">bouncybuddygame@gmail.com</a>. إذا راسلتنا، يحفظ Google (Gmail) عنوانك ورسالتك، ويساعدنا Claude، وهو ذكاء اصطناعي من Anthropic، في قراءتها والرد عليها. ويوافق شخص على كل رد.</p>
-<a class="retour" href="./">العودة إلى اللعبة</a>
 </section>
 </main>
 <script>

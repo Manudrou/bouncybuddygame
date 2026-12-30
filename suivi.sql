@@ -41,7 +41,7 @@ begin
 end $$;
 
 do $$ begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if; end $$;
-revoke all on stats, misses, days from anon;
+revoke all on stats, misses, days from anon, authenticated;
 revoke execute on function joue(jsonb), trends(text), day(text,int,jsonb) from public;
 grant execute on function joue(jsonb), trends(text), day(text,int,jsonb) to anon;
 

@@ -6,7 +6,7 @@ Réponds vite, vise les réponses rares et garde la jauge de hype bien haute.
 - 6 questions de 40 secondes, autant de réponses que possible
 - Une réponse rare rapporte plus et fait monter la hype (points ×2, puis ×3)
 - Une partie du jour, la même pour tous les joueurs d'une même langue
-- 6 langues avec leurs propres références : français, anglais, espagnol, portugais, hindi, arabe
+- 4 langues avec leurs propres références : français, anglais, espagnol, portugais
 
 ## Jouer
 
@@ -29,14 +29,14 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `genz.js` | Thèmes gen Z et vannes sous les questions |
 | `avatar.js` | Dessin de l'avatar, éléments à débloquer et textes du classement |
 | `son.js` | Bruitages doux, synthétisés par le navigateur |
-| `aide.html` | Page d'aide dans les 6 langues, avec le courriel |
+| `aide.html` | Page d'aide dans les 4 langues, avec le courriel |
 | `config.js` | Adresses du suivi mondial et des comptes |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
 | `pseudos.sql` | Noms d'utilisateur : règles, insultes et noms réservés, à lancer après `comptes.sql` |
 | `developpeurs.sql` | Comptes qui ont droit au mode développeur, à lancer après `comptes.sql` |
 | `supabase.js` | Bibliothèque officielle supabase-js 2.121.0 (licence MIT), chargée seulement si un compte est utilisé |
-| `confidentialite.html` | Page de confidentialité dans les 6 langues |
+| `confidentialite.html` | Page de confidentialité dans les 4 langues |
 | `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
 | `game.js` | Règles, jauge, scores et animation de la foule |
 | `dev.js` | Panneau du mode développeur, chargé seulement quand il est actif |
@@ -45,7 +45,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 
 1. Crée un projet gratuit sur supabase.com.
 2. Dans **SQL Editor**, colle le contenu de `suivi.sql`, puis **Run**.
-3. Copie l'adresse du projet et sa clé publique (anon ou publishable) dans `config.js`. Ne mets jamais la clé `service_role` ou secrète.
+3. Dans `config.js`, `SUIVI` reprend l'adresse et la clé publique de `COMPTES`. Ne mets jamais la clé `service_role` ou secrète.
 
 Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
 Le même fichier crée le classement mondial : nom d'utilisateur, avatar et aura totale, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql` et `pseudos.sql` déjà lancés. Chaque jour, les 99 premiers qui ont joué récemment gagnent des pièces, à dépenser pour l'avatar. Les gains et les prix sont dans `suivi.sql`, avec les mêmes valeurs dans `avatar.js` (`GAIN`, `COST`). Pour cacher un tricheur, mets `masque` à `true` dans la table `joueurs`.
@@ -56,7 +56,7 @@ Le même fichier crée le classement mondial : nom d'utilisateur, avatar et aura
 2. Active la connexion Google dans **Authentication** et coupe la connexion par courriel.
 3. Mets l'adresse du projet et sa clé « publishable » dans `COMPTES`, dans `config.js`. Jamais la clé secrète.
 
-Le jeu reste jouable sans compte. L'avatar, l'aura totale et la place au classement suivent le compte. Chaque compte a un seul nom d'utilisateur, modifiable une fois tous les 30 jours et utilisé par le classement. Pour retirer un nom déplacé, efface sa ligne dans la table `pseudos` : le joueur devra en choisir un autre. Le suivi mondial (`SUIVI`) est un réglage séparé : avant de l'activer, ajoute ses statistiques anonymes et les mots refusés à `confidentialite.html`.
+Le jeu reste jouable sans compte. L'avatar, l'aura totale et la place au classement suivent le compte. Chaque compte a un seul nom d'utilisateur, modifiable une fois tous les 30 jours et utilisé par le classement. Pour retirer un nom déplacé, efface sa ligne dans la table `pseudos` : le joueur devra en choisir un autre. Le suivi mondial (`SUIVI`) peut être coupé à part : ses statistiques anonymes et les mots refusés sont décrits dans `confidentialite.html`.
 
 ## Mode développeur
 
