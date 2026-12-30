@@ -14,7 +14,11 @@ const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i+
 const words=c=>c.w||=(()=>{const w=new Map();for(const x of c.m.values()){const p=x.k.split(/[\s'’-]+/);if(p.length>1)for(const y of p){const n=norm(y);if(n.length>4)w.set(n,w.has(n)&&w.get(n)?.it!==x.it?null:x)}}return w})();
 const find=(c,txt)=>{const k=norm(txt);if(!k)return;if(c.m.has(k))return c.m.get(k);if(c.p!=='l'){const x=words(c).get(k);if(x)return x}const max=k.length>12?3:k.length>6?2:k.length>3&&!/^\d+$/.test(k)?1:0;let best,bd=max+1;if(max)for(const[w,x]of c.m){if(w.length<4||Math.abs(w.length-k.length)>max)continue;const d=lev(k,w);if(d<bd){bd=d;best=x}}return best&&{...best,near:1}};
 
-const dayNo=()=>{const d=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5)};
+// Mode développeur : ?dev=1 l'active sur cet appareil, ?dev=0 le coupe. Sauvegarde à part et aucun appel au suivi mondial.
+const DEV=(()=>{const p=new URLSearchParams(location.search).get('dev');try{if(p==='1')localStorage.setItem('maxaura-dev','1');if(p==='0')localStorage.removeItem('maxaura-dev');return localStorage.getItem('maxaura-dev')==='1'}catch{return p==='1'}})(),KEY=DEV?'maxaura-test':'maxaura';
+let devDay=null;
+const dayNo=()=>devDay??today();
+const today=()=>{const d=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5)};
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuf=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // --- Questions : un thème, seul ou avec une contrainte. Clé : "g0" ou "g0|s:t"
@@ -46,14 +50,15 @@ const mix=(past,even,rd,j)=>{const P=pool(j),last=new Map();past.forEach((k,i)=>
 const plan={};
 const daily=n=>{const p=plan[L]||=[];while(p.length<=n)p.push(mix(p.flat(),0,rng(p.length*7919+3),jour(p.length)));return p[n]};
 window.AURA={cats,find,norm,variants,daily,fits,setL:l=>L=l,web:x=>lookup(...x),jour};
-let sv={};try{sv=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}
-sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={};
+let sv={};try{sv=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+const fill=()=>{sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={}};fill();
+if(DEV&&!sv.lang)try{sv.lang=JSON.parse(localStorage.getItem('maxaura')||'{}')?.lang}catch{}
 let R=null,remoteDay=null;
-const store=()=>{try{localStorage.setItem('maxaura',JSON.stringify(sv))}catch{}};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}};
 const U=()=>LANGS[L],AU=()=>L==='ar'?' أورا':L==='hi'?' ऑरा':' aura',fmt=n=>Math.round(n).toLocaleString(U().loc),rnd=a=>a[Math.random()*a.length|0];
 // --- Suivi : compteurs locaux, et mondiaux quand config.js est rempli
-const rpc=async(f,b,o={})=>{if(!SUIVI.url)throw 0;const x=await fetch(SUIVI.url.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json',apikey:SUIVI.key,...(SUIVI.key.startsWith('ey')?{authorization:'Bearer '+SUIVI.key}:{})},body:JSON.stringify(b),signal:AbortSignal.timeout(6000),...o});if(!x.ok)throw x.status;const t=await x.text();return t?JSON.parse(t):null};
-async function sync(){const l=L;R=null;remoteDay=null;if(!SUIVI.url)return;
+const rpc=async(f,b,o={})=>{if(DEV||!SUIVI.url)throw 0;const x=await fetch(SUIVI.url.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json',apikey:SUIVI.key,...(SUIVI.key.startsWith('ey')?{authorization:'Bearer '+SUIVI.key}:{})},body:JSON.stringify(b),signal:AbortSignal.timeout(6000),...o});if(!x.ok)throw x.status;const t=await x.text();return t?JSON.parse(t):null};
+async function sync(){const l=L;R=null;remoteDay=null;if(DEV||!SUIVI.url)return;
  try{const t=await rpc('trends',{l});if(l!==L)return;R=t||{};const d=dayNo(),a=await rpc('day',{l,d,q:null});if(l!==L)return;
   let q=a.q;if(!q){const mine=mix(a.used,0,rng(d*7919+3),jour(d));q=(await rpc('day',{l,d,q:mine})).q||mine}if(l===L)remoteDay={d,q};if(S.v==='home')show()}catch{}}
 const bump=(o,k,n=1)=>o[k]=(o[k]||0)+n;
@@ -89,7 +94,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textCo
 function show(){
  const u=U();for(const v of['home','play','res','end'])$(v).hidden=S.v!==v;
  if(S.v==='home'){
-  const d=dayNo(),done=sv.d[L]?.day===d,on=!done||sv.d[L].th===themeOf(d);$('tag').textContent=u.tag;$('bday').textContent=done?u.seen:u.day+' : '+themeOf(d);
+  const d=dayNo(),done=!DEV&&sv.d[L]?.day===d,on=!done||sv.d[L].th===themeOf(d);$('tag').textContent=u.tag;$('bday').textContent=done?u.seen:u.day+' : '+themeOf(d);
   $('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const b=el('li',on&&j===jour(d)?'now':''),w=new Date(Date.UTC(2026,11,28+j)).toLocaleDateString(u.loc,{weekday:'short',timeZone:'UTC'});b.append(el('small','',w),el('b','',n[L]));return b}));
   $('rules').innerHTML=u.rules.map(r=>'<li>'+r+'</li>').join('');
   $('tiers').replaceChildren(...u.tiers.map((t,i)=>el('span','t'+i,t+' '+fmt(PTS[i]))));
@@ -117,7 +122,7 @@ function show(){
 }
 function start(){
  const d=dayNo();
- if(sv.d[L]?.day===d){S=JSON.parse(JSON.stringify(sv.d[L]));show();return}
+ if(!DEV&&sv.d[L]?.day===d){S=JSON.parse(JSON.stringify(sv.d[L]));show();return}
  const qs=remoteDay?.d===d?remoteDay.q:daily(d);
  (sv.seen[L]||=[]).push(...qs);store();
  S={v:'play',day:d,th:themeOf(d),qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
@@ -160,7 +165,7 @@ $('next').onclick=()=>{if(S.v!=='res')return;if(S.i+1<S.qs.length){S.i++;ask()}e
 $('bday').onclick=()=>start();
 $('again').onclick=()=>{S={v:'home'};show();scrollTo(0,0)};
 $('lang').replaceChildren(...Object.entries(LANGS).map(([k,v])=>{const o=el('option','',v.name);o.value=k;return o}));$('lang').onchange=e=>setLang(e.target.value);
-$('copy').onclick=async()=>{const u=U(),t='MAX AURA '+(S.day!=null?'#'+S.day+(S.th?' '+S.th:''):'')+' '+L.toUpperCase()+'\n'+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'0').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
+$('copy').onclick=async()=>{const u=U(),t='MAX AURA '+(DEV?'[DEV] ':'')+(S.day!=null?'#'+S.day+(S.th?' '+S.th:''):'')+' '+L.toUpperCase()+'\n'+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'0').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
  try{await navigator.clipboard.writeText(t);$('copy').textContent=u.copied}catch{$('copy').textContent=u.cfail}};
 // --- Sons synthétisés, coupables avec le bouton
 let ac=null;const tone=(f,t,d,v=.05,type='sawtooth',f2=f)=>{const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(v,n+.012);a.gain.setValueAtTime(v,n+d*.7);a.gain.linearRampToValueAtTime(0,n+d);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d+.02)};
@@ -228,6 +233,11 @@ function loop(t){
 }
 if(inClaude&&window.claude.use)window.claude.use('sample').then(x=>{ask1=x;if(S.v==='home')show()}).catch(()=>{});
 $('ai').onclick=async()=>{if(aiOn){aiOn=false;show();return}$('ai').textContent='...';try{await ask1('Reply with OK.',{modelTier:'quick'});aiOn=true;show()}catch{$('ai').textContent=U().aino}};
+if(DEV){
+ const home=()=>{S={v:'home'};show();scrollTo(0,0)};
+ window.AURADEV={today,day:dayNo,theme:themeOf,jour,play:start,go:d=>{devDay=d;home()},
+  wipe(){const{lang,mute}=sv;sv={lang,mute};fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
+ const s=el('script');s.src='dev.js?v=20261229k';document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang(d?.L||sv.lang||nav||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);

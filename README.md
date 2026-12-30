@@ -30,6 +30,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `config.js` | Adresse de la base du suivi mondial |
 | `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
 | `game.js` | Règles, jauge, scores et animation de la foule |
+| `dev.js` | Panneau du mode développeur, chargé seulement quand il est actif |
 
 ## Activer le suivi mondial
 
@@ -38,6 +39,12 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 3. Copie l'adresse du projet et sa clé publique (anon ou publishable) dans `config.js`. Ne mets jamais la clé `service_role` ou secrète.
 
 Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
+
+## Mode développeur
+
+Ajoute `?dev=1` à l'adresse du jeu pour l'activer sur ton appareil, et `?dev=0` pour le couper.
+Le badge « DEV » ouvre un panneau pour rejouer, choisir une date ou un thème et effacer les données de test.
+Les parties de test ont leur propre sauvegarde et n'envoient rien au suivi mondial.
 
 ## Ajouter des réponses
 
