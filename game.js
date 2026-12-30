@@ -183,7 +183,9 @@ $('copy').onclick=async()=>{const u=U(),t='BOUNCY BUDDY '+(DEV?'[DEV] ':'')+(S.d
 const rpcJ=async(f,p)=>{const t=await window.AURACOMPTES?.jeton?.();if(sv.u&&!t)throw 0;return rpc(f,{p},t?{headers:{'content-type':'application/json',apikey:SUIVI.key,authorization:'Bearer '+t}}:{})};
 const coin=n=>{const s=el('span','coin',fmt(n));s.title=TX[L].coins;return s};
 let BD=null,bdS='',counted=null,bye=0;
-async function push(entrer){const moi=sv,q=sv.q.map(x=>[...x]);bdS='load';if(S.v==='rank')show();
+// On envoie les 30 derniers jours joués, pas seulement ceux en attente : après un départ ou sur un autre appareil, sv.q peut être vide.
+// La base ne compte jamais deux fois le même jour.
+async function push(entrer){const moi=sv,q=Object.entries({...sv.log,...Object.fromEntries(sv.q)}).map(([d,s])=>[+d,s]).sort((a,b)=>a[0]-b[0]).slice(-30);bdS='load';if(S.v==='rank')show();
  try{if(DEV)BD=demo();else{const b=await rpcJ('classement',sv.u?{entrer:!!entrer,av:sv.av,q}:{});if(sv!==moi)return push();BD=b;
    if(b.moi){sv.j=1;sv.pc=b.moi.pieces;sv.own=b.moi.achats||[];sv.won=b.moi.gain;if(b.moi.av)sv.av=avOk(b.moi.av).join('-');sv.tot=b.moi.total;const m=Math.max(-1,...q.map(x=>x[0]));const late=sv.q.filter(x=>x[0]>m);sv.q=late;sv.tot+=late.reduce((s,x)=>s+x[1],0);store()}else if(sv.j){delete sv.j;store()}}
   bdS=''}catch{bdS=SUIVI.url?'net':'soon'}
@@ -289,7 +291,7 @@ const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:start,go:d=>{devDay=d;home()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261230m';document.body.append(s)};
+ const s=el('script');s.src='dev.js?v=20261230n';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
@@ -297,7 +299,7 @@ else if(AVEC){
  window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
   {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=null;sv=o;fill();sons()},store,show:()=>{if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261230m';s.onerror=()=>{if(DEVC)modeDev()};document.body.append(s)}
+ const s=el('script');s.src='comptes.js?v=20261230n';s.onerror=()=>{if(DEVC)modeDev()};document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
