@@ -1,4 +1,4 @@
-// Panneau du mode développeur. Chargé par game.js seulement quand le mode est actif (?dev=1).
+// Panneau du mode développeur. Chargé par game.js seulement quand le mode est actif : ?dev=1 sur l'ordinateur, ou le menu Compte d'un développeur.
 {
 const D=window.AURADEV,T0=Date.UTC(2026,11,28),DAY=864e5,MAX=365;
 const iso=d=>new Date(T0+d*DAY).toISOString().slice(0,10),num=s=>Math.round((Date.parse(s)-T0)/DAY);
@@ -31,4 +31,5 @@ $('devt').onchange=e=>{const t=D.today();D.go(t+(e.target.value-D.jour(t)+7)%7);
 $('devn').onclick=()=>{D.go(null);info()};
 $('deva').onclick=()=>{D.aura(2e4);info('Aura et pièces de test ajoutées.')};
 $('devx').onclick=()=>{D.wipe();info('Données de test effacées.')};
+if(D.ouvert)open(true);
 }

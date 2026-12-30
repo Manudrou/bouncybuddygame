@@ -14,8 +14,14 @@ const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i+
 const words=c=>c.w||=(()=>{const w=new Map();for(const x of c.m.values()){const p=x.k.split(/[\s'’-]+/);if(p.length>1)for(const y of p){const n=norm(y);if(n.length>4)w.set(n,w.has(n)&&w.get(n)?.it!==x.it?null:x)}}return w})();
 const find=(c,txt)=>{const k=norm(txt);if(!k)return;if(c.m.has(k))return c.m.get(k);if(c.p!=='l'){const x=words(c).get(k);if(x)return x}const max=k.length>12?3:k.length>6?2:k.length>3&&!/^\d+$/.test(k)?1:0;let best,bd=max+1;if(max)for(const[w,x]of c.m){if(w.length<4||Math.abs(w.length-k.length)>max)continue;const d=lev(k,w);if(d<bd){bd=d;best=x}}return best&&{...best,near:1}};
 
-// Mode développeur : seulement sur l'ordinateur (fichier ouvert ou localhost), car il montre les prochaines questions. ?dev=1 l'active, ?dev=0 le coupe. Sauvegarde à part et aucun appel au suivi mondial.
-const DEV=(()=>{if(location.protocol!=='file:'&&!['localhost','127.0.0.1'].includes(location.hostname))return false;const p=new URLSearchParams(location.search).get('dev');try{if(p==='1')localStorage.setItem('maxaura-dev','1');if(p==='0')localStorage.removeItem('maxaura-dev');return localStorage.getItem('maxaura-dev')==='1'}catch{return p==='1'}})(),KEY=DEV?'maxaura-test':'maxaura';
+// Mode développeur : sauvegarde à part et aucun appel au suivi mondial. Deux façons de l'activer :
+// - sur l'ordinateur (fichier ouvert ou localhost), sans compte : ?dev=1 l'active, ?dev=0 le coupe ;
+// - partout, par le menu Compte, pour les comptes de developpeurs.sql. DEVC est alors le compte qui l'a activé dans cet onglet.
+//   Le panneau attend que la base confirme (comptes.js). Sans confirmation, la page revient au mode normal.
+const DEVL=(()=>{if(location.protocol!=='file:'&&!['localhost','127.0.0.1'].includes(location.hostname))return false;const p=new URLSearchParams(location.search).get('dev');try{if(p==='1')localStorage.setItem('maxaura-dev','1');if(p==='0')localStorage.removeItem('maxaura-dev');return localStorage.getItem('maxaura-dev')==='1'}catch{return p==='1'}})();
+const AVEC=typeof COMPTES!=='undefined'&&!!COMPTES.url&&!window.claude&&/^http/.test(location.protocol);
+const DEVC=(()=>{try{return!DEVL&&AVEC&&sessionStorage.getItem('maxaura-dev-compte')||''}catch{return''}})(),DEV=DEVL||!!DEVC,KEY=DEV?'maxaura-test':'maxaura';
+const modeDev=id=>{try{if(id)sessionStorage.setItem('maxaura-dev-compte',id);else sessionStorage.removeItem('maxaura-dev-compte')}catch{return}location.reload()};
 let devDay=null;
 const dayNo=()=>devDay??today();
 const today=()=>{const d=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,28))/864e5)};
@@ -51,9 +57,9 @@ const plan={};
 const daily=n=>{const p=plan[L]||=[];while(p.length<=n)p.push(mix(p.flat(),0,rng(p.length*7919+3),jour(p.length)));return p[n]};
 window.AURA={cats,find,norm,variants,daily,fits,setL:l=>L=l,web:x=>lookup(...x),jour};
 let sv={};try{sv=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
-const fill=()=>{sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={};sv.av=avOk(sv.av??'0-1-0-0-0-0').join('-');sv.q??=[];sv.own??=[];sv.pc??=0;if(!sv.log){sv.log={};Object.values(sv.d).forEach(x=>sv.log[x.day]??=x.score||0)}
+const complete=sv=>{sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={};sv.av=avOk(sv.av??'0-1-0-0-0-0').join('-');sv.q??=[];sv.own??=[];sv.pc??=0;if(!sv.log){sv.log={};Object.values(sv.d).forEach(x=>sv.log[x.day]??=x.score||0)}
  // Aura totale : la première partie de chaque jour. Reprend les parties déjà sauvegardées.
- if(sv.tot==null){const o={};Object.values(sv.d).forEach(x=>o[x.day]??=x.score||0);sv.q=Object.entries(o).map(([d,s])=>[+d,s]);sv.tot=sv.q.reduce((s,x)=>s+x[1],0)}};fill();
+ if(sv.tot==null){const o={};Object.values(sv.d).forEach(x=>o[x.day]??=x.score||0);sv.q=Object.entries(o).map(([d,s])=>[+d,s]);sv.tot=sv.q.reduce((s,x)=>s+x[1],0)}},fill=()=>complete(sv);fill();
 if(DEV&&!sv.lang)try{sv.lang=JSON.parse(localStorage.getItem('maxaura')||'{}')?.lang}catch{}
 let R=null,remoteDay=null;
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}};
@@ -140,7 +146,7 @@ function finish(){
 }
 function end(){
  S.v='end';SON.joue(S.score<=1000?'triste':'bravo');if(S.score>(sv.b[L]||0))sv.b[L]=S.score;
- if(S.day!=null){sv.d[L]=S;if(sv.sd!==S.day){sv.streak=sv.sd===S.day-1?(sv.streak||0)+1:1;sv.sd=S.day;sv.log[S.day]=S.score;sv.tot+=S.score;sv.q=[...sv.q,[S.day,S.score]].slice(-30);counted=S;setTimeout(()=>push(),6e3)}window.AURACOMPTES?.fin?.(L,S)}
+ if(S.day!=null){sv.d[L]=S;if(sv.sd!==S.day){sv.streak=sv.sd===S.day-1?(sv.streak||0)+1:1;sv.sd=S.day;sv.log[S.day]=S.score;sv.tot+=S.score;sv.q=[...sv.q,[S.day,S.score]].slice(-30);counted=S;setTimeout(()=>push(),6e3)}if(!DEV)window.AURACOMPTES?.fin?.(L,S)}
  store();show();scrollTo(0,0);
 }
 function say(big,small,bad){const b=el('b','',big);$('say').replaceChildren(b,el('span','',small));if(bad){const f=$('f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}}
@@ -279,15 +285,19 @@ function loop(t){
 }
 if(inClaude&&window.claude.use)window.claude.use('sample').then(x=>{ask1=x;if(S.v==='home')show()}).catch(()=>{});
 $('ai').onclick=async()=>{if(aiOn){aiOn=false;show();return}$('ai').textContent='...';try{await ask1('Reply with OK.',{modelTier:'quick'});aiOn=true;show()}catch{$('ai').textContent=U().aino}};
-if(DEV){
+const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
- window.AURADEV={today,day:dayNo,theme:themeOf,jour,play:start,go:d=>{devDay=d;home()},
+ window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:start,go:d=>{devDay=d;home()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261230h';document.body.append(s)}
-else if(typeof COMPTES!=='undefined'&&COMPTES.url&&!inClaude&&/^http/.test(location.protocol)){
- // Comptes facultatifs : tout est dans comptes.js, jamais chargé en mode dev
- window.AURACOMPTES={get:()=>sv,set:o=>{if(o.u!==sv.u)BD=null;sv=o;fill();sons()},store,today,lang:()=>L,show:()=>{if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}};
- const s=el('script');s.src='comptes.js?v=20261230i';document.body.append(s)}
+ const s=el('script');s.src='dev.js?v=20261230l';document.body.append(s)};
+if(DEVL)panneau();
+else if(AVEC){
+ // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
+ let vrai={};if(DEVC){try{vrai=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}complete(vrai)}
+ window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
+  {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
+  {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=null;sv=o;fill();sons()},store,show:()=>{if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
+ const s=el('script');s.src='comptes.js?v=20261230l';s.onerror=()=>{if(DEVC)modeDev()};document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang(d?.L||sv.lang||nav||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
