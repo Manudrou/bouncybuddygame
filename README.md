@@ -1,4 +1,4 @@
-# Max Aura
+# Bouncy Buddy
 
 Quiz quotidien sur les jeux vidéo, les memes et la culture internet.
 Réponds vite, vise les réponses rares et garde la jauge de hype bien haute.
@@ -27,6 +27,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `cult.js` | Thèmes de culture pop et wikis consultés en direct |
 | `themes.js`, `themes2.js`, `themes3.js` | Thèmes simples et calendrier de la semaine (`SEMAINE`) |
 | `genz.js` | Thèmes gen Z et vannes sous les questions |
+| `avatar.js` | Dessin de l'avatar, éléments à débloquer et textes du classement |
 | `config.js` | Adresse de la base du suivi mondial |
 | `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
 | `game.js` | Règles, jauge, scores et animation de la foule |
@@ -39,6 +40,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 3. Copie l'adresse du projet et sa clé publique (anon ou publishable) dans `config.js`. Ne mets jamais la clé `service_role` ou secrète.
 
 Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
+Le même fichier crée le classement mondial : pseudo, avatar et aura totale, seulement pour les joueurs qui choisissent un pseudo. Chaque jour, les 99 premiers qui ont joué récemment gagnent des pièces, à dépenser pour l'avatar. Les gains et les prix sont dans `suivi.sql`, avec les mêmes valeurs dans `avatar.js` (`GAIN`, `COST`). Pour cacher un pseudo déplacé, mets `masque` à `true` dans la table `joueurs`.
 
 ## Mode développeur
 

@@ -15,6 +15,7 @@ document.body.insertAdjacentHTML('beforeend',`<button id="devb" aria-expanded="f
 <label>Date à tester<input type="date" id="devd" min="${iso(0)}" max="${iso(D.today()+MAX)}"></label>
 <label>Thème à tester<select id="devt"></select></label>
 <button id="devn">Revenir à aujourd'hui</button>
+<button id="deva">Ajouter 20 000 d'aura et 1 000 pièces de test</button>
 <button id="devx">Effacer mes données de test</button>
 </section>`);
 const $=i=>document.getElementById(i),b=$('devb'),p=$('devp');
@@ -28,5 +29,6 @@ $('devd').onchange=e=>{const d=num(e.target.value);if(Number.isFinite(d))D.go(Ma
 // Un thème charge la prochaine date qui l'utilise
 $('devt').onchange=e=>{const t=D.today();D.go(t+(e.target.value-D.jour(t)+7)%7);info()};
 $('devn').onclick=()=>{D.go(null);info()};
+$('deva').onclick=()=>{D.aura(2e4);info('Aura et pièces de test ajoutées.')};
 $('devx').onclick=()=>{D.wipe();info('Données de test effacées.')};
 }
