@@ -37,7 +37,7 @@ begin
   and not exists(select 1 from jsonb_array_elements_text(q) e where e !~ '^[gmlc][0-9]{1,2}([|][scenlxw]:[^&]{0,2}(&[scenlxw]:[^&]{0,2})?)?$')
  then insert into days values(l,d,q) on conflict do nothing; end if;
  return jsonb_build_object('q',(select qs from days where lang=l and day=d),
-  'used',(select coalesce(jsonb_agg(e),'[]') from days, jsonb_array_elements_text(qs) e where lang=l and day<d));
+  'used',(select coalesce(jsonb_agg(e order by day,o),'[]') from days, jsonb_array_elements_text(qs) with ordinality x(e,o) where lang=l and day<d));
 end $$;
 
 do $$ begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if; end $$;

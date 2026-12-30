@@ -3,7 +3,7 @@
 Quiz quotidien sur les jeux vidéo, les memes et la culture internet.
 Réponds vite, vise les réponses rares et garde la jauge de hype bien haute.
 
-- 6 questions de 25 secondes, autant de réponses que possible
+- 6 questions de 40 secondes, autant de réponses que possible
 - Une réponse rare rapporte plus et fait monter la hype (points ×2, puis ×3)
 - Une partie du jour, la même pour tous les joueurs d'une même langue
 - 6 langues avec leurs propres références : français, anglais, espagnol, portugais, hindi, arabe

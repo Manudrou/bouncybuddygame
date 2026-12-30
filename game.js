@@ -1,5 +1,5 @@
 {
-const $=i=>document.getElementById(i),PTS=[100,200,400,700,1000],UP=[11,15,21,28,36],EMO=['⬜','🟦','🟨','🟧','🟥'],NQ=6,SEC=25,DRAIN=1.5,LEAK=9,RANK=[0,1001,4000,12000,25000,45000,75000];
+const $=i=>document.getElementById(i),PTS=[100,200,400,700,1000],UP=[11,15,21,28,36],EMO=['⬜','🟦','🟨','🟧','🟥'],NQ=6,SEC=40,DRAIN=1.5,LEAK=9,RANK=[0,1001,5000,16000,35000,65000,110000];
 const norm=s=>{const t=s.toLowerCase().replace(/œ/g,'oe').replace(/ø/g,'o').replace(/ß/g,'ss').normalize('NFD').replace(/\p{M}/gu,'').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ـ/g,'').replace(/['’‘`.]/g,'').replace(/[^\p{L}\p{N}&*]+/gu,' ').trim();
  const w=t.split(' ').map(x=>x.replace(/^ال(?=..)/,''));if(w.length>1&&/^(le|la|les|un|une|des|du|the|a|an|el|los|las|una|o|os|as|um|uma)$/.test(w[0]))w.shift();
  return w.map(x=>x.length>4&&/^[a-z]+$/.test(x)?x.replace(/[sx]$/,''):x).join('')||t};
@@ -9,7 +9,7 @@ function cats(lang){
  if(cache[lang])return cache[lang];
  const mk=(q,s,x={})=>{const m=new Map(),items=[];const T=s.split('|');for(const t in x)T[t]=(T[t]?T[t]+',':'')+x[t];T.forEach((t,ti)=>t.split(',').forEach(x=>{const vs=x.split('/'),v=vs.map(y=>y.replace('~',''));const had=m.get(norm(v[0]));if(had){v.forEach(k=>{const n=norm(k);if(!m.has(n))m.set(n,{it:had.it,k})});return}const f=vs.findIndex(y=>y[0]==='~'),it={id:items.length,k0:v[0],t:ti,n:lang==='fr'&&f>0?v[f]:v[0]};items.push(it);v.forEach(k=>{const n=norm(k);if(!m.has(n))m.set(n,{it,k})})}));return{q,m,items}};
  const c=[];for(const[p,l]of[['c',CULT.map(x=>[x[0][lang],x[1]])],['g',GAMES.map((x,i)=>[x[0][lang],x[1],MORE.g[i]])],['m',MEMES.map((x,i)=>[x[0][lang],x[1],MORE.m[i]])],['l',LOCAL[lang].map((x,i)=>[...x,MORE.l[lang]?.[i]])]])l.forEach((x,i)=>c.push({...mk(...x),p,cid:p+i}));
- c.by=Object.fromEntries(c.map(x=>[x.cid,x]));return cache[lang]=c}
+ for(const x of c)if(x.cid==='m3'||x.cid==='m0')RISK.split(',').forEach(y=>{const v=y.split('/');if(x.m.has(norm(v[0])))return;const it={id:x.items.length,k0:v[0],t:1,n:v[0],risk:1};x.items.push(it);v.forEach(k=>x.m.has(norm(k))||x.m.set(norm(k),{it,k:v[0]}))});c.by=Object.fromEntries(c.map(x=>[x.cid,x]));return cache[lang]=c}
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
 const words=c=>c.w||=(()=>{const w=new Map();for(const x of c.m.values()){const p=x.k.split(/[\s'’-]+/);if(p.length>1)for(const y of p){const n=norm(y);if(n.length>4)w.set(n,w.has(n)&&w.get(n)?.it!==x.it?null:x)}}return w})();
 const find=(c,txt)=>{const k=norm(txt);if(!k)return;if(c.m.has(k))return c.m.get(k);if(c.p!=='l'){const x=words(c).get(k);if(x)return x}const max=k.length>12?3:k.length>6?2:k.length>3&&!/^\d+$/.test(k)?1:0;let best,bd=max+1;if(max)for(const[w,x]of c.m){if(w.length<4||Math.abs(w.length-k.length)>max)continue;const d=lev(k,w);if(d<bd){bd=d;best=x}}return best&&{...best,near:1}};
@@ -24,27 +24,26 @@ const fits=(con,n)=>{if(!con)return true;if(con.includes('&'))return con.split('
  if(t==='c')return l.includes(x);if(t==='n')return!l.includes(x);if(t==='e')return l.endsWith(x);if(t==='l')return l.length>=10;if(t==='x')return l.length<=5;
  const w=n.trim().split(/[\s-]+/).length;return x==='1'?w===1:w>1};
 const hash=k=>{let h=2166136261;for(const c of k)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
-const rank=k=>hash(k)*(k.includes('&')?3.5:/\|c:.{2}/u.test(k)?2.2:1); // les paires sortent moins vite que les autres contraintes
-const variants=c=>c.v||=(()=>{const N=c.items.length,ab=new Set(c.items.flatMap(i=>[...letters(i.n)]).filter(x=>/\p{L}/u.test(x))),out=[''];
- const cons=[...ab].flatMap(x=>['s:'+x,'c:'+x,'n:'+x,'e:'+x]).concat('l:','x:','w:1','w:2');
- for(const k of cons){const hit=c.items.filter(i=>fits(k,i.n)),q=hit.length/N;if(hit.length<10||hit.filter(i=>i.t<3).length<4)continue;if(k[0]==='c'&&(q>.3))continue;if(k[0]==='n'&&q>.6)continue;if(q>.85)continue;out.push(k)}
- // Paires de lettres : jusqu'à 260 par thème, pour des mois de questions différentes
- const bi=new Map();for(const i of c.items){const l=letters(i.n),z=new Set();for(let j=0;j<l.length-1;j++)z.add(l.slice(j,j+2));for(const b of z)if(/^\p{L}{2}$/u.test(b)){const e=bi.get(b)||[0,0];e[0]++;if(i.t<3)e[1]++;bi.set(b,e)}}
- out.push(...[...bi].filter(([,e])=>e[0]>9&&e[1]>3&&e[0]/N<.3).map(x=>'c:'+x[0]).sort((a,b)=>hash(c.cid+a)-hash(c.cid+b)).slice(0,260));
- // Doubles contraintes, gardées pour quand les simples sont usées
- const A=out.filter(k=>/^[se]:|^c:.$/u.test(k)),B=out.filter(k=>/^[nwlx]:/.test(k)),two=[];for(const a of A){const hit=c.items.filter(i=>fits(a,i.n));for(const b of B){if(a.slice(2)&&a.slice(2)===b.slice(2))continue;const h=hit.filter(i=>fits(b,i.n));if(h.length>9&&h.length<hit.length*.9&&h.filter(i=>i.t<3).length>3)two.push(a+'&'+b)}}
- out.push(...two.sort((a,b)=>hash(c.cid+a)-hash(c.cid+b)).slice(0,400));
- return out.map(k=>c.cid+(k?'|'+k:'')).sort((a,b)=>rank(a)-rank(b))})();
+// Contraintes faciles seulement : première lettre fréquente, lettre très courante, nombre de mots
+const variants=c=>c.v||=(()=>{const N=c.items.length,ab=[...new Set(c.items.flatMap(i=>[...letters(i.n)]).filter(x=>/\p{L}/u.test(x)))];
+ const out=ab.flatMap(x=>['s:'+x,'c:'+x]).concat('w:1','w:2').filter(k=>{const h=c.items.filter(i=>fits(k,i.n)),q=h.length/N;return h.length>11&&h.filter(i=>i.t<3).length>5&&q<.85&&(k[0]!=='c'||q>.2)});
+ return out.map(k=>c.cid+'|'+k).sort((a,b)=>hash(a)-hash(b))})();
 const parse=k=>{if(typeof k==='number')k=k<12?'g'+k:k<17?'m'+(k-12):'l'+(k-17);const[id,con]=k.split(/\|(.*)/s);return{c:cats(L).by[id]||cats(L)[0],con:con||'',k}};
 const conText=con=>{if(!con)return'';if(con.includes('&'))return con.split('&').map(conText).join(' + ');const u=U(),t=con[0],x=con.slice(2).toUpperCase();return t==='w'?u['w'+x]:({s:u.cs,c:u.cc,n:u.cn,e:u.ce,l:u.cl,x:u.cx})[t].replace('#',x)};
 // Plus un thème est connu des joueurs, plus il a de chances de sortir
 const weight=c=>{const s=(R||sv.st?.[L]||{})[c.cid],n=s?.['#n']||0;return n?1+Math.min(3,s['#a']/n/2)*Math.min(1,n/(R?20:4)):1.4};
-function pick(cs,n,used,even,rd,w=weight){const out=[];let left=cs.map(c=>[c,variants(c).filter(k=>hash(k)%2==even&&!used.has(k))]).filter(x=>x[1].length);
- while(out.length<n&&left.length){let t=left.reduce((s,x)=>s+w(x[0],x[1].length),0)*rd(),i=0;while(i<left.length-1&&(t-=w(left[i][0],left[i][1].length))>0)i++;out.push(left[i][1][0]);left.splice(i,1)}return out}
-const mix=(used,even,rd,w)=>{const C=cats(L),a=pick(C.filter(c=>c.p==='g'),3,used,even,rd,w),b=pick(C.filter(c=>c.p!=='g'),3,used,even,rd,w);return[0,1,2].flatMap(i=>[a[i],b[i]]).filter(Boolean)};
+// Quatre questions simples sur six : le thème le moins récemment sorti passe d'abord. Les deux autres ont une petite contrainte.
+const draw=(xs,rd)=>{let t=xs.reduce((s,x)=>s+x[1],0)*rd(),i=0;while(i<xs.length-1&&(t-=xs[i][1])>0)i++;return xs[i]};
+function simple(cs,n,past,rd,w,no){const last=new Map();past.forEach((k,i)=>last.set(k,i));
+ let left=cs.filter(c=>!no.has(c.cid)).map(c=>[c,last.get(c.cid)??-1]).sort((a,b)=>a[1]-b[1]);const out=[];
+ while(out.length<n&&left.length){const near=left.slice(0,left[0][1]<0?left.filter(x=>x[1]<0).length:Math.min(3,left.length)),x=draw(near.map(y=>[y,w(y[0])]),rd)[0];out.push(x[0].cid);no.add(x[0].cid);left=left.filter(y=>y!==x)}return out}
+function letter(cs,n,past,even,rd,w,no){const out=[];for(let g=0;g<2&&out.length<n;g++){const used=new Set(g?out:past);
+  while(out.length<n){const fresh=cs.map(c=>[c,variants(c).filter(k=>hash(k)%2==even&&!used.has(k))]).filter(x=>x[1].length),free=fresh.filter(x=>!no.has(x[0].cid)),l=free.length?free:fresh;if(!l.length)break;
+   const x=draw(l.map(y=>[y,w(y[0])*(1+y[1].length)]),rd)[0];out.push(x[1][0]);used.add(x[1][0]);no.add(x[0].cid)}}return out}
+const mix=(past,even,rd,w=weight)=>{const C=cats(L),G=C.filter(c=>c.p==='g'),O=C.filter(c=>c.p!=='g'),no=new Set(),a=simple(G,2,past,rd,w,no),b=simple(O,2,past,rd,w,no),c=letter(G,1,past,even,rd,w,no),d=letter(O,1,past,even,rd,w,no);return[a[0],b[0],c[0],b[1],a[1],d[0]]};
 // Même suite de parties pour tous : chaque jour retire ses questions du paquet
 const plan={};
-const daily=n=>{const p=plan[L]||={d:[],u:new Set()};while(p.d.length<=n){const go=()=>mix(p.u,0,rng(p.d.length*7919+3),(c,n)=>1+n);let q=go();if(q.length<NQ){p.u=new Set();q=go()}q.forEach(k=>p.u.add(k));p.d.push(q)}return p.d[n]};
+const daily=n=>{const p=plan[L]||=[];while(p.length<=n)p.push(mix(p.flat(),0,rng(p.length*7919+3),()=>1));return p[n]};
 window.AURA={cats,find,norm,variants,daily,fits,setL:l=>L=l,web:x=>lookup(...x),pick:p=>free(p)};
 let sv={};try{sv=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}
 sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={};
@@ -55,14 +54,14 @@ const U=()=>LANGS[L],AU=()=>L==='ar'?' أورا':L==='hi'?' ऑरा':' aura',f
 const rpc=async(f,b,o={})=>{if(!SUIVI.url)throw 0;const x=await fetch(SUIVI.url.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json',apikey:SUIVI.key,...(SUIVI.key.startsWith('ey')?{authorization:'Bearer '+SUIVI.key}:{})},body:JSON.stringify(b),signal:AbortSignal.timeout(6000),...o});if(!x.ok)throw x.status;const t=await x.text();return t?JSON.parse(t):null};
 async function sync(){const l=L;R=null;remoteDay=null;if(!SUIVI.url)return;
  try{const t=await rpc('trends',{l});if(l!==L)return;R=t||{};const d=dayNo(),a=await rpc('day',{l,d,q:null});if(l!==L)return;
-  let q=a.q;if(!q){const mine=mix(new Set(a.used),0,rng(d*7919+3));q=(await rpc('day',{l,d,q:mine})).q||mine}if(l===L)remoteDay={d,q};if(S.v==='home')show()}catch{}}
+  let q=a.q;if(!q){const mine=mix(a.used,0,rng(d*7919+3));q=(await rpc('day',{l,d,q:mine})).q||mine}if(l===L)remoteDay={d,q};if(S.v==='home')show()}catch{}}
 const bump=(o,k,n=1)=>o[k]=(o[k]||0)+n;
 function track(c,h,wrong){
  const o=(sv.st[L]||={})[c.cid]||={};bump(o,'#n');bump(o,'#a',h.got.length);bump(o,'#s',h.gain);bump(o,'#w',wrong.length);h.got.forEach(g=>g.k0&&bump(o,g.k0));
  rpc('joue',{p:{l:L,c:c.cid,a:h.got.length,s:h.gain,w:wrong.length,i:h.got.map(g=>g.k0).filter(Boolean),m:wrong}}).catch(()=>{})}
 // La rareté suit les vrais joueurs dès qu'un thème a été joué 30 fois
-const tier=(c,it)=>{const s=R?.[c.cid],n=s?.['#n']||0;if(n<30||!(it.k0 in s))return it.t;const q=s[it.k0]/n;return q>.35?0:q>.18?1:q>.08?2:q>.02?3:4};
-const topOf=(s,c)=>{const e=Object.entries(s).filter(x=>x[0][0]!=='#').sort((a,b)=>b[1]-a[1])[0];const it=e&&c.m.get(norm(e[0]))?.it;return it?[it.n,Math.round(e[1]/s['#n']*100)]:null};
+const tier=(c,it)=>{const s=R?.[c.cid],n=s?.['#n']||0;if(it.risk||n<30||!(it.k0 in s))return it.t;const q=s[it.k0]/n;return q>.35?0:q>.18?1:q>.08?2:q>.02?3:4};
+const topOf=(s,c)=>{const e=Object.entries(s).filter(x=>x[0][0]!=='#'&&!c.m.get(norm(x[0]))?.it.risk).sort((a,b)=>b[1]-a[1])[0];const it=e&&c.m.get(norm(e[0]))?.it;return it?[it.n,Math.round(e[1]/s['#n']*100)]:null};
 
 // --- Recherche en direct : wikis publics sur le site, Claude dans l'aperçu Claude
 const inClaude=!!window.claude;let ask1=null,aiOn=false;
@@ -109,7 +108,7 @@ function show(){
  }
  if(S.v==='end'){
   $('et').textContent=S.day!=null?u.day+' #'+S.day:u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];
-  $('rec').replaceChildren(...S.hist.map((h,i)=>{const l=el('li'),d=el('div');const z=parse(S.qs[i]);l.append(el('span','',z.c.q+(z.con?' · '+conText(z.con):'')),el('b','','+'+fmt(h.gain)));d.append(...h.got.map(g=>el('i','t'+g.t)));l.append(d);return l}));
+  $('rec').replaceChildren(...S.hist.map((h,i)=>{const l=el('li'),d=el('div');const z=parse(S.qs[i]);l.append(el('span','',z.c.q+(z.con?' · '+conText(z.con):'')),el('b','','+'+fmt(h.gain)));d.append(...h.got.map(g=>el('i','t'+g.t,g.n+' +'+fmt(g.p))));l.append(d);if(h.ex?.length)l.append(el('p','',U().also+h.ex.join(L==='ar'?'، ':', ')+'.'));return l}));
   $('miss').hidden=!S.no?.length;$('miss').textContent=S.no?.length?u.miss+S.no.join(' • '):'';$('copy').textContent=u.copy;$('again').textContent=u.again;
  }
 }
@@ -120,13 +119,12 @@ function start(p){
  (sv.seen[L]||=[]).push(...qs);store();
  S={v:'play',day:p?null:d,qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
 }
-// Partie libre : jamais une question déjà vue par ce joueur
-function free(p){const used=new Set(sv.seen[L]||[]),cs=cats(L).filter(c=>c.p===p),out=[];
- for(let g=0;out.length<NQ&&g<9;g++){const q=pick(cs,NQ-out.length,used,1,Math.random);if(!q.length){sv.seen[L]=(sv.seen[L]||[]).filter(k=>k[0]!==p);used.clear();out.forEach(k=>used.add(k));continue}q.forEach(k=>{used.add(k);out.push(k)})}return out}
+// Partie libre : quatre thèmes simples, deux contraintes jamais vues par ce joueur
+function free(p){const past=(sv.seen[L]||[]).slice(-3000),cs=cats(L).filter(c=>c.p===p),no=new Set(),a=simple(cs,4,past,Math.random,weight,no),b=letter(cs,NQ-a.length,past,1,Math.random,weight,no);return[a[0],a[1],b[0],a[2],a[3],...b.slice(1)].filter(Boolean)}
 function ask(){leak=0;wrong=[];S.v='play';S.got=[];S.left=SEC;$('a').value='';$('say').textContent='';show();scrollTo(0,0);$('a').focus({preventScroll:true})}
 function finish(){
  const{c,con}=parse(S.qs[S.i]),said=new Set(S.got.map(g=>g.id));
- S.hist.push({got:S.got,gain:S.got.reduce((s,g)=>s+g.p,0),ex:shuf(c.items.filter(x=>x.t>2&&!said.has(x.id)&&fits(con,x.n)),Math.random).slice(0,3).map(x=>x.n)});
+ S.hist.push({got:S.got,gain:S.got.reduce((s,g)=>s+g.p,0),ex:[x=>x.t<2,x=>x.t===2,x=>x.t>2].flatMap(f=>shuf(c.items.filter(x=>!x.risk&&f(x)&&!said.has(x.id)&&fits(con,x.n)),Math.random).slice(0,2)).map(x=>x.n)});
  track(c,S.hist[S.i],wrong);S.v='res';$('a').blur();show();$('next').focus({preventScroll:true});
 }
 function end(){
@@ -140,12 +138,13 @@ function win(k,t,o,qi){
  const p=PTS[t]*mult(),e={...o,n:k,t,p};
  if(qi!==S.i||S.v!=='play'){const h=S.hist[qi];if(!h||h.got.some(g=>g.n===k))return;h.got.push(e);h.gain+=p;S.score+=p;if(S.v==='res'||S.v==='end')show();return}
  leak=0;hype=Math.min(100,hype+UP[t]);S.score+=p;S.got.push(e);cheer(t);if(t===4)mlg(p);else blip(t);
- say(rnd(U().react[t]),k+' +'+fmt(p));if(o.near||o.web){const m=el('em','',o.web?U().web:U().near);if(o.near)m.append(el('b','',k));$('say').append(m)}show()}
+ say(rnd(U().react[t]),k+' +'+fmt(p));if(o.risk)$('say').append(el('em','',U().risk));if(o.near||o.web){const m=el('em','',o.web?U().web:U().near);if(o.near)m.append(el('b','',k));$('say').append(m)}show()}
 $('f').onsubmit=async e=>{
  e.preventDefault();if(S.v!=='play')return;const x=$('a').value.trim();if(!x)return;$('a').value='';
  const{c,con}=parse(S.qs[S.i]),u=U(),qi=S.i,run=S;let q=find(c,x);
  const known=q=>{if(S.got.some(g=>g.k0===q.it.k0)){say(u.dup,q.k,1);return}
-  if(!fits(con,q.k)&&!fits(con,x)){say(q.k+' ?',u.but+conText(con).toLowerCase(),1);return}win(q.k,tier(c,q.it),{id:q.it.id,k0:q.it.k0,near:q.near},qi)};
+  if(!fits(con,q.k)&&!fits(con,x)){say(q.k+' ?',u.but+conText(con).toLowerCase(),1);return}win(q.k,tier(c,q.it),{id:q.it.id,k0:q.it.k0,near:q.near,risk:q.it.risk},qi)};
+ if(c.cid==='m3'&&NOPE.test(x)){say(u.nope,'');return}
  if(q){known(q);return}
  const can=x.length>1&&(inClaude?aiOn&&ask1:(SRC[L+':'+c.cid]||SRC[c.cid]));
  if(!can){fail(x);return}
