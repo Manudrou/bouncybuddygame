@@ -43,7 +43,7 @@ main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr
 <div>
 <style>
 #home{gap:15px}
-#logo{font-size:clamp(50px,15vw,96px);line-height:.86;transform:rotate(-3deg);justify-self:start;color:var(--hot);-webkit-text-stroke:2px var(--ink);text-shadow:4px 5px 0 var(--ink);letter-spacing:-.02em;padding:8px 8px 4px 0;direction:ltr}
+#logo{font-size:clamp(50px,15vw,96px);line-height:.86;transform:rotate(-3deg);justify-self:start;color:var(--hot);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:4px 5px 0 var(--ink);letter-spacing:-.02em;padding:8px 8px 4px 0;direction:ltr}
 #rules{list-style:none;display:grid;gap:6px}
 #modes{gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#modes button{padding:6px 4px;line-height:1.15;font-size:16px}
 #lang{width:100%}
@@ -112,7 +112,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <style>
 #snd{position:fixed;z-index:3;right:10px;bottom:10px;min-height:44px;width:44px;padding:0;font-size:20px;background:#fff}
 #fx{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}#fx div{position:absolute}
-#fx .mt{font:800 clamp(24px,7vw,56px)/1 "Baloo 2",sans-serif;-webkit-text-stroke:2px #111;text-shadow:4px 4px 0 #111;white-space:nowrap;direction:ltr;opacity:0;animation:mt 1.5s both}
+#fx .mt{font:800 clamp(24px,7vw,56px)/1 "Baloo 2",sans-serif;-webkit-text-stroke:4px #111;paint-order:stroke fill;text-shadow:4px 4px 0 #111;white-space:nowrap;direction:ltr;opacity:0;animation:mt 1.5s both}
 @keyframes mt{0%{opacity:0;transform:scale(3) rotate(-25deg)}18%{opacity:1;transform:scale(1) rotate(6deg)}40%{transform:scale(1.15) rotate(-5deg)}75%{opacity:1;transform:scale(1) rotate(4deg)}100%{opacity:0;transform:scale(.4) rotate(200deg)}}
 #fx .hit{width:44px;height:44px;opacity:0;animation:hit .3s both;background:linear-gradient(45deg,transparent 46%,#fff 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46% 54%,transparent 54%);-webkit-mask:radial-gradient(circle,transparent 22%,#000 23%);mask:radial-gradient(circle,transparent 22%,#000 23%);filter:drop-shadow(0 0 1px #111)}
 @keyframes hit{0%{opacity:0;transform:scale(1.8)}30%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
@@ -126,11 +126,11 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 </style>
 <button id="snd" aria-label="Son / Sound">🔊</button>
 <div id="fx" aria-hidden="true"></div>
-<script src="ui.js"></script>
-<script src="data.js"></script>
-<script src="more.js"></script>
-<script src="cult.js"></script>
-<script src="config.js"></script>
-<script src="game.js"></script>
+<script src="ui.js?v=20261229b"></script>
+<script src="data.js?v=20261229b"></script>
+<script src="more.js?v=20261229b"></script>
+<script src="cult.js?v=20261229b"></script>
+<script src="config.js?v=20261229b"></script>
+<script src="game.js?v=20261229b"></script>
 </body>
 </html>
