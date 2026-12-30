@@ -44,7 +44,8 @@ Le même fichier crée le classement mondial : pseudo, avatar et aura totale, se
 
 ## Mode développeur
 
-Ajoute `?dev=1` à l'adresse du jeu pour l'activer sur ton appareil, et `?dev=0` pour le couper.
+Il marche seulement sur ton ordinateur (`index.html` ouvert directement ou `localhost`), pas sur le site public, car il montre les questions des prochains jours.
+Ajoute `?dev=1` à l'adresse du jeu pour l'activer, et `?dev=0` pour le couper.
 Le badge « DEV » ouvre un panneau pour rejouer, choisir une date ou un thème et effacer les données de test.
 Les parties de test ont leur propre sauvegarde et n'envoient rien au suivi mondial.
 
