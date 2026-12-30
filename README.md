@@ -23,7 +23,19 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `index.html` | Page et styles |
 | `ui.js` | Textes de l'interface dans chaque langue |
 | `data.js` | Questions et réponses |
+| `more.js` | Réponses de niche ajoutées à chaque question |
+| `cult.js` | Thèmes de culture pop et wikis consultés en direct |
+| `config.js` | Adresse de la base du suivi mondial |
+| `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
 | `game.js` | Règles, jauge, scores et animation de la foule |
+
+## Activer le suivi mondial
+
+1. Crée un projet gratuit sur supabase.com.
+2. Dans **SQL Editor**, colle le contenu de `suivi.sql`, puis **Run**.
+3. Copie l'adresse du projet et sa clé publique (anon ou publishable) dans `config.js`. Ne mets jamais la clé `service_role` ou secrète.
+
+Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
 
 ## Ajouter des réponses
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Max Aura</title>
-<meta name="claude:search" content="Max Aura est un quiz quotidien sur les jeux vidéo, les memes et la culture internet. Le joueur tape un maximum de réponses en 25 secondes ; les réponses rares remplissent une jauge de hype verticale qui multiplie les points par 2 ou 3. Six versions avec références locales : français, anglais, espagnol, portugais, hindi, arabe. Fond terracotta, jauge rose et orange, foule qui saute en bas et enfile des lunettes de soleil à chaque bonne réponse.">
+<meta name="claude:search" content="Max Aura est un quiz quotidien sur les jeux vidéo, les memes et la culture internet. Le joueur tape un maximum de réponses en 25 secondes ; les réponses rares remplissent une jauge de hype verticale qui multiplie les points par 2 ou 3. Les questions changent à chaque partie. Six versions avec références locales : français, anglais, espagnol, portugais, hindi, arabe. Fond terracotta, jauge rose et orange, foule qui saute en bas et enfile des lunettes de soleil à chaque bonne réponse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Baloo+Bhaijaan+2:wght@600;800&display=swap">
 <style>
 :root{--ink:#111;--hot:#ff2f5f;--lime:#ffe500;--lv:#bf5a3c}
@@ -45,25 +45,29 @@ main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr
 #home{gap:15px}
 #logo{font-size:clamp(50px,15vw,96px);line-height:.86;transform:rotate(-3deg);justify-self:start;color:var(--hot);-webkit-text-stroke:2px var(--ink);text-shadow:4px 5px 0 var(--ink);letter-spacing:-.02em;padding:8px 8px 4px 0;direction:ltr}
 #rules{list-style:none;display:grid;gap:6px}
-#modes{gap:8px}#modes button{flex:1 1 0;padding:6px 4px;line-height:1.15;font-size:16px}
+#modes{gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#modes button{padding:6px 4px;line-height:1.15;font-size:16px}
 #lang{width:100%}
 #tiers{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}#tiers span,#got span,#rec i{border-radius:9px;padding:1px 9px}
 .t0{background:#e6e6e6}.t1{background:#aee6ff}.t2{background:#ffe500}.t3{background:#ff9d3c}.t4{background:#d3123f;color:#fff}
+#tl{list-style:none;display:grid;gap:8px;font-size:15px}#tl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}#tl i{height:8px;border-radius:5px;background:var(--hot);grid-column:1/-1}
 details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:center}details[open]{display:grid;gap:10px}
 </style>
 <section class="card" id="home">
 <h1 id="logo">MAX<br>AURA</h1>
 <p id="tag"></p>
 <button class="main" id="bday" style="font-size:22px;min-height:58px"></button>
-<div class="row" id="modes"><button data-m="g"></button><button data-m="m"></button><button data-m="l"></button></div>
+<div class="row" id="modes"><button data-m="g"></button><button data-m="m"></button><button data-m="c"></button><button data-m="l"></button></div>
+<button id="ai" class="small" hidden></button>
 <p class="small" id="stats"></p>
 <label class="small"><span id="ll"></span><select id="lang"></select></label>
+<details id="trend" hidden><summary id="tt"></summary><ul id="tl"></ul></details>
 <details><summary id="how"></summary><ul id="rules"></ul><div id="tiers" style="margin-top:10px"></div></details>
 </section>
 <style>
 #top{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
 #bar{height:8px;background:#eadfd9;border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;background:var(--lv)}
 #q{font-size:clamp(25px,6vw,36px);line-height:1.12;text-wrap:balance}
+#con{justify-self:start;background:var(--lime);border:3px solid var(--ink);border-radius:12px;padding:3px 13px;font-size:18px;transform:rotate(-1.5deg)}
 #f{display:flex;gap:8px}#a{flex:1;width:100%;min-height:54px;border:2px solid #8a7a72;border-radius:14px;padding:6px 14px;font-size:19px;background:#fff}
 #say{min-height:50px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #say b{font-size:23px;line-height:1.15;background:var(--ink);color:#fff;border-radius:14px;border-end-start-radius:0;padding:6px 14px;animation:pop .25s}
@@ -76,6 +80,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <div id="top"><b id="qn"></b><b id="sc"></b><b id="sec"></b></div>
 <div id="bar"><i></i></div>
 <h2 id="q"></h2>
+<b id="con" hidden></b>
 <p class="small" id="hint"></p>
 <form id="f"><input id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="50"><button class="main">OK</button></form>
 <div id="say" role="status"></div>
@@ -85,6 +90,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <section class="card" id="res" hidden>
 <p class="big" id="rt" style="font-size:44px;line-height:1"></p>
 <p id="rp"></p>
+<p class="small" id="avg" hidden></p>
 <p class="small" id="rx"></p>
 <button class="main" id="next"></button>
 </section>
@@ -96,14 +102,35 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <p class="big" id="ea" style="font-size:clamp(44px,13vw,76px);line-height:.95;color:var(--hot)"></p>
 <h2 id="em"></h2>
 <ul id="rec"></ul>
+<p class="small" id="miss" style="overflow-wrap:anywhere" hidden></p>
 <div class="row"><button class="main" id="copy"></button><button id="again"></button></div>
 <p class="small" id="cd"></p>
 </section>
 </div>
 <aside id="gauge" aria-hidden="true"><b id="mult">×1</b><div id="tube"><div id="fill"></div><i style="bottom:75%;transform:translateY(100%)">×3</i><i style="bottom:40%;transform:translateY(100%)">×2</i></div><span id="hl">HYPE</span></aside>
 </main>
+<style>
+#snd{position:fixed;z-index:3;right:10px;bottom:10px;min-height:44px;width:44px;padding:0;font-size:20px;background:#fff}
+#fx{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}#fx div{position:absolute}
+#fx .mt{font:800 clamp(24px,7vw,56px)/1 "Baloo 2",sans-serif;-webkit-text-stroke:2px #111;text-shadow:4px 4px 0 #111;white-space:nowrap;direction:ltr;opacity:0;animation:mt 1.5s both}
+@keyframes mt{0%{opacity:0;transform:scale(3) rotate(-25deg)}18%{opacity:1;transform:scale(1) rotate(6deg)}40%{transform:scale(1.15) rotate(-5deg)}75%{opacity:1;transform:scale(1) rotate(4deg)}100%{opacity:0;transform:scale(.4) rotate(200deg)}}
+#fx .hit{width:44px;height:44px;opacity:0;animation:hit .3s both;background:linear-gradient(45deg,transparent 46%,#fff 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46% 54%,transparent 54%);-webkit-mask:radial-gradient(circle,transparent 22%,#000 23%);mask:radial-gradient(circle,transparent 22%,#000 23%);filter:drop-shadow(0 0 1px #111)}
+@keyframes hit{0%{opacity:0;transform:scale(1.8)}30%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
+#fx .scope{left:50%;top:40%;width:260px;height:260px;margin:-130px;border:6px solid #111;border-radius:50%;background:linear-gradient(#ff2020,#ff2020) 50%/2px 100% no-repeat,linear-gradient(#ff2020,#ff2020) 50%/100% 2px no-repeat;animation:sc .9s both}
+@keyframes sc{0%{transform:scale(5);opacity:0}45%{transform:scale(1);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(.6) rotate(90deg);opacity:0}}
+#fx .flash{inset:0;background:#fff;opacity:0;animation:fl .5s .38s both}@keyframes fl{0%{opacity:.55}100%{opacity:0}}
+#fx .chip{top:-60px;width:54px;height:48px;background:#ff8a00;border:4px solid #111;clip-path:polygon(50% 0,100% 100%,0 100%);animation:chip 1.7s both cubic-bezier(.4,0,1,.7)}
+@keyframes chip{to{transform:translateY(115vh) rotate(900deg)}}
+.spin{animation:spin .55s cubic-bezier(.3,1.4,.6,1)}@keyframes spin{from{transform:rotate(-360deg) scale(.7)}}
+@media (prefers-reduced-motion:reduce){#fx .hit,#fx .scope,#fx .flash,#fx .chip{display:none}#fx .mt{opacity:1}}
+</style>
+<button id="snd" aria-label="Son / Sound">🔊</button>
+<div id="fx" aria-hidden="true"></div>
 <script src="ui.js"></script>
 <script src="data.js"></script>
+<script src="more.js"></script>
+<script src="cult.js"></script>
+<script src="config.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
