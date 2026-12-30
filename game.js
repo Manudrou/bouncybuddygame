@@ -26,25 +26,26 @@ const fits=(con,n)=>{if(!con)return true;if(con.includes('&'))return con.split('
 const hash=k=>{let h=2166136261;for(const c of k)h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822519);return(h^h>>>13)>>>0};
 // Contraintes faciles seulement : première lettre fréquente, lettre très courante, nombre de mots
 const variants=c=>c.v||=(()=>{const N=c.items.length,ab=[...new Set(c.items.flatMap(i=>[...letters(i.n)]).filter(x=>/\p{L}/u.test(x)))];
- const out=ab.flatMap(x=>['s:'+x,'c:'+x]).concat('w:1','w:2').filter(k=>{const h=c.items.filter(i=>fits(k,i.n)),q=h.length/N;return h.length>11&&h.filter(i=>i.t<3).length>5&&q<.85&&(k[0]!=='c'||q>.2)});
+ const out=ab.flatMap(x=>['s:'+x,'c:'+x]).concat('w:1','w:2').filter(k=>{const h=c.items.filter(i=>fits(k,i.n)),q=h.length/N;return h.length>11&&h.filter(i=>i.t<2).length>4&&q<.85&&(k[0]!=='c'||q>.2)});
  return out.map(k=>c.cid+'|'+k).sort((a,b)=>hash(a)-hash(b))})();
 const parse=k=>{if(typeof k==='number')k=k<12?'g'+k:k<17?'m'+(k-12):'l'+(k-17);const[id,con]=k.split(/\|(.*)/s);return{c:cats(L).by[id]||cats(L)[0],con:con||'',k}};
 const conText=con=>{if(!con)return'';if(con.includes('&'))return con.split('&').map(conText).join(' + ');const u=U(),t=con[0],x=con.slice(2).toUpperCase();return t==='w'?u['w'+x]:({s:u.cs,c:u.cc,n:u.cn,e:u.ce,l:u.cl,x:u.cx})[t].replace('#',x)};
 // Plus un thème est connu des joueurs, plus il a de chances de sortir
 const weight=c=>{const s=(R||sv.st?.[L]||{})[c.cid],n=s?.['#n']||0;return n?1+Math.min(3,s['#a']/n/2)*Math.min(1,n/(R?20:4)):1.4};
-// Quatre questions simples sur six : le thème le moins récemment sorti passe d'abord. Les deux autres ont une petite contrainte.
 const draw=(xs,rd)=>{let t=xs.reduce((s,x)=>s+x[1],0)*rd(),i=0;while(i<xs.length-1&&(t-=xs[i][1])>0)i++;return xs[i]};
-function simple(cs,n,past,rd,w,no){const last=new Map();past.forEach((k,i)=>last.set(k,i));
- let left=cs.filter(c=>!no.has(c.cid)).map(c=>[c,last.get(c.cid)??-1]).sort((a,b)=>a[1]-b[1]);const out=[];
- while(out.length<n&&left.length){const near=left.slice(0,left[0][1]<0?left.filter(x=>x[1]<0).length:Math.min(3,left.length)),x=draw(near.map(y=>[y,w(y[0])]),rd)[0];out.push(x[0].cid);no.add(x[0].cid);left=left.filter(y=>y!==x)}return out}
 function letter(cs,n,past,even,rd,w,no){const out=[];for(let g=0;g<2&&out.length<n;g++){const used=new Set(g?out:past);
   while(out.length<n){const fresh=cs.map(c=>[c,variants(c).filter(k=>hash(k)%2==even&&!used.has(k))]).filter(x=>x[1].length),free=fresh.filter(x=>!no.has(x[0].cid)),l=free.length?free:fresh;if(!l.length)break;
    const x=draw(l.map(y=>[y,w(y[0])*(1+y[1].length)]),rd)[0];out.push(x[1][0]);used.add(x[1][0]);no.add(x[0].cid)}}return out}
-const mix=(past,even,rd,w=weight)=>{const C=cats(L),G=C.filter(c=>c.p==='g'),O=C.filter(c=>c.p!=='g'),no=new Set(),a=simple(G,2,past,rd,w,no),b=simple(O,2,past,rd,w,no),c=letter(G,1,past,even,rd,w,no),d=letter(O,1,past,even,rd,w,no);return[a[0],b[0],c[0],b[1],a[1],d[0]]};
+// Partie du jour : le thème du jour, surtout des questions simples. Les moins récentes passent d'abord.
+const pool=(j,f=0)=>{const ids=SEMAINE[j][1+f*2]||'',ex=SEMAINE[j][2+f*2],by=cats(L).by;return(ids+' '+(ex?.[L]||'')).trim().split(' ').filter(Boolean).map(k=>by[k])};
+const jour=d=>(d%7+7)%7;
+const mix=(past,even,rd,j)=>{const P=pool(j),last=new Map();past.forEach((k,i)=>last.set(k.split('|')[0],i));
+ const old=l=>shuf(l,rd).sort((x,y)=>(last.get(x.cid)??-1)-(last.get(y.cid)??-1)),F=old(pool(j,1))[0],n=P.length>9&&!F?5:4,o=old(P),z=o.find(c=>GENZ.has(c.cid)),a=(z?[z,...shuf(o.filter(c=>c!==z).slice(0,n-1),rd)]:shuf(o.slice(0,n),rd)).map(c=>c.cid),b=letter(P,NQ-n-(F?1:0),past,even,rd,weight,new Set(a));
+ return[a[0],a[1],a[2],b[0],...a.slice(3),...b.slice(1),F?.cid].filter(Boolean)};
 // Même suite de parties pour tous : chaque jour retire ses questions du paquet
 const plan={};
-const daily=n=>{const p=plan[L]||=[];while(p.length<=n)p.push(mix(p.flat(),0,rng(p.length*7919+3),()=>1));return p[n]};
-window.AURA={cats,find,norm,variants,daily,fits,setL:l=>L=l,web:x=>lookup(...x),pick:p=>free(p)};
+const daily=n=>{const p=plan[L]||=[];while(p.length<=n)p.push(mix(p.flat(),0,rng(p.length*7919+3),jour(p.length)));return p[n]};
+window.AURA={cats,find,norm,variants,daily,fits,setL:l=>L=l,web:x=>lookup(...x),jour};
 let sv={};try{sv=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}
 sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={};
 let R=null,remoteDay=null;
@@ -54,7 +55,7 @@ const U=()=>LANGS[L],AU=()=>L==='ar'?' أورا':L==='hi'?' ऑरा':' aura',f
 const rpc=async(f,b,o={})=>{if(!SUIVI.url)throw 0;const x=await fetch(SUIVI.url.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json',apikey:SUIVI.key,...(SUIVI.key.startsWith('ey')?{authorization:'Bearer '+SUIVI.key}:{})},body:JSON.stringify(b),signal:AbortSignal.timeout(6000),...o});if(!x.ok)throw x.status;const t=await x.text();return t?JSON.parse(t):null};
 async function sync(){const l=L;R=null;remoteDay=null;if(!SUIVI.url)return;
  try{const t=await rpc('trends',{l});if(l!==L)return;R=t||{};const d=dayNo(),a=await rpc('day',{l,d,q:null});if(l!==L)return;
-  let q=a.q;if(!q){const mine=mix(a.used,0,rng(d*7919+3));q=(await rpc('day',{l,d,q:mine})).q||mine}if(l===L)remoteDay={d,q};if(S.v==='home')show()}catch{}}
+  let q=a.q;if(!q){const mine=mix(a.used,0,rng(d*7919+3),jour(d));q=(await rpc('day',{l,d,q:mine})).q||mine}if(l===L)remoteDay={d,q};if(S.v==='home')show()}catch{}}
 const bump=(o,k,n=1)=>o[k]=(o[k]||0)+n;
 function track(c,h,wrong){
  const o=(sv.st[L]||={})[c.cid]||={};bump(o,'#n');bump(o,'#a',h.got.length);bump(o,'#s',h.gain);bump(o,'#w',wrong.length);h.got.forEach(g=>g.k0&&bump(o,g.k0));
@@ -86,8 +87,8 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textCo
 function show(){
  const u=U();for(const v of['home','play','res','end'])$(v).hidden=S.v!==v;
  if(S.v==='home'){
-  const d=dayNo();$('tag').textContent=u.tag;$('bday').textContent=sv.d[L]?.day===d?u.seen:u.day;
-  document.querySelectorAll('#modes button').forEach(b=>b.textContent=u[b.dataset.m]);
+  const d=dayNo();$('tag').textContent=u.tag;$('bday').textContent=sv.d[L]?.day===d?u.seen:u.day+' : '+SEMAINE[jour(d)][0][L];
+  $('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const b=el('li',j===jour(d)?'now':''),w=new Date(Date.UTC(2026,11,28+j)).toLocaleDateString(u.loc,{weekday:'short',timeZone:'UTC'});b.append(el('small','',w),el('b','',n[L]));return b}));
   $('rules').innerHTML=u.rules.map(r=>'<li>'+r+'</li>').join('');
   $('tiers').replaceChildren(...u.tiers.map((t,i)=>el('span','t'+i,t+' '+fmt(PTS[i]))));
   $('ll').textContent=u.lang;$('how').textContent=u.how;$('lang').value=L;
@@ -98,7 +99,7 @@ function show(){
   $('ai').hidden=!ask1;$('ai').textContent=aiOn?u.aion:u.ai;
  }
  if(S.v==='play'){
-  const{c,con}=parse(S.qs[S.i]);$('qn').textContent=u.q(S.i+1,S.qs.length);$('q').textContent=c.q;$('con').textContent=conText(con);$('con').hidden=!con;$('sc').textContent=fmt(S.score)+AU();
+  const{c,con}=parse(S.qs[S.i]);$('qn').textContent=u.q(S.i+1,S.qs.length);$('q').textContent=c.q;$('vibe').textContent=VIBE[c.cid]?.[L]||'';$('con').textContent=conText(con);$('con').hidden=!con;$('sc').textContent=fmt(S.score)+AU();
   $('hint').textContent=L==='hi'||(c.p!=='l'&&!c.loc)?u.latin:'';$('hint').hidden=!$('hint').textContent;$('a').placeholder=u.ph;$('a').setAttribute('aria-label',u.ph);$('skip').textContent=u.skip;
   $('got').replaceChildren(...S.got.map(g=>el('span','t'+g.t,g.n+' +'+fmt(g.p))).reverse());
  }
@@ -107,20 +108,18 @@ function show(){
   $('next').textContent=S.i+1<S.qs.length?u.next:u.fin;
  }
  if(S.v==='end'){
-  $('et').textContent=S.day!=null?u.day+' #'+S.day:u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];
+  $('et').textContent=S.day!=null?u.day+' #'+S.day+' : '+SEMAINE[jour(S.day)][0][L]:u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];
   $('rec').replaceChildren(...S.hist.map((h,i)=>{const l=el('li'),d=el('div');const z=parse(S.qs[i]);l.append(el('span','',z.c.q+(z.con?' · '+conText(z.con):'')),el('b','','+'+fmt(h.gain)));d.append(...h.got.map(g=>el('i','t'+g.t,g.n+' +'+fmt(g.p))));l.append(d);if(h.ex?.length)l.append(el('p','',U().also+h.ex.join(L==='ar'?'، ':', ')+'.'));return l}));
   $('miss').hidden=!S.no?.length;$('miss').textContent=S.no?.length?u.miss+S.no.join(' • '):'';$('copy').textContent=u.copy;$('again').textContent=u.again;
  }
 }
-function start(p){
+function start(){
  const d=dayNo();
- if(!p&&sv.d[L]?.day===d){S=JSON.parse(JSON.stringify(sv.d[L]));show();return}
- let qs;if(!p)qs=remoteDay?.d===d?remoteDay.q:daily(d);else qs=free(p);
+ if(sv.d[L]?.day===d){S=JSON.parse(JSON.stringify(sv.d[L]));show();return}
+ const qs=remoteDay?.d===d?remoteDay.q:daily(d);
  (sv.seen[L]||=[]).push(...qs);store();
- S={v:'play',day:p?null:d,qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
+ S={v:'play',day:d,qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
 }
-// Partie libre : quatre thèmes simples, deux contraintes jamais vues par ce joueur
-function free(p){const past=(sv.seen[L]||[]).slice(-3000),cs=cats(L).filter(c=>c.p===p),no=new Set(),a=simple(cs,4,past,Math.random,weight,no),b=letter(cs,NQ-a.length,past,1,Math.random,weight,no);return[a[0],a[1],b[0],a[2],a[3],...b.slice(1)].filter(Boolean)}
 function ask(){leak=0;wrong=[];S.v='play';S.got=[];S.left=SEC;$('a').value='';$('say').textContent='';show();scrollTo(0,0);$('a').focus({preventScroll:true})}
 function finish(){
  const{c,con}=parse(S.qs[S.i]),said=new Set(S.got.map(g=>g.id));
@@ -156,10 +155,10 @@ $('f').onsubmit=async e=>{
  win(n,3,{id:-1,web:1},qi)};
 $('skip').onclick=()=>S.v==='play'&&finish();
 $('next').onclick=()=>{if(S.v!=='res')return;if(S.i+1<S.qs.length){S.i++;ask()}else end()};
-$('bday').onclick=()=>start();document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>start(b.dataset.m));
+$('bday').onclick=()=>start();
 $('again').onclick=()=>{S={v:'home'};show();scrollTo(0,0)};
 $('lang').replaceChildren(...Object.entries(LANGS).map(([k,v])=>{const o=el('option','',v.name);o.value=k;return o}));$('lang').onchange=e=>setLang(e.target.value);
-$('copy').onclick=async()=>{const u=U(),t='MAX AURA '+(S.day!=null?'#'+S.day:'')+' '+L.toUpperCase()+'\n🔥 '+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'💀').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
+$('copy').onclick=async()=>{const u=U(),t='MAX AURA '+(S.day!=null?'#'+S.day+' '+SEMAINE[jour(S.day)][0][L]:'')+' '+L.toUpperCase()+'\n'+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'0').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
  try{await navigator.clipboard.writeText(t);$('copy').textContent=u.copied}catch{$('copy').textContent=u.cfail}};
 // --- Sons synthétisés, coupables avec le bouton
 let ac=null;const tone=(f,t,d,v=.05,type='sawtooth',f2=f)=>{const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);a.gain.setValueAtTime(0,n);a.gain.linearRampToValueAtTime(v,n+.012);a.gain.setValueAtTime(v,n+d*.7);a.gain.linearRampToValueAtTime(0,n+d);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d+.02)};
@@ -167,7 +166,7 @@ const snd=f=>{if(sv.mute)return;try{ac||=new(window.AudioContext||webkitAudioCon
 const horn=t=>[[0,.13],[.17,.13],[.34,.6]].forEach(([a,d])=>[466,587,698].forEach(f=>tone(f,t+a,d,.035,'sawtooth',f*.97)));
 const blip=t=>snd(()=>[0,1].forEach(i=>tone(440*2**((t*3+i*4)/12),i*.07,.1,.05,'square')));
 const haha=()=>snd(()=>{for(let i=0;i<5;i++)for(const f of[1,1.26])tone(300*f-i*14,i*.13,.09,.035,'sawtooth',210*f-i*14)});
-$('snd').onclick=()=>{sv.mute=!sv.mute;store();$('snd').textContent=sv.mute?'🔇':'🔊'};$('snd').textContent=sv.mute?'🔇':'🔊';
+$('snd').onclick=()=>{sv.mute=!sv.mute;store();$('snd').classList.toggle('off',!!sv.mute)};$('snd').classList.toggle('off',!!sv.mute);
 // --- Effets MLG pour une réponse légendaire (un seul éclair, rien de clignotant)
 let fxT=0;function mlg(p){
  const f=$('fx');clearTimeout(fxT);f.replaceChildren();snd(()=>{for(let i=0;i<4;i++)tone(1900,i*.11,.035,.05,'square',900);horn(.42)});
