@@ -1,7 +1,8 @@
-// Comptes facultatifs : connexion Google par Supabase et sauvegarde du progrès. Chargé par game.js, jamais en mode dev.
+// Comptes facultatifs : connexion Google par Supabase et sauvegarde du progrès. Chargé par game.js, sauf avec ?dev=1.
 // La sauvegarde du jeu reste la clé « maxaura ». Champs ajoutés : id (cette sauvegarde), u (compte), a (statistiques venues
 // des autres appareils), cq (parties à envoyer), vu (empreinte du dernier progrès envoyé), avt (avatar et heure du choix),
 // nom ([nom d'utilisateur, date du choix]). Les règles du nom sont dans pseudos.sql.
+// En mode dev, G.get() donne toujours la vraie sauvegarde : la partie de test reste dans game.js.
 {
 const G=window.AURACOMPTES,SES='maxaura-session';
 const TXT={
@@ -130,15 +131,28 @@ function ouvreNom(premier){
  dit('n0');ok.disabled=true;d.dataset.p=premier?1:'';d.showModal();if(premier)propose();else{i.value=G.get().nom?.[0]||'';dit('n4');i.focus();i.select()}
 }
 // 23503 : le compte n'existe plus, supprimé depuis un autre appareil. On efface aussi la copie d'ici.
-async function disparu(){const id=user?.id||G.get().u;oublie(id);await db.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);vue()}
+async function disparu(){const id=user?.id||G.get().u;oublie(id);await db.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);vue();quitte()}
 
 // --- Entrer et sortir d'un compte
 const garde=(sv,uid)=>{if(attente(sv))ls.set('maxaura-u-'+uid,sv);else ls.del('maxaura-u-'+uid)};
 const invite=()=>{const sv=G.get(),i=ls.get('maxaura-invite');ls.del('maxaura-invite');G.set(i?{...i,lang:sv.lang,mute:sv.mute}:vide(sv));G.store();G.show()};
 const oublie=id=>{user=null;etat='';sansNom=false;classe=null;ls.del('maxaura-u-'+id);const i=ls.get('maxaura-ids')||{};delete i[id];ls.set('maxaura-ids',i);if(G.get().u)invite();vue()};
-function detache(){const sv=G.get();user=null;etat='';ask=null;sansNom=false;classe=null;$('cpn').close();if(sv.u){garde(sv,sv.u);invite()}vue()}
+function detache(){const sv=G.get();user=null;etat='';ask=null;sansNom=false;classe=null;$('cpn').close();if(sv.u){garde(sv,sv.u);invite()}vue();if(!ls.has(SES))quitte()}
+// --- Mode développeur : est_dev() (developpeurs.sql) dit si le compte connecté y a droit. Aucun compte n'est écrit ici.
+let droit='',vuDev='';
+const quitte=()=>{if(G.dev)G.modeDev()};
+// Demandé une fois, à l'ouverture du menu Compte. Après une panne, rien ne s'affiche et on redemande plus tard.
+async function regardeDev(){const id=user?.id;if(!id||vuDev===id)return;vuDev=id;
+ try{if(await lire(db.rpc('est_dev'))===true&&user?.id===id){droit=id;vue()}}catch{vuDev=''}}
+// Mode actif : la base confirme à chaque chargement, pour le compte qui l'a activé. Sinon, retour au mode normal.
+async function confirme(){const id=user.id;
+ if(id===G.dev){if(droit===id)return true;
+  try{if(await lire(db.rpc('est_dev'))===true&&user?.id===id){droit=vuDev=id;G.panneau();vue();return true}}catch{}}
+ quitte();return false}
+
 let entree=null;
 const entre=()=>entree||=(async()=>{
+ if(G.dev&&!await confirme())return;
  const uid=user.id;let sv=G.get();
  if(sv.u===uid){await synchro();return}
  if(sv.u){garde(sv,sv.u);invite();sv=G.get()}
@@ -159,9 +173,9 @@ const entre=()=>entree||=(async()=>{
  await synchro()})().finally(()=>entree=null);
 async function connecte(){msg='';try{await client();ls.set('maxaura-retour',1);const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/index\.html$/,''),queryParams:{prompt:'select_account'}}});if(error)throw error}catch{msg=T().err;ouvre()}}
 async function sort(){const sv=G.get(),id=user?.id||sv.u;if(sv.u&&db)await Promise.race([synchro(),new Promise(r=>setTimeout(r,5000))]);
- const retard=attente(sv);detache();await db?.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);msg=retard&&id?T().late:'';vue()}
+ const retard=attente(sv);detache();await db?.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);msg=retard&&id?T().late:'';vue();quitte()}
 async function supprime(){try{const id=user.id;
- await lire(db.rpc('supprimer_mon_compte'));oublie(id);await db.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);msg=T().gone}catch{msg=T().err}conf=false;vue()}
+ await lire(db.rpc('supprimer_mon_compte'));oublie(id);await db.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);msg=T().gone;quitte()}catch{msg=T().err}conf=false;vue()}
 
 // --- Affichage
 const $=i=>document.getElementById(i),LOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -180,7 +194,7 @@ const el=(t,x,o={})=>Object.assign(document.createElement(t),{textContent:x??''}
 const google=()=>{const b=el('button','',{className:'gg',type:'button',onclick:e=>{e.currentTarget.disabled=true;connecte().finally(()=>b.disabled=false)}});b.innerHTML=LOGO;b.append(el('span',T().g));return b};
 const priv=()=>el('a',T().priv,{href:'confidentialite.html?lang='+G.lang(),className:'lien'});
 let conf=false;
-const ouvre=()=>{vue();const d=$('cpd');if(!d.open)d.showModal()};
+const ouvre=()=>{vue();const d=$('cpd');if(!d.open)d.showModal();regardeDev()};
 function vue(v){
  if(v){vu1=v;if(v==='home'&&sansNom)setTimeout(demandeNom,0)}
  const t=T(),sv=G.get(),on=!!(user||sv.u);dateAv(sv);
@@ -193,10 +207,12 @@ function vue(v){
  if(ask)x.push(el('p',t.iq),el('button',t.iy,{className:'main',onclick:()=>{ask(true);d.close()}}),el('button',t.in,{onclick:()=>{ask(false);d.close()}}));
  else if(on&&conf)x.push(el('p',t.dq),el('button',t.dy,{style:'background:#d3123f;color:#fff',onclick:e=>{e.currentTarget.disabled=true;supprime()}}),el('button',t.no,{onclick:()=>{conf=false;msg='';vue()}}));
  else if(on){if(sv.nom)x.push(s(t.who+'\u2068'+sv.nom[0]+'\u2069'));if(user&&(sv.nom||sansNom)){const le=sv.nom?Date.parse(sv.nom[1])+2592e6:0;x.push(le>Date.now()?s(t.nd.replace('#',new Date(le).toLocaleDateString(G.lang()==='ar'?'ar-u-nu-latn':G.lang(),{day:'numeric',month:'long',year:'numeric'}))):el('button',sv.nom?t.nm:t.nt,{onclick:()=>{d.close();ouvreNom(false)}}))}
-  const m=etat==='ok'&&!attente(sv)?t.ok:etat==='off'||!navigator.onLine?t.off:'...';x.push(s(m),el('button',t.out,{onclick:e=>{e.currentTarget.disabled=true;sort()}}));if(user)x.push(el('button',t.del,{onclick:()=>{conf=true;msg='';vue()}}));x.push(priv(),ferme())}
+  const m=etat==='ok'&&!attente(sv)?t.ok:etat==='off'||!navigator.onLine?t.off:'...';x.push(s(m),el('button',t.out,{onclick:e=>{e.currentTarget.disabled=true;sort()}}));if(user)x.push(el('button',t.del,{onclick:()=>{conf=true;msg='';vue()}}));
+  if(user&&droit===user.id)x.push(el('button',G.dev?'Mode dev : désactiver':'Mode dev : activer',{id:'cpm',lang:'fr',dir:'ltr',onclick:()=>G.modeDev(G.dev?'':user.id)}));
+  x.push(priv(),ferme())}
  else x.push(el('p',t.p),google(),priv(),ferme());
  if(msg)x.splice(1,0,el('p',msg,{role:'status'}));
- d.replaceChildren(...x)}
+ d.replaceChildren(...x);if(d.open)regardeDev()}
 $('cpb').onclick=()=>{msg='';conf=false;ouvre()};
 // La question d'import attend une vraie réponse
 $('cpd').addEventListener('cancel',e=>{if(ask)e.preventDefault()});
@@ -216,7 +232,7 @@ G.ouvre=()=>{msg='';conf=false;if(G.get().u&&sansNom)ouvreNom(false);else ouvre(
 G.fin=(l,p)=>{const sv=G.get();p.sid=sv.id+l+p.day;if(sv.u){(sv.cq||=[]).push(partie(sv,l,p));setTimeout(synchro,0)}};
 // Joueur connecté : on vérifie que la partie du jour n'a pas été faite ailleurs, sans jamais bloquer plus de 2,5 s
 let passe=false;
-addEventListener('click',async e=>{const b=e.target.closest?.('#bday');if(!b||passe||!G.get().u||!navigator.onLine||Date.now()-frais<3e4)return;
+addEventListener('click',async e=>{const b=e.target.closest?.('#bday');if(!b||passe||G.dev||!G.get().u||!navigator.onLine||Date.now()-frais<3e4)return;
  e.stopImmediatePropagation();e.preventDefault();b.disabled=true;await Promise.race([pret.then(synchro),new Promise(r=>setTimeout(r,2500))]);b.disabled=false;passe=true;b.click();passe=false},true);
 const relance=()=>{if(user&&!ls.has(SES))detache();else if(user&&!document.hidden&&Date.now()-frais>3e4)entre();else if(!user&&ls.has(SES))demarre()};
 addEventListener('online',()=>{frais=0;relance()});document.addEventListener('visibilitychange',relance);
@@ -236,5 +252,5 @@ async function demarre(){
   if(data.session){user=data.session.user;vue();await entre()}
   else if(!ls.has(SES))detache();else{etat='off';vue()}
  }catch{etat='off';vue()}}
-const pret=demarre();
+const pret=demarre().finally(()=>{if(!user)quitte()});
 }

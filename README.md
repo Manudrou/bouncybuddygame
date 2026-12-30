@@ -34,6 +34,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
 | `pseudos.sql` | Noms d'utilisateur : règles, insultes et noms réservés, à lancer après `comptes.sql` |
+| `developpeurs.sql` | Comptes qui ont droit au mode développeur, à lancer après `comptes.sql` |
 | `supabase.js` | Bibliothèque officielle supabase-js 2.121.0 (licence MIT), chargée seulement si un compte est utilisé |
 | `confidentialite.html` | Page de confidentialité dans les 6 langues |
 | `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
@@ -59,10 +60,19 @@ Le jeu reste jouable sans compte. L'avatar, l'aura totale et la place au classem
 
 ## Mode développeur
 
-Il marche seulement sur ton ordinateur (`index.html` ouvert directement ou `localhost`), pas sur le site public, car il montre les questions des prochains jours.
-Ajoute `?dev=1` à l'adresse du jeu pour l'activer, et `?dev=0` pour le couper.
 Le badge « DEV » ouvre un panneau pour rejouer, choisir une date ou un thème et effacer les données de test.
-Les parties de test ont leur propre sauvegarde et n'envoient rien au suivi mondial.
+Les parties de test ont leur propre sauvegarde. Elles ne touchent ni au vrai progrès, ni au classement, ni au suivi mondial.
+
+**Sur ton ordinateur** (`index.html` ouvert directement ou `localhost`), sans compte : ajoute `?dev=1` à l'adresse du jeu pour l'activer, et `?dev=0` pour le couper. Sur le site public, `?dev=1` ne fait rien.
+
+**Sur le site**, seulement pour les comptes choisis :
+
+1. Lance `developpeurs.sql` dans **SQL Editor**, après `comptes.sql`.
+2. Dans **Table Editor > developpeurs**, ajoute une ligne avec le compte du développeur, qui doit s'être déjà connecté au jeu. Pour retirer son accès, efface sa ligne.
+3. Dans le jeu, le bouton « Mode dev » apparaît dans son menu **Compte**.
+
+Le mode vaut pour un seul onglet. La base le confirme à chaque chargement, et il se coupe à la déconnexion ou au changement de compte. N'écris jamais de courriel ni d'identifiant de compte dans le projet.
+Le code du site est public : ce réglage cache le panneau aux joueurs, mais les prochaines questions restent lisibles dans les fichiers. Il ne donne aucun droit de plus dans la base.
 
 ## Ajouter des réponses
 
