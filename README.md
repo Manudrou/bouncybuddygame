@@ -1,0 +1,36 @@
+# Max Aura
+
+Quiz quotidien sur les jeux vidéo, les memes et la culture internet.
+Réponds vite, vise les réponses rares et garde la jauge de hype bien haute.
+
+- 6 questions de 25 secondes, autant de réponses que possible
+- Une réponse rare rapporte plus et fait monter la hype (points ×2, puis ×3)
+- Une partie du jour, la même pour tous les joueurs d'une même langue
+- 6 langues avec leurs propres références : français, anglais, espagnol, portugais, hindi, arabe
+
+## Jouer
+
+Ouvre `index.html` dans un navigateur. Il n'y a rien à installer ni à compiler.
+
+## Mettre en ligne avec GitHub Pages
+
+Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
+
+## Fichiers
+
+| Fichier | Contenu |
+|---|---|
+| `index.html` | Page et styles |
+| `ui.js` | Textes de l'interface dans chaque langue |
+| `data.js` | Questions et réponses |
+| `game.js` | Règles, jauge, scores et animation de la foule |
+
+## Ajouter des réponses
+
+Dans `data.js`, chaque question a cinq paliers séparés par `|`, du plus évident au plus rare.
+Les réponses sont séparées par des virgules et les variantes d'une même réponse par `/`.
+Le signe `~` marque le nom affiché en français.
+
+Les scores et la série de jours sont gardés dans le navigateur du joueur.
+
+Projet non officiel, sans lien avec les jeux, marques ou créateurs cités.
