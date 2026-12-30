@@ -32,6 +32,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `config.js` | Adresses du suivi mondial et des comptes |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
+| `pseudos.sql` | Noms d'utilisateur : règles, insultes et noms réservés, à lancer après `comptes.sql` |
 | `supabase.js` | Bibliothèque officielle supabase-js 2.121.0 (licence MIT), chargée seulement si un compte est utilisé |
 | `confidentialite.html` | Page de confidentialité dans les 6 langues |
 | `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
@@ -45,15 +46,15 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 3. Copie l'adresse du projet et sa clé publique (anon ou publishable) dans `config.js`. Ne mets jamais la clé `service_role` ou secrète.
 
 Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
-Le même fichier crée le classement mondial : pseudo, avatar et aura totale, seulement pour les joueurs qui choisissent un pseudo. Chaque jour, les 99 premiers qui ont joué récemment gagnent des pièces, à dépenser pour l'avatar. Les gains et les prix sont dans `suivi.sql`, avec les mêmes valeurs dans `avatar.js` (`GAIN`, `COST`). Pour cacher un pseudo déplacé, mets `masque` à `true` dans la table `joueurs`.
+Le même fichier crée le classement mondial : nom d'utilisateur, avatar et aura totale, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql` et `pseudos.sql` déjà lancés. Chaque jour, les 99 premiers qui ont joué récemment gagnent des pièces, à dépenser pour l'avatar. Les gains et les prix sont dans `suivi.sql`, avec les mêmes valeurs dans `avatar.js` (`GAIN`, `COST`). Pour cacher un tricheur, mets `masque` à `true` dans la table `joueurs`.
 
 ## Activer les comptes
 
-1. Dans Supabase, ouvre **SQL Editor**, colle le contenu de `comptes.sql`, puis **Run**.
+1. Dans Supabase, ouvre **SQL Editor**, colle le contenu de `comptes.sql`, puis **Run**. Fais pareil avec `pseudos.sql`.
 2. Active la connexion Google dans **Authentication** et coupe la connexion par courriel.
 3. Mets l'adresse du projet et sa clé « publishable » dans `COMPTES`, dans `config.js`. Jamais la clé secrète.
 
-Le jeu reste jouable sans compte. L'avatar, l'aura totale et la place au classement suivent le compte. Le suivi mondial (`SUIVI`) est un réglage séparé : avant de l'activer, ajoute ses statistiques anonymes et les mots refusés à `confidentialite.html`.
+Le jeu reste jouable sans compte. L'avatar, l'aura totale et la place au classement suivent le compte. Chaque compte a un seul nom d'utilisateur, modifiable une fois tous les 30 jours et utilisé par le classement. Pour retirer un nom déplacé, efface sa ligne dans la table `pseudos` : le joueur devra en choisir un autre. Le suivi mondial (`SUIVI`) est un réglage séparé : avant de l'activer, ajoute ses statistiques anonymes et les mots refusés à `confidentialite.html`.
 
 ## Mode développeur
 

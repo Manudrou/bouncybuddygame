@@ -10,7 +10,7 @@ create table if not exists public.comptes_parties(
  cree timestamptz not null default now(),
  primary key(user_id,lang,day));
 
--- Une ligne par sauvegarde (en général, un navigateur) : série, record, statistiques, aura par jour, avatar et place au classement de cette sauvegarde.
+-- Une ligne par sauvegarde (en général, un navigateur) : série, record, statistiques, aura par jour et avatar de cette sauvegarde.
 create table if not exists public.comptes_progres(
  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
  sauvegarde uuid not null,

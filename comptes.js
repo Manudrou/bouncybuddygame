@@ -1,16 +1,16 @@
 // Comptes facultatifs : connexion Google par Supabase et sauvegarde du progrès. Chargé par game.js, jamais en mode dev.
 // La sauvegarde du jeu reste la clé « maxaura ». Champs ajoutés : id (cette sauvegarde), u (compte), a (statistiques venues
 // des autres appareils), cq (parties à envoyer), vu (empreinte du dernier progrès envoyé), avt (avatar et heure du choix),
-// jv et jt (place au classement déjà vue par le compte, et depuis quand), jx (places quittées), jo (autres places du joueur).
+// nom ([nom d'utilisateur, date du choix]). Les règles du nom sont dans pseudos.sql.
 {
 const G=window.AURACOMPTES,SES='maxaura-session';
 const TXT={
-fr:{c:`Compte`,on:`Compte connecté`,t:`Sauvegarde ta série`,p:`Retrouve ta série, ton record, ton aura et ton avatar sur tous tes appareils. C'est facultatif.`,g:`Continuer avec Google`,priv:`Confidentialité`,x:`Fermer`,who:`Connecté : `,ok:`Progrès sauvegardé`,off:`Hors ligne. Ton progrès est gardé ici et sera envoyé plus tard.`,out:`Se déconnecter`,del:`Supprimer mon compte`,dq:`Supprimer ton compte et tout son progrès, partout ? C'est définitif.`,dy:`Oui, tout supprimer`,no:`Annuler`,iq:`Ce compte a déjà un progrès. Ajouter aussi celui de cet appareil ?`,iy:`Oui, l'ajouter`,in:`Non, ce n'est pas le mien`,err:`Ça n'a pas marché. Réessaie plus tard.`,gone:`Compte supprimé.`,late:`Déconnecté. Le progrès pas encore envoyé partira à ta prochaine connexion ici.`},
-en:{c:`Account`,on:`Account connected`,t:`Save your streak`,p:`Keep your streak, best score, aura and avatar on all your devices. It's optional.`,g:`Continue with Google`,priv:`Privacy`,x:`Close`,who:`Signed in: `,ok:`Progress saved`,off:`Offline. Your progress is kept here and will be sent later.`,out:`Sign out`,del:`Delete my account`,dq:`Delete your account and all its progress, everywhere? This can't be undone.`,dy:`Yes, delete everything`,no:`Cancel`,iq:`This account already has progress. Add this device's progress too?`,iy:`Yes, add it`,in:`No, it's not mine`,err:`That didn't work. Try again later.`,gone:`Account deleted.`,late:`Signed out. Unsent progress will be sent next time you sign in here.`},
-es:{c:`Cuenta`,on:`Cuenta conectada`,t:`Guarda tu racha`,p:`Encuentra tu racha, tu récord, tu aura y tu avatar en todos tus dispositivos. Es opcional.`,g:`Continuar con Google`,priv:`Privacidad`,x:`Cerrar`,who:`Conectado: `,ok:`Progreso guardado`,off:`Sin conexión. Tu progreso se queda aquí y se enviará después.`,out:`Cerrar sesión`,del:`Eliminar mi cuenta`,dq:`¿Eliminar tu cuenta y todo su progreso, en todas partes? Es definitivo.`,dy:`Sí, eliminar todo`,no:`Cancelar`,iq:`Esta cuenta ya tiene progreso. ¿Agregar también el de este dispositivo?`,iy:`Sí, agregarlo`,in:`No, no es mío`,err:`No funcionó. Inténtalo más tarde.`,gone:`Cuenta eliminada.`,late:`Sesión cerrada. Lo que falta por enviar saldrá la próxima vez que entres aquí.`},
-pt:{c:`Conta`,on:`Conta conectada`,t:`Salve sua sequência`,p:`Tenha sua sequência, seu recorde, sua aura e seu avatar em todos os seus aparelhos. É opcional.`,g:`Continuar com o Google`,priv:`Privacidade`,x:`Fechar`,who:`Conectado: `,ok:`Progresso salvo`,off:`Sem conexão. Seu progresso fica aqui e será enviado depois.`,out:`Sair da conta`,del:`Excluir minha conta`,dq:`Excluir sua conta e todo o progresso, em todo lugar? Não dá para desfazer.`,dy:`Sim, excluir tudo`,no:`Cancelar`,iq:`Esta conta já tem progresso. Adicionar também o deste aparelho?`,iy:`Sim, adicionar`,in:`Não, não é meu`,err:`Não deu certo. Tente mais tarde.`,gone:`Conta excluída.`,late:`Você saiu. O que falta enviar vai na próxima vez que você entrar aqui.`},
-hi:{c:`अकाउंट`,on:`अकाउंट जुड़ा है`,t:`अपनी स्ट्रीक सेव करो`,p:`अपनी स्ट्रीक, बेस्ट स्कोर, aura और अवतार हर डिवाइस पर पाओ। ये ज़रूरी नहीं है।`,g:`Google के साथ जारी रखें`,priv:`प्राइवेसी`,x:`बंद करो`,who:`साइन इन: `,ok:`प्रोग्रेस सेव हो गई`,off:`ऑफलाइन। प्रोग्रेस यहीं सेव है, बाद में भेज दी जाएगी।`,out:`साइन आउट`,del:`मेरा अकाउंट हटाओ`,dq:`अकाउंट और उसकी सारी प्रोग्रेस हर जगह से हटा दें? ये वापस नहीं आएगी।`,dy:`हाँ, सब हटाओ`,no:`रद्द करो`,iq:`इस अकाउंट में पहले से प्रोग्रेस है। इस डिवाइस की प्रोग्रेस भी जोड़ें?`,iy:`हाँ, जोड़ो`,in:`नहीं, ये मेरी नहीं है`,err:`नहीं हुआ। थोड़ी देर बाद कोशिश करो।`,gone:`अकाउंट हटा दिया गया।`,late:`साइन आउट हो गया। बाकी प्रोग्रेस अगली बार यहाँ साइन इन करने पर भेजी जाएगी।`},
-ar:{c:`الحساب`,on:`الحساب متصل`,t:`احفظ أيامك المتتالية`,p:`خلّ أيامك المتتالية ورقمك القياسي والأورا وشخصيتك معك على كل أجهزتك. الأمر اختياري.`,g:`المتابعة باستخدام Google`,priv:`الخصوصية`,x:`إغلاق`,who:`متصل: `,ok:`تم حفظ التقدم`,off:`بدون اتصال. تقدمك محفوظ هنا وسيُرسل لاحقًا.`,out:`تسجيل الخروج`,del:`حذف حسابي`,dq:`حذف حسابك وكل تقدمه من كل مكان؟ لا يمكن التراجع.`,dy:`نعم، احذف كل شيء`,no:`إلغاء`,iq:`في هذا الحساب تقدم سابق. نضيف تقدم هذا الجهاز أيضًا؟`,iy:`نعم، أضفه`,in:`لا، ليس لي`,err:`لم ينجح الأمر. حاول لاحقًا.`,gone:`تم حذف الحساب.`,late:`تم تسجيل الخروج. التقدم غير المرسل سيُرسل عند دخولك التالي من هنا.`}};
+fr:{c:`Compte`,on:`Compte connecté`,t:`Sauvegarde ta série`,p:`Retrouve ta série, ton record, ton aura et ton avatar sur tous tes appareils. C'est facultatif.`,g:`Continuer avec Google`,priv:`Confidentialité`,x:`Fermer`,who:`Connecté : `,ok:`Progrès sauvegardé`,off:`Hors ligne. Ton progrès est gardé ici et sera envoyé plus tard.`,out:`Se déconnecter`,del:`Supprimer mon compte`,dq:`Supprimer ton compte et tout son progrès, partout ? C'est définitif.`,dy:`Oui, tout supprimer`,no:`Annuler`,iq:`Ce compte a déjà un progrès. Ajouter aussi celui de cet appareil ?`,iy:`Oui, l'ajouter`,in:`Non, ce n'est pas le mien`,err:`Ça n'a pas marché. Réessaie plus tard.`,gone:`Compte supprimé.`,late:`Déconnecté. Le progrès pas encore envoyé partira à ta prochaine connexion ici.`,nt:`Choisis ton nom`,np:`C'est le nom que les autres verront au classement. N'utilise pas ton vrai nom.`,nr:`3 à 15 caractères : lettres sans accent, chiffres et _. Tu pourras le changer dans 30 jours.`,nl:`Ton nom d'utilisateur`,na:`Un autre nom`,ng:`Choisir ce nom`,nm:`Changer de nom`,n0:`Je vérifie...`,n1:`Ce nom est libre`,n2:`Ce nom est déjà pris`,n3:`Ce nom n'est pas permis. Essaie autre chose.`,n4:`Il faut 3 à 15 caractères : lettres sans accent, chiffres et _`,n5:`Impossible de vérifier pour l'instant. Réessaie plus tard.`,nd:`Tu pourras changer de nom à partir du #.`},
+en:{c:`Account`,on:`Account connected`,t:`Save your streak`,p:`Keep your streak, best score, aura and avatar on all your devices. It's optional.`,g:`Continue with Google`,priv:`Privacy`,x:`Close`,who:`Signed in: `,ok:`Progress saved`,off:`Offline. Your progress is kept here and will be sent later.`,out:`Sign out`,del:`Delete my account`,dq:`Delete your account and all its progress, everywhere? This can't be undone.`,dy:`Yes, delete everything`,no:`Cancel`,iq:`This account already has progress. Add this device's progress too?`,iy:`Yes, add it`,in:`No, it's not mine`,err:`That didn't work. Try again later.`,gone:`Account deleted.`,late:`Signed out. Unsent progress will be sent next time you sign in here.`,nt:`Pick your name`,np:`This is the name others will see on the leaderboard. Don't use your real name.`,nr:`3 to 15 characters: letters without accents, numbers and _. You can change it in 30 days.`,nl:`Your username`,na:`Another name`,ng:`Use this name`,nm:`Change name`,n0:`Checking...`,n1:`This name is free`,n2:`This name is taken`,n3:`This name isn't allowed. Try something else.`,n4:`Use 3 to 15 characters: letters without accents, numbers and _`,n5:`Can't check right now. Try again later.`,nd:`You can change your name from #.`},
+es:{c:`Cuenta`,on:`Cuenta conectada`,t:`Guarda tu racha`,p:`Encuentra tu racha, tu récord, tu aura y tu avatar en todos tus dispositivos. Es opcional.`,g:`Continuar con Google`,priv:`Privacidad`,x:`Cerrar`,who:`Conectado: `,ok:`Progreso guardado`,off:`Sin conexión. Tu progreso se queda aquí y se enviará después.`,out:`Cerrar sesión`,del:`Eliminar mi cuenta`,dq:`¿Eliminar tu cuenta y todo su progreso, en todas partes? Es definitivo.`,dy:`Sí, eliminar todo`,no:`Cancelar`,iq:`Esta cuenta ya tiene progreso. ¿Agregar también el de este dispositivo?`,iy:`Sí, agregarlo`,in:`No, no es mío`,err:`No funcionó. Inténtalo más tarde.`,gone:`Cuenta eliminada.`,late:`Sesión cerrada. Lo que falta por enviar saldrá la próxima vez que entres aquí.`,nt:`Elige tu nombre`,np:`Es el nombre que los demás verán en la clasificación. No uses tu nombre real.`,nr:`De 3 a 15 caracteres: letras sin acento, números y _. Podrás cambiarlo en 30 días.`,nl:`Tu nombre de usuario`,na:`Otro nombre`,ng:`Elegir este nombre`,nm:`Cambiar de nombre`,n0:`Comprobando...`,n1:`Este nombre está libre`,n2:`Este nombre ya está usado`,n3:`Este nombre no está permitido. Prueba otro.`,n4:`Usa de 3 a 15 caracteres: letras sin acento, números y _`,n5:`No se puede comprobar ahora. Inténtalo más tarde.`,nd:`Podrás cambiar de nombre a partir del #.`},
+pt:{c:`Conta`,on:`Conta conectada`,t:`Salve sua sequência`,p:`Tenha sua sequência, seu recorde, sua aura e seu avatar em todos os seus aparelhos. É opcional.`,g:`Continuar com o Google`,priv:`Privacidade`,x:`Fechar`,who:`Conectado: `,ok:`Progresso salvo`,off:`Sem conexão. Seu progresso fica aqui e será enviado depois.`,out:`Sair da conta`,del:`Excluir minha conta`,dq:`Excluir sua conta e todo o progresso, em todo lugar? Não dá para desfazer.`,dy:`Sim, excluir tudo`,no:`Cancelar`,iq:`Esta conta já tem progresso. Adicionar também o deste aparelho?`,iy:`Sim, adicionar`,in:`Não, não é meu`,err:`Não deu certo. Tente mais tarde.`,gone:`Conta excluída.`,late:`Você saiu. O que falta enviar vai na próxima vez que você entrar aqui.`,nt:`Escolha seu nome`,np:`É o nome que os outros vão ver no ranking. Não use seu nome real.`,nr:`De 3 a 15 caracteres: letras sem acento, números e _. Você poderá mudar em 30 dias.`,nl:`Seu nome de usuário`,na:`Outro nome`,ng:`Usar este nome`,nm:`Mudar de nome`,n0:`Verificando...`,n1:`Este nome está livre`,n2:`Este nome já existe`,n3:`Este nome não é permitido. Tente outro.`,n4:`Use de 3 a 15 caracteres: letras sem acento, números e _`,n5:`Não dá para verificar agora. Tente mais tarde.`,nd:`Você poderá mudar de nome a partir de #.`},
+hi:{c:`अकाउंट`,on:`अकाउंट जुड़ा है`,t:`अपनी स्ट्रीक सेव करो`,p:`अपनी स्ट्रीक, बेस्ट स्कोर, aura और अवतार हर डिवाइस पर पाओ। ये ज़रूरी नहीं है।`,g:`Google के साथ जारी रखें`,priv:`प्राइवेसी`,x:`बंद करो`,who:`साइन इन: `,ok:`प्रोग्रेस सेव हो गई`,off:`ऑफलाइन। प्रोग्रेस यहीं सेव है, बाद में भेज दी जाएगी।`,out:`साइन आउट`,del:`मेरा अकाउंट हटाओ`,dq:`अकाउंट और उसकी सारी प्रोग्रेस हर जगह से हटा दें? ये वापस नहीं आएगी।`,dy:`हाँ, सब हटाओ`,no:`रद्द करो`,iq:`इस अकाउंट में पहले से प्रोग्रेस है। इस डिवाइस की प्रोग्रेस भी जोड़ें?`,iy:`हाँ, जोड़ो`,in:`नहीं, ये मेरी नहीं है`,err:`नहीं हुआ। थोड़ी देर बाद कोशिश करो।`,gone:`अकाउंट हटा दिया गया।`,late:`साइन आउट हो गया। बाकी प्रोग्रेस अगली बार यहाँ साइन इन करने पर भेजी जाएगी।`,nt:`अपना नाम चुनो`,np:`लीडरबोर्ड पर सबको यही नाम दिखेगा। अपना असली नाम मत लिखो।`,nr:`3 से 15 अक्षर: अंग्रेज़ी अक्षर (a-z), नंबर और _। इसे 30 दिन बाद बदल सकते हो।`,nl:`तुम्हारा यूज़रनेम`,na:`दूसरा नाम`,ng:`यही नाम चुनो`,nm:`नाम बदलो`,n0:`देख रहे हैं...`,n1:`ये नाम खाली है`,n2:`ये नाम लिया जा चुका है`,n3:`ये नाम नहीं चलेगा। कुछ और आज़माओ।`,n4:`3 से 15 अक्षर चाहिए: अंग्रेज़ी अक्षर (a-z), नंबर और _`,n5:`अभी जाँच नहीं हो पा रही। बाद में कोशिश करो।`,nd:`# से नाम बदल सकते हो।`},
+ar:{c:`الحساب`,on:`الحساب متصل`,t:`احفظ أيامك المتتالية`,p:`خلّ أيامك المتتالية ورقمك القياسي والأورا وشخصيتك معك على كل أجهزتك. الأمر اختياري.`,g:`المتابعة باستخدام Google`,priv:`الخصوصية`,x:`إغلاق`,who:`متصل: `,ok:`تم حفظ التقدم`,off:`بدون اتصال. تقدمك محفوظ هنا وسيُرسل لاحقًا.`,out:`تسجيل الخروج`,del:`حذف حسابي`,dq:`حذف حسابك وكل تقدمه من كل مكان؟ لا يمكن التراجع.`,dy:`نعم، احذف كل شيء`,no:`إلغاء`,iq:`في هذا الحساب تقدم سابق. نضيف تقدم هذا الجهاز أيضًا؟`,iy:`نعم، أضفه`,in:`لا، ليس لي`,err:`لم ينجح الأمر. حاول لاحقًا.`,gone:`تم حذف الحساب.`,late:`تم تسجيل الخروج. التقدم غير المرسل سيُرسل عند دخولك التالي من هنا.`,nt:`اختر اسمك`,np:`هذا الاسم سيراه الآخرون في الترتيب. لا تستخدم اسمك الحقيقي.`,nr:`من 3 إلى 15 حرفًا: حروف إنجليزية (a-z) وأرقام و _. يمكنك تغييره بعد 30 يومًا.`,nl:`اسم المستخدم`,na:`اسم آخر`,ng:`اختر هذا الاسم`,nm:`تغيير الاسم`,n0:`جارٍ التحقق...`,n1:`هذا الاسم متاح`,n2:`هذا الاسم مأخوذ`,n3:`هذا الاسم غير مسموح. جرّب غيره.`,n4:`استخدم من 3 إلى 15 حرفًا: حروف إنجليزية (a-z) وأرقام و _`,n5:`لا يمكن التحقق الآن. حاول لاحقًا.`,nd:`يمكنك تغيير اسمك ابتداءً من #.`}};
 const T=()=>TXT[G.lang()]||TXT.en;
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}},has:k=>{try{return localStorage.getItem(k)!=null}catch{return false}}};
 const uuid=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
@@ -26,7 +26,7 @@ const suite=o=>o.streak&&o.sd!=null?[[o.sd-o.streak+1,o.sd]]:[];
 const records=(a,b)=>{const o={...a};for(const l in b||{})o[l]=Math.max(o[l]||0,b[l]);return o};
 const propre=sv=>cumul(sv.st,sv.a,-1);
 const AV0='0-1-0-0-0-0';
-const aProgres=sv=>!!(sv.streak||sv.j||sv.av&&sv.av!==AV0||Object.keys(sv.b||{}).length||Object.keys(sv.d||{}).length||Object.keys(sv.st||{}).length);
+const aProgres=sv=>!!(sv.streak||sv.av&&sv.av!==AV0||Object.keys(sv.b||{}).length||Object.keys(sv.d||{}).length||Object.keys(sv.st||{}).length);
 const vide=sv=>({lang:sv.lang,mute:sv.mute,id:uuid()});
 // c : cette partie compte dans l'aura totale (la première du jour)
 const partie=(sv,l,p)=>{const q=clone({...p,sid:p.sid||sv.id+l+p.day});delete q.no;q.got=[];return{lang:l,day:p.day,p:q,c:sv.log?.[p.day]===p.score}};
@@ -34,11 +34,9 @@ const partie=(sv,l,p)=>{const q=clone({...p,sid:p.sid||sv.id+l+p.day});delete q.
 const journal=(a,b)=>{const o={...a};for(const[d,s]of Object.entries(b||{}))if(+d>=0&&Number.isFinite(s))o[d]=Math.max(o[d]||0,s);return o};
 // Note l'heure de chaque changement d'avatar : le choix le plus récent gagne
 const dateAv=sv=>{if(sv.av&&sv.av!==sv.avt?.[0])sv.avt=[sv.av,sv.avt?Date.now():sv.av===AV0?0:1]};
-// Place au classement : une place quittée est retenue, pour qu'un autre appareil ne la recrée pas
-const suisPlace=sv=>{const id=sv.j?.id;if(sv.jv===id)return;if(sv.jv)sv.jx=[...sv.jx||[],sv.jv].slice(-20);if(id){sv.jv=id;sv.jt=Date.now()}else{delete sv.jv;delete sv.jt}};
-const progres=sv=>({b:sv.b||{},streak:sv.streak||0,sd:sv.sd??null,st:propre(sv),log:sv.log||{},avt:sv.avt,...(sv.j?{j:sv.j,jt:sv.jt}:{q:sv.q||[]}),jx:sv.jx,jo:sv.jo});
+const progres=sv=>({b:sv.b||{},streak:sv.streak||0,sd:sv.sd??null,st:propre(sv),log:sv.log||{},avt:sv.avt,...(sv.j?{}:{q:sv.q||[]})});
 const empreinte=o=>{const s=JSON.stringify(o);let h=5381;for(let i=0;i<s.length;i++)h=h*33+s.charCodeAt(i)|0;return s.length+'.'+h};
-const attente=sv=>{dateAv(sv);suisPlace(sv);return!!sv.cq?.length||empreinte(progres(sv))!==sv.vu};
+const attente=sv=>{dateAv(sv);return!!sv.cq?.length||empreinte(progres(sv))!==sv.vu};
 // Remplit la file avec les dernières parties gardées sur l'appareil
 const file=sv=>{sv.cq||=[];for(const[l,p]of Object.entries(sv.d||{}))if(p?.day!=null&&p.hist){p.sid||=sv.id+l+p.day;if(!sv.cq.some(x=>x.lang===l&&x.day===p.day))sv.cq.push(partie(sv,l,p))}};
 
@@ -63,39 +61,27 @@ async function envoieParties(sv){
   sv.cq=sv.cq.filter(y=>y!==x&&y.p.sid!==x.p.sid)}
 }
 async function envoieProgres(sv){
- dateAv(sv);suisPlace(sv);const envoi=progres(sv),v=empreinte(envoi);
+ dateAv(sv);const envoi=progres(sv),v=empreinte(envoi);
  const r=await lire(db.from('comptes_progres').update({progres:envoi}).eq('sauvegarde',sv.id).select('sauvegarde'));
  if(!r.length)await lire(db.from('comptes_progres').insert({sauvegarde:sv.id,progres:envoi})).catch(e=>{if(!refus(e))throw e});
  sv.vu=v;
 }
 const lignes=()=>lire(db.from('comptes_progres').select('sauvegarde,progres'));
-// Aura, avatar et place au classement venus des autres appareils
-let pousse=false;
+// Aura et avatar venus des autres appareils
 function recoitAura(sv,autres){
- dateAv(sv);suisPlace(sv);const ps=autres.map(r=>r.progres);
+ dateAv(sv);const ps=autres.map(r=>r.progres);
  sv.log=ps.reduce((o,p)=>journal(o,p.log),sv.log||{});
  for(const{avt:x}of ps)if(typeof x?.[0]==='string'&&x[1]>(sv.avt?.[1]||0)){sv.av=avOk(x[0]).join('-');sv.avt=[sv.av,x[1]]}
- const jx=new Set([...sv.jx||[],...ps.flatMap(p=>p.jx||[])]),avant=sv.j?.id;if(jx.size)sv.jx=[...jx].slice(-40);
- // La première place liée au compte est gardée ; les autres sont retenues dans jo, pour pouvoir les effacer plus tard
- const places=[...(sv.j?[{j:sv.j,jt:sv.jt}]:[]),...ps.filter(p=>p.j?.id&&p.j.cle)].filter(p=>!jx.has(p.j.id)).sort((a,b)=>a.jt-b.jt||(a.j.id<b.j.id?-1:1)),p=places[0];
- if(sv.j&&!jx.has(sv.j.id)&&p.j.id!==sv.j.id)sv.jo=[...sv.jo||[],sv.j];
- if(p){if(p.j.id!==avant)sv.j=p.j;sv.jv=p.j.id;sv.jt=p.jt}else{delete sv.j;delete sv.jv;delete sv.jt}
- if(sv.j?.id!==avant){sv.own=[];sv.pc=0;delete sv.won;pousse=true}
  // Sans place au classement, l'aura totale est la somme des jours. Avec une place, c'est le classement qui la donne.
- if(!sv.j){const js=new Set([...sv.q||[],...ps.flatMap(p=>p.q||[])].map(x=>+x[0]));sv.q=[...js].filter(d=>sv.log[d]!=null).sort((a,b)=>a-b).slice(-30).map(d=>[d,sv.log[d]])}
- if(!sv.j||sv.j.id!==avant)sv.tot=Object.values(sv.log).reduce((t,x)=>t+x,0);
-}
-// Le joueur a quitté le classement : ses autres places partent aussi. En cas de panne, on réessaie à la prochaine synchro.
-async function quitteAutres(sv,autres){
- if(sv.j||!SUIVI.url)return;const jx=new Set(sv.jx||[]);
- for(const j of[sv,...autres.map(r=>r.progres)].flatMap(p=>p.jo||[]))if(!jx.has(j.id))try{await G.rpc('quitter',{p:j});jx.add(j.id)}catch{}
- if(jx.size)sv.jx=[...jx].slice(-40);sv.jo=(sv.jo||[]).filter(j=>!jx.has(j.id));if(!sv.jo.length)delete sv.jo;
+ if(sv.j)return;
+ const js=new Set([...sv.q||[],...ps.flatMap(p=>p.q||[])].map(x=>+x[0]));sv.q=[...js].filter(d=>sv.log[d]!=null).sort((a,b)=>a-b).slice(-30).map(d=>[d,sv.log[d]]);
+ sv.tot=Object.values(sv.log).reduce((t,x)=>t+x,0);
 }
 async function recoit(sv){
  const j=G.today(),jours=[...new Set([j-1,j,j+1,...Object.values(sv.d||{}).map(p=>p.day)])].filter(x=>x!=null);
  const[rows,dates,parties]=await Promise.all([lignes(),lire(db.from('comptes_parties').select('day').order('day',{ascending:false}).limit(1000)),lire(db.from('comptes_parties').select('lang,day,partie').in('day',jours).order('day'))]);
  const autres=rows.filter(r=>r.sauvegarde!==sv.id),a=autres.reduce((s,r)=>cumul(s,r.progres.st),{});
- sv.st=cumul(propre(sv),a);sv.a=a;recoitAura(sv,autres);await quitteAutres(sv,autres);
+ sv.st=cumul(propre(sv),a);sv.a=a;recoitAura(sv,autres);
  for(const{progres:p}of rows)sv.b=records(sv.b,p.b);
  const s=serie([...suite(sv),...rows.flatMap(r=>suite(r.progres)),...dates.map(x=>[x.day,x.day])]);if(s){sv.sd=s[1];sv.streak=s[1]-s[0]+1}
  for(const{lang:l,day,partie:p}of parties){const m=sv.d[l];if(Array.isArray(p.hist)&&Array.isArray(p.qs)&&(!m||day>m.day||day===m.day&&p.sid!==m.sid))sv.d[l]=p}
@@ -105,19 +91,56 @@ const synchro=()=>cours||=verrou(async()=>{
  const sv=G.get();if(!db||!user||sv.u!==user.id)return false;
  try{await envoieParties(sv);await recoit(sv);await envoieProgres(sv);etat='ok';frais=Date.now()}
  catch(e){etat='off';if(e?.code==='23503'){await disparu();return false}}
- if(G.get()===sv){G.store();G.show()}vue();return etat==='ok'}).finally(()=>{cours=null;if(etat==='ok'&&pousse){pousse=false;G.push()}});
+ if(G.get()===sv){G.store();G.show()}vue();return etat==='ok'}).finally(()=>{cours=null;if(etat==='ok')lisNom()});
+// --- Nom d'utilisateur : un seul par compte. La base décide ; ici, on le lit et on le propose.
+let vu1='home',sansNom=false,plusTard=false,classe=null;
+async function lisNom(){const sv=G.get();if(!user||sv.u!==user.id)return;
+ try{const[r]=await lire(db.from('pseudos').select('nom,change'));if(G.get()!==sv)return;
+  sansNom=!r;const n=r?[r.nom,r.change]:undefined;if(JSON.stringify(n)!==JSON.stringify(sv.nom)){if(n)sv.nom=n;else delete sv.nom;G.store();vue()}}catch{return}
+ // Première synchro de la page : le classement dit si ce compte y est déjà
+ if(SUIVI.url&&classe!==user.id){classe=user.id;G.push()}
+ demandeNom()}
+// L'écran attend l'accueil et la fin des autres questions. Après une panne, il laisse jouer jusqu'au prochain chargement.
+const demandeNom=()=>{if(sansNom&&!plusTard&&!ask&&vu1==='home'&&G.get().u&&!$('cpn').open){$('cpd').close();ouvreNom(true)}};
+const MOTS=[['Turbo','Mega','Super','Ninja','Cosmo','Pixel','Disco','Funky','Zippy','Happy','Lucky','Jumbo','Robo','Magic'],['Panda','Koala','Taco','Mango','Banana','Pizza','Lama','Gecko','Dino','Yeti','Kiwi','Robot','Donut','Zebra','Cactus','Avocado','Samurai','Dragon','Waffle','Pickle']];
+const hasard=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,nomHasard=()=>MOTS[0][hasard(14)]+MOTS[1][hasard(20)]+(10+hasard(90));
+const verifie=n=>lire(db.rpc('pseudo_verifie',{n}));
+let essai=0;
+function ouvreNom(premier){
+ const t=T(),d=$('cpn'),i=el('input','',{id:'cni',maxLength:15,autocomplete:'off',spellcheck:false,dir:'ltr'}),m=el('p','',{id:'cnm'}),ok=el('button',t.ng,{className:'main',type:'submit'}),autre=el('button',t.na,{type:'button'}),f=el('form');
+ i.setAttribute('autocapitalize','off');i.setAttribute('aria-describedby','cnm');m.setAttribute('role','status');
+ const dit=(k,c)=>{m.textContent=t[k];m.className=c||''},bon=()=>/^[A-Za-z0-9_]{3,15}$/.test(i.value);
+ const panne=()=>{dit('n5','non');fin.textContent=t.x;fin.onclick=()=>{plusTard=true;d.close()}};
+ const regarde=async(attends)=>{const k=++essai,n=i.value;ok.disabled=true;if(!bon()){dit('n4',n?'non':'');return}dit('n0');
+  await new Promise(r=>setTimeout(r,attends));if(k!==essai)return;ok.disabled=false;
+  try{const e=await verifie(n);if(k!==essai)return;ok.disabled=e!=='libre';dit(e==='libre'?'n1':e==='pris'?'n2':'n3',e==='libre'?'oui':'non')}catch{if(k===essai)panne()}};
+ const propose=async()=>{const k=++essai;ok.disabled=true;dit('n0');let n;
+  try{for(let x=0;x<5;x++){n=nomHasard();const e=await verifie(n);if(k!==essai)return;if(e==='libre'){i.value=n;ok.disabled=false;dit('n1','oui');return}}i.value=n;regarde(0)}catch{if(k===essai)panne()}};
+ // Première fois : pas de « plus tard », mais on peut sortir du compte
+ const fin=el('button',premier?t.out:t.no,{type:'button',onclick:async()=>{if(!premier)return d.close();fin.disabled=true;sansNom=false;await sort();d.close()}});
+ i.oninput=()=>regarde(350);autre.onclick=propose;
+ f.onsubmit=async e=>{e.preventDefault();if(ok.disabled||!bon())return;const k=++essai,uid=user?.id;ok.disabled=true;dit('n0');
+  try{const r=await lire(db.rpc('pseudo_choisir',{n:i.value})),sv=G.get();if(sv.u!==uid)return;
+   if(r.nom){sv.nom=[r.nom,r.change];sansNom=false;G.store()}
+   if(r.etat==='ok'||r.etat==='attente'){d.close();vue();if(SUIVI.url&&sv.j)G.push();G.rang();return}
+   if(k===essai)dit(r.etat==='pris'?'n2':'n3','non')}
+  catch(e){if(e?.code==='23503'){sansNom=false;d.close();disparu();return}if(k===essai){ok.disabled=false;panne()}}};
+ const l=el('label',t.nl);l.append(i);f.append(l,m,ok,autre);
+ d.replaceChildren(el('h2',premier?t.nt:t.nm,{id:'cnh'}),el('p',t.np),f,el('p',t.nr,{className:'small'}),fin);
+ dit('n0');ok.disabled=true;d.dataset.p=premier?1:'';d.showModal();if(premier)propose();else{i.value=G.get().nom?.[0]||'';dit('n4');i.focus();i.select()}
+}
 // 23503 : le compte n'existe plus, supprimé depuis un autre appareil. On efface aussi la copie d'ici.
 async function disparu(){const id=user?.id||G.get().u;oublie(id);await db.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);vue()}
 
 // --- Entrer et sortir d'un compte
 const garde=(sv,uid)=>{if(attente(sv))ls.set('maxaura-u-'+uid,sv);else ls.del('maxaura-u-'+uid)};
 const invite=()=>{const sv=G.get(),i=ls.get('maxaura-invite');ls.del('maxaura-invite');G.set(i?{...i,lang:sv.lang,mute:sv.mute}:vide(sv));G.store();G.show()};
-const oublie=id=>{user=null;etat='';ls.del('maxaura-u-'+id);const i=ls.get('maxaura-ids')||{};delete i[id];ls.set('maxaura-ids',i);if(G.get().u)invite();vue()};
-function detache(){const sv=G.get();user=null;etat='';ask=null;if(sv.u){garde(sv,sv.u);invite()}vue()}
+const oublie=id=>{user=null;etat='';sansNom=false;classe=null;ls.del('maxaura-u-'+id);const i=ls.get('maxaura-ids')||{};delete i[id];ls.set('maxaura-ids',i);if(G.get().u)invite();vue()};
+function detache(){const sv=G.get();user=null;etat='';ask=null;sansNom=false;classe=null;$('cpn').close();if(sv.u){garde(sv,sv.u);invite()}vue()}
 let entree=null;
 const entre=()=>entree||=(async()=>{
  const uid=user.id;let sv=G.get();
- if(sv.u===uid){pousse=pousse||!!sv.j&&!frais;await synchro();return}
+ if(sv.u===uid){await synchro();return}
  if(sv.u){garde(sv,sv.u);invite();sv=G.get()}
  try{
   // Progrès resté ici après une déconnexion hors ligne
@@ -126,11 +149,11 @@ const entre=()=>entree||=(async()=>{
   let oui=true;
   if(aProgres(sv)&&deja&&!rows.some(r=>r.sauvegarde===sv.id)){oui=await new Promise(r=>{ask=r;ouvre()});ask=null}
   if(user?.id!==uid)return;sv=G.get();
-  if(oui&&aProgres(sv)){file(sv);sv.u=uid;sv.a={};delete sv.vu;suisPlace(sv);if(sv.j)sv.jt=Date.now()}
+  if(oui&&aProgres(sv)){file(sv);sv.u=uid;sv.a={};delete sv.vu}
   else{if(aProgres(sv))ls.set('maxaura-invite',sv);
    // On reprend la sauvegarde que ce navigateur avait déjà pour ce compte
    const id=ls.get('maxaura-ids')?.[uid],r=rows.find(r=>r.sauvegarde===id);
-   G.set({...vide(sv),...(r?{id,st:r.progres.st,log:r.progres.log||{},avt:r.progres.avt,av:r.progres.avt?.[0],tot:0,jx:r.progres.jx,jo:r.progres.jo,...(r.progres.j?{j:r.progres.j,jv:r.progres.j.id,jt:r.progres.jt}:{q:r.progres.q||[]})}:{}),u:uid,a:{},cq:[]});pousse=!!G.get().j}
+   G.set({...vide(sv),...(r?{id,st:r.progres.st,log:r.progres.log||{},avt:r.progres.avt,av:r.progres.avt?.[0],tot:0,q:r.progres.q||[]}:{}),u:uid,a:{},cq:[]})}
   const n=G.get();ls.set('maxaura-ids',{...ls.get('maxaura-ids'),[uid]:n.id});G.store();
  }catch{etat='off';vue();return}
  await synchro()})().finally(()=>entree=null);
@@ -138,8 +161,6 @@ async function connecte(){msg='';try{await client();ls.set('maxaura-retour',1);c
 async function sort(){const sv=G.get(),id=user?.id||sv.u;if(sv.u&&db)await Promise.race([synchro(),new Promise(r=>setTimeout(r,5000))]);
  const retard=attente(sv);detache();await db?.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);msg=retard&&id?T().late:'';vue()}
 async function supprime(){try{const id=user.id;
- // Efface d'abord ses places au classement : après, leurs clés seraient perdues
- if(SUIVI.url){const sv=G.get(),ps=(await lignes()).map(r=>r.progres),m=new Map([sv,...ps].flatMap(p=>[p.j,...p.jo||[]]).filter(Boolean).map(j=>[j.id,j]));for(const j of m.values())await G.rpc('quitter',{p:j});delete sv.j;delete sv.jo;suisPlace(sv)}
  await lire(db.rpc('supprimer_mon_compte'));oublie(id);await db.auth.signOut({scope:'local'}).catch(()=>{});ls.del(SES);msg=T().gone}catch{msg=T().err}conf=false;vue()}
 
 // --- Affichage
@@ -149,17 +170,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #cpb{background:none;min-height:44px;font-size:15px;text-decoration:underline;justify-self:center}
 #cpe{display:grid;gap:10px;border:3px solid var(--ink);border-radius:18px;padding:14px}
 .lien{font-size:15px;color:inherit;justify-self:center;min-height:44px;display:inline-flex;align-items:center}
-#cpd{border:3px solid var(--ink);width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink)}#cpd:not([open]){display:none}#cpd::backdrop{background:#0009}#cpd p{overflow-wrap:anywhere}
+#cpd,#cpn{border:3px solid var(--ink);width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink)}#cpd:not([open]),#cpn:not([open]){display:none}#cpd::backdrop,#cpn::backdrop{background:#0009}#cpd p,#cpn p{overflow-wrap:anywhere}
+#cpn form{display:grid;gap:10px}#cpn label{display:grid;gap:4px;font-weight:800}#cni{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;background:#fff;color:var(--ink);font:inherit;font-size:20px;text-align:left}#cnm{min-height:1.5em;font-weight:800}#cnm.oui{color:#0a6b2d}#cnm.non{color:#b00d33}#cpn button:disabled{opacity:.5}
 </style>`);
 $('stats').insertAdjacentHTML('afterend','<button id="cpb" aria-haspopup="dialog"></button>');
 $('cd').insertAdjacentHTML('beforebegin','<div id="cpe" hidden></div>');
-document.body.insertAdjacentHTML('beforeend','<dialog class="card" id="cpd" aria-labelledby="cph"></dialog>');
+document.body.insertAdjacentHTML('beforeend','<dialog class="card" id="cpd" aria-labelledby="cph"></dialog><dialog class="card" id="cpn" aria-labelledby="cnh"></dialog>');
 const el=(t,x,o={})=>Object.assign(document.createElement(t),{textContent:x??''},o);
 const google=()=>{const b=el('button','',{className:'gg',type:'button',onclick:e=>{e.currentTarget.disabled=true;connecte().finally(()=>b.disabled=false)}});b.innerHTML=LOGO;b.append(el('span',T().g));return b};
 const priv=()=>el('a',T().priv,{href:'confidentialite.html?lang='+G.lang(),className:'lien'});
 let conf=false;
 const ouvre=()=>{vue();const d=$('cpd');if(!d.open)d.showModal()};
 function vue(v){
+ if(v){vu1=v;if(v==='home'&&sansNom)setTimeout(demandeNom,0)}
  const t=T(),sv=G.get(),on=!!(user||sv.u);dateAv(sv);
  // Un avatar changé ou un classement rejoint part au retour à l'accueil. Après une panne, on attend la prochaine relance.
  if(v==='home'&&user&&sv.u&&etat==='ok'&&!cours&&attente(sv))setTimeout(synchro,0);
@@ -169,7 +192,8 @@ function vue(v){
  const d=$('cpd'),h=el('h2',on?t.c:t.t,{id:'cph'}),x=[h],ferme=()=>el('button',t.x,{onclick:()=>d.close()}),s=x=>el('p',x,{className:'small'});
  if(ask)x.push(el('p',t.iq),el('button',t.iy,{className:'main',onclick:()=>{ask(true);d.close()}}),el('button',t.in,{onclick:()=>{ask(false);d.close()}}));
  else if(on&&conf)x.push(el('p',t.dq),el('button',t.dy,{style:'background:#d3123f;color:#fff',onclick:e=>{e.currentTarget.disabled=true;supprime()}}),el('button',t.no,{onclick:()=>{conf=false;msg='';vue()}}));
- else if(on){if(user?.email)x.push(s(t.who+user.email));const m=etat==='ok'&&!attente(sv)?t.ok:etat==='off'||!navigator.onLine?t.off:'...';x.push(s(m),el('button',t.out,{onclick:e=>{e.currentTarget.disabled=true;sort()}}));if(user)x.push(el('button',t.del,{onclick:()=>{conf=true;msg='';vue()}}));x.push(priv(),ferme())}
+ else if(on){if(sv.nom)x.push(s(t.who+'\u2068'+sv.nom[0]+'\u2069'));if(user&&(sv.nom||sansNom)){const le=sv.nom?Date.parse(sv.nom[1])+2592e6:0;x.push(le>Date.now()?s(t.nd.replace('#',new Date(le).toLocaleDateString(G.lang()==='ar'?'ar-u-nu-latn':G.lang(),{day:'numeric',month:'long',year:'numeric'}))):el('button',sv.nom?t.nm:t.nt,{onclick:()=>{d.close();ouvreNom(false)}}))}
+  const m=etat==='ok'&&!attente(sv)?t.ok:etat==='off'||!navigator.onLine?t.off:'...';x.push(s(m),el('button',t.out,{onclick:e=>{e.currentTarget.disabled=true;sort()}}));if(user)x.push(el('button',t.del,{onclick:()=>{conf=true;msg='';vue()}}));x.push(priv(),ferme())}
  else x.push(el('p',t.p),google(),priv(),ferme());
  if(msg)x.splice(1,0,el('p',msg,{role:'status'}));
  d.replaceChildren(...x)}
@@ -177,11 +201,19 @@ $('cpb').onclick=()=>{msg='';conf=false;ouvre()};
 // La question d'import attend une vraie réponse
 $('cpd').addEventListener('cancel',e=>{if(ask)e.preventDefault()});
 
+// Au premier choix, la touche Échap ne ferme pas l'écran
+$('cpn').addEventListener('cancel',e=>{if($('cpn').dataset.p)e.preventDefault()});
+$('cpn').addEventListener('close',()=>{essai++;setTimeout(demandeNom,0)});
+
 // --- Branchements avec le jeu
 G.vue=vue;
+// Pour le classement : la connexion n'est donnée que si la sauvegarde affichée est bien celle du compte, et jamais à un autre projet Supabase
+const site=u=>u.replace(/\/$/,'');
+G.jeton=async()=>{if(!db||!user||G.get().u!==user.id||site(SUIVI.url)!==site(COMPTES.url))return null;return(await db.auth.getSession()).data.session?.access_token||null};
+G.nom=()=>G.get().u?G.get().nom?.[0]:undefined;
+G.titre=()=>G.get().u?T().nt:T().c;
+G.ouvre=()=>{msg='';conf=false;if(G.get().u&&sansNom)ouvreNom(false);else ouvre()};
 G.fin=(l,p)=>{const sv=G.get();p.sid=sv.id+l+p.day;if(sv.u){(sv.cq||=[]).push(partie(sv,l,p));setTimeout(synchro,0)}};
-// Avant de parler au classement, un joueur connecté reprend l'état de son compte (place rejointe ou quittée ailleurs)
-G.avant=()=>G.get().u&&navigator.onLine&&Date.now()-frais>3e4?Promise.race([pret.then(synchro),new Promise(r=>setTimeout(r,2500))]):0;
 // Joueur connecté : on vérifie que la partie du jour n'a pas été faite ailleurs, sans jamais bloquer plus de 2,5 s
 let passe=false;
 addEventListener('click',async e=>{const b=e.target.closest?.('#bday');if(!b||passe||!G.get().u||!navigator.onLine||Date.now()-frais<3e4)return;
