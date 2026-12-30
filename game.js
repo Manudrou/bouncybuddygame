@@ -110,8 +110,8 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textCo
 function show(){
  const u=U();for(const v of['home','play','res','end','rank','skin'])$(v).hidden=S.v!==v;const x=TX[L];if(S.v==='rank')showRank();if(S.v==='skin')showSkin();
  if(S.v==='home'){
-  const d=dayNo(),done=!DEV&&sv.d[L]?.day===d,on=!done||sv.d[L].th===themeOf(d);$('tag').textContent=u.tag;$('bday').textContent=done?u.seen:u.day+' : '+themeOf(d);
-  $('cbt').setAttribute('aria-label',x.cal);$('calt').textContent=x.cal;$('calx').textContent=x.close;$('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const D=d-jour(d)+j,now=j===jour(d),b=el('li',now?'now':D<d?'old':''),w=new Date(Date.UTC(2026,11,28+D)).toLocaleDateString(u.loc,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),v=el('div');v.append(el('small','',now?x.today+'  •  '+w:w),el('b','',now&&!on?'?':n[L]));b.append(v,el('span','',sv.log[D]!=null?fmt(sv.log[D])+AU():D<d?'-':''));return b}));
+  const d=dayNo(),done=!DEV&&sv.d[L]?.day===d;$('tag').textContent=u.tag;$('bday').textContent=done?u.seen:u.day+' : '+themeOf(d);
+  $('cbt').setAttribute('aria-label',x.cal);$('calt').textContent=x.cal;$('calx').textContent=x.close;$('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const D=d-jour(d)+j,now=j===jour(d),b=el('li',now?'now':D<d?'old':''),w=new Date(Date.UTC(2026,11,28+D)).toLocaleDateString(u.loc,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),v=el('div');v.append(el('small','',now?x.today+'  •  '+w:w),el('b','',now&&done&&sv.d[L].th||n[L]));b.append(v,el('span','',sv.log[D]!=null?fmt(sv.log[D])+AU():D<d?'-':''));return b}));
   $('rules').innerHTML=u.rules.map(r=>'<li>'+r+'</li>').join('');
   $('tiers').replaceChildren(...u.tiers.map((t,i)=>el('span','t'+i,t+' '+fmt(PTS[i]))));
   $('ll').textContent=u.lang;$('how').textContent=u.how;$('aid').textContent=u.sig[1];$('aid').href='aide.html?lang='+L;$('lang').value=L;
@@ -299,7 +299,7 @@ const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:start,go:d=>{devDay=d;home()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261230p';document.body.append(s)};
+ const s=el('script');s.src='dev.js?v=20261230q';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
@@ -307,7 +307,7 @@ else if(AVEC){
  window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
   {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=null;sv=o;fill();sons()},store,show:()=>{if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261230p';s.onerror=()=>{if(DEVC)modeDev()};document.body.append(s)}
+ const s=el('script');s.src='comptes.js?v=20261230q';s.onerror=()=>{if(DEVC)modeDev()};document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
