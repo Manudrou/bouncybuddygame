@@ -28,6 +28,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `themes.js`, `themes2.js`, `themes3.js` | Thèmes simples et calendrier de la semaine (`SEMAINE`) |
 | `genz.js` | Thèmes gen Z et vannes sous les questions |
 | `avatar.js` | Dessin de l'avatar, éléments à débloquer et textes du classement |
+| `son.js` | Bruitages doux, synthétisés par le navigateur |
 | `config.js` | Adresses du suivi mondial et des comptes |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
