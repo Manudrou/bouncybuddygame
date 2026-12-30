@@ -25,8 +25,9 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `data.js` | Questions et réponses |
 | `more.js` | Réponses de niche ajoutées à chaque question |
 | `cult.js` | Thèmes de culture pop et wikis consultés en direct |
-| `themes.js`, `themes2.js`, `themes3.js` | Thèmes simples et calendrier de la semaine (`SEMAINE`) |
+| `themes.js`, `themes2.js`, `themes3.js` | Thèmes simples |
 | `genz.js` | Thèmes gen Z et vannes sous les questions |
+| `semaine.js` | Thèmes sport, internet, musique et marques, et calendrier de la semaine (`SEMAINE`) |
 | `avatar.js` | Dessin de l'avatar, éléments à débloquer et textes du classement |
 | `son.js` | Bruitages doux, synthétisés par le navigateur |
 | `aide.html` | Page d'aide dans les 4 langues, avec le courriel |

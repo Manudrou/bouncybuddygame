@@ -47,9 +47,15 @@ function letter(cs,n,past,even,rd,w,no){const out=[];for(let g=0;g<2&&out.length
   while(out.length<n){const fresh=cs.map(c=>[c,variants(c).filter(k=>hash(k)%2==even&&!used.has(k))]).filter(x=>x[1].length),free=fresh.filter(x=>!no.has(x[0].cid)),l=free.length?free:fresh;if(!l.length)break;
    const x=draw(l.map(y=>[y,w(y[0])*(1+y[1].length)]),rd)[0];out.push(x[1][0]);used.add(x[1][0]);no.add(x[0].cid)}}return out}
 // Partie du jour : le thème du jour, surtout des questions simples. Les moins récentes passent d'abord.
-const pool=(j,f=0)=>{const ids=SEMAINE[j][1+f*2]||'',ex=SEMAINE[j][2+f*2],by=cats(L).by;return(ids+' '+(ex?.[L]||'')).trim().split(' ').filter(Boolean).map(k=>by[k])};
+const themes=(ids,ex)=>{const by=cats(L).by;return((ids||'')+' '+(ex?.[L]||'')).trim().split(' ').filter(Boolean).map(k=>by[k]).filter(Boolean)};
+const pool=(j,f=0)=>{const s=SEMAINE[j];return Array.isArray(s[1])?f?[]:s[1].flatMap(x=>themes(x[1],x[2])):themes(s[1+f*2],s[2+f*2])};
 const jour=d=>(d%7+7)%7;
+// Jours en groupes : le nombre voulu dans chaque groupe, en alternant. Dimanche : un thème de chacun des six jours.
+// Un thème déjà joué revient avec une lettre imposée, deux au plus par partie, pour ne pas reposer la même question.
+const groupes=j=>j===6?[0,1,2,3,4,5].map(x=>[1,pool(x)]):Array.isArray(SEMAINE[j][1])?SEMAINE[j][1].map(x=>[x[0],themes(x[1],x[2])]):null;
 const mix=(past,even,rd,j)=>{const P=pool(j),last=new Map();past.forEach((k,i)=>last.set(k.split('|')[0],i));
+ const G=groupes(j);if(G){const t=G.map(([n,l])=>shuf(l,rd).sort((x,y)=>(last.get(x.cid)??-1)-(last.get(y.cid)??-1)).slice(0,n)),q=[];for(let i=0;q.length<NQ&&i<NQ;i++)for(const l of t)if(l[i])q.push(l[i]);
+  const vu=new Set(past);let n=0;return q.map(c=>{if(n<2&&last.has(c.cid)){const v=variants(c).find(k=>!vu.has(k));if(v){n++;return v}}return c.cid})}
  const old=l=>shuf(l,rd).sort((x,y)=>(last.get(x.cid)??-1)-(last.get(y.cid)??-1)),F=old(pool(j,1))[0],n=P.length>9&&!F?5:4,o=old(P),z=o.find(c=>GENZ.has(c.cid)),a=(z?[z,...shuf(o.filter(c=>c!==z).slice(0,n-1),rd)]:shuf(o.slice(0,n),rd)).map(c=>c.cid),b=letter(P,NQ-n-(F?1:0),past,even,rd,weight,new Set(a));
  return[a[0],a[1],a[2],b[0],...a.slice(3),...b.slice(1),F?.cid].filter(Boolean)};
 // Même suite de parties pour tous : chaque jour retire ses questions du paquet
@@ -66,9 +72,11 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}};
 const U=()=>LANGS[L],AU=()=>' aura',fmt=n=>Math.round(n).toLocaleString(U().loc),rnd=a=>a[Math.random()*a.length|0];
 // --- Suivi : compteurs locaux, et mondiaux quand config.js est rempli
 const rpc=async(f,b,o={})=>{if(DEV||!SUIVI.url)throw 0;const x=await fetch(SUIVI.url.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json',apikey:SUIVI.key,...(SUIVI.key.startsWith('ey')?{authorization:'Bearer '+SUIVI.key}:{})},body:JSON.stringify(b),signal:AbortSignal.timeout(6000),...o});if(!x.ok)throw x.status;const t=await x.text();return t?JSON.parse(t):null};
+// Le nouveau calendrier commence au jour 3 (31 décembre 2026). Une partie proposée par une ancienne version du jeu, hors thème, est ignorée.
+const auTheme=(q,j)=>{const ok=new Set((j===6?[0,1,2,3,4,5].flatMap(x=>pool(x)):[...pool(j),...pool(j,1)]).map(c=>c.cid));return q.every(k=>ok.has(k.split('|')[0]))};
 async function sync(){const l=L;R=null;remoteDay=null;if(DEV||!SUIVI.url)return;
  try{const t=await rpc('trends',{l});if(l!==L)return;R=t||{};const d=dayNo(),a=await rpc('day',{l,d,q:null});if(l!==L)return;
-  let q=a.q;if(!q){const mine=mix(a.used,0,rng(d*7919+3),jour(d));q=(await rpc('day',{l,d,q:mine})).q||mine}if(l===L)remoteDay={d,q};if(S.v==='home')show()}catch{}}
+  let q=a.q;if(q&&d>2&&!auTheme(q,jour(d)))q=mix(a.used,0,rng(d*7919+3),jour(d));if(!q){const mine=mix(a.used,0,rng(d*7919+3),jour(d));q=(await rpc('day',{l,d,q:mine})).q||mine;if(!auTheme(q,jour(d)))q=mine}if(l===L)remoteDay={d,q};if(S.v==='home')show()}catch{}}
 const bump=(o,k,n=1)=>o[k]=(o[k]||0)+n;
 function track(c,h,wrong){
  const o=(sv.st[L]||={})[c.cid]||={};bump(o,'#n');bump(o,'#a',h.got.length);bump(o,'#s',h.gain);bump(o,'#w',wrong.length);h.got.forEach(g=>g.k0&&bump(o,g.k0));
@@ -291,7 +299,7 @@ const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:start,go:d=>{devDay=d;home()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261230n';document.body.append(s)};
+ const s=el('script');s.src='dev.js?v=20261230p';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
@@ -299,7 +307,7 @@ else if(AVEC){
  window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
   {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=null;sv=o;fill();sons()},store,show:()=>{if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261230n';s.onerror=()=>{if(DEVC)modeDev()};document.body.append(s)}
+ const s=el('script');s.src='comptes.js?v=20261230p';s.onerror=()=>{if(DEVC)modeDev()};document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
