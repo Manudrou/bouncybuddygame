@@ -28,7 +28,11 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `themes.js`, `themes2.js`, `themes3.js` | Thèmes simples et calendrier de la semaine (`SEMAINE`) |
 | `genz.js` | Thèmes gen Z et vannes sous les questions |
 | `avatar.js` | Dessin de l'avatar, éléments à débloquer et textes du classement |
-| `config.js` | Adresse de la base du suivi mondial |
+| `config.js` | Adresses du suivi mondial et des comptes |
+| `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
+| `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
+| `supabase.js` | Bibliothèque officielle supabase-js 2.121.0 (licence MIT), chargée seulement si un compte est utilisé |
+| `confidentialite.html` | Page de confidentialité dans les 6 langues |
 | `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
 | `game.js` | Règles, jauge, scores et animation de la foule |
 | `dev.js` | Panneau du mode développeur, chargé seulement quand il est actif |
@@ -41,6 +45,14 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 
 Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
 Le même fichier crée le classement mondial : pseudo, avatar et aura totale, seulement pour les joueurs qui choisissent un pseudo. Chaque jour, les 99 premiers qui ont joué récemment gagnent des pièces, à dépenser pour l'avatar. Les gains et les prix sont dans `suivi.sql`, avec les mêmes valeurs dans `avatar.js` (`GAIN`, `COST`). Pour cacher un pseudo déplacé, mets `masque` à `true` dans la table `joueurs`.
+
+## Activer les comptes
+
+1. Dans Supabase, ouvre **SQL Editor**, colle le contenu de `comptes.sql`, puis **Run**.
+2. Active la connexion Google dans **Authentication** et coupe la connexion par courriel.
+3. Mets l'adresse du projet et sa clé « publishable » dans `COMPTES`, dans `config.js`. Jamais la clé secrète.
+
+Le jeu reste jouable sans compte. L'avatar, l'aura totale et la place au classement suivent le compte. Le suivi mondial (`SUIVI`) est un réglage séparé : avant de l'activer, ajoute ses statistiques anonymes et les mots refusés à `confidentialite.html`.
 
 ## Mode développeur
 
@@ -55,6 +67,6 @@ Dans `data.js`, chaque question a cinq paliers séparés par `|`, du plus évide
 Les réponses sont séparées par des virgules et les variantes d'une même réponse par `/`.
 Le signe `~` marque le nom affiché en français.
 
-Les scores et la série de jours sont gardés dans le navigateur du joueur.
+Les scores et la série de jours sont gardés dans le navigateur du joueur, et dans son compte s'il en a un.
 
 Projet non officiel, sans lien avec les jeux, marques ou créateurs cités.
