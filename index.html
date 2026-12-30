@@ -47,6 +47,7 @@ main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr
 #rules{list-style:none;display:grid;gap:6px}
 #head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#cbt{flex:none;width:52px;height:52px;padding:0;display:grid;place-items:center;background:var(--lime);border:3px solid var(--ink);border-radius:16px}
 @media(max-width:365px){#logo{font-size:26px;-webkit-text-stroke-width:3px}#cbt{width:46px;height:46px}.two{flex-direction:column}.two>*{flex:none}}
+.lien2{display:flex;align-items:center;justify-content:center;min-height:44px;color:inherit;font-size:15px;font-weight:800}
 #cald{border:0;border-radius:22px;padding:18px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);color:var(--ink);background:#fff}#cald::backdrop{background:rgb(17 17 17/.6)}#cald h2{margin-bottom:12px}#cald>button{width:100%;margin-top:12px}
 #cal{list-style:none;display:grid;gap:7px}#cal li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1ece8;border-radius:14px;padding:8px 12px;line-height:1.2;border:3px solid transparent}#cal small{display:block;font-size:14px;color:#5c4a42}#cal li>div{flex:1}#cal li>span{flex:none;font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}#cal .now{background:var(--lime);border-color:var(--ink)}#cal .now small{color:var(--ink)}#cal .old{background:#f8f5f3}
 .coin{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.coin::before{content:"";width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#ffe88a 0 32%,#ffc400 36%);border:2px solid var(--ink)}#tot,#lbm,#skm{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between}#lbl .coin{display:flex;font-size:14px}#skc .coin{font-size:14px;gap:3px}#skc .coin::before{width:12px;height:12px}
@@ -67,6 +68,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <label class="small"><span id="ll"></span><select id="lang"></select></label>
 <details id="trend" hidden><summary id="tt"></summary><ul id="tl"></ul></details>
 <details><summary id="how"></summary><ul id="rules"></ul><div id="tiers" style="margin-top:10px"></div></details>
+<a class="lien2" id="aid"></a>
 </section>
 <style>
 #top{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
@@ -100,6 +102,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <p class="small" id="avg" hidden></p>
 <p class="small" id="rx"></p>
 <button class="main" id="next"></button>
+<a class="lien2" id="sig"></a>
 </section>
 <style>
 #rec{list-style:none;display:grid;gap:8px;font-size:15px}#rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}#rec div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}#rec li{border-top:2px solid #eadfd9;padding-top:9px}#rec div{gap:5px}#rec i{font-style:normal;font-weight:800;overflow-wrap:anywhere}#rec p{grid-column:1/-1;font-size:14px;color:#5c4a42}
@@ -166,7 +169,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 </style>
 <button id="snd" aria-label="Son / Sound"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#111"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="no" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 <div id="fx" aria-hidden="true"></div>
-<script src="ui.js?v=20261230h"></script>
+<script src="ui.js?v=20261230k"></script>
 <script src="data.js?v=20261230h"></script>
 <script src="more.js?v=20261230h"></script>
 <script src="cult.js?v=20261230h"></script>
@@ -176,7 +179,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <script src="genz.js?v=20261230h"></script>
 <script src="avatar.js?v=20261230i"></script>
 <script src="son.js?v=20261230h"></script>
-<script src="config.js?v=20261230i"></script>
-<script src="game.js?v=20261230i"></script>
+<script src="config.js?v=20261230k"></script>
+<script src="game.js?v=20261230k"></script>
 </body>
 </html>

@@ -100,7 +100,7 @@ function show(){
   $('cbt').setAttribute('aria-label',x.cal);$('calt').textContent=x.cal;$('calx').textContent=x.close;$('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const D=d-jour(d)+j,now=j===jour(d),b=el('li',now?'now':D<d?'old':''),w=new Date(Date.UTC(2026,11,28+D)).toLocaleDateString(u.loc,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),v=el('div');v.append(el('small','',now?x.today+'  •  '+w:w),el('b','',now&&!on?'?':n[L]));b.append(v,el('span','',sv.log[D]!=null?fmt(sv.log[D])+AU():D<d?'-':''));return b}));
   $('rules').innerHTML=u.rules.map(r=>'<li>'+r+'</li>').join('');
   $('tiers').replaceChildren(...u.tiers.map((t,i)=>el('span','t'+i,t+' '+fmt(PTS[i]))));
-  $('ll').textContent=u.lang;$('how').textContent=u.how;$('lang').value=L;
+  $('ll').textContent=u.lang;$('how').textContent=u.how;$('aid').textContent=u.sig[1];$('aid').href='aide.html?lang='+L;$('lang').value=L;
   const p=[];if(sv.sd>=d-1&&sv.streak)p.push(u.streak(sv.streak));if(sv.b[L])p.push(u.best+fmt(sv.b[L]));$('stats').textContent=p.join('  •  ')||u.intro;$('olb').textContent=x.lb;$('oav').replaceChildren(avCanvas(sv.av,40,42,.36),el('span','',x.av));$('tot').replaceChildren(x.tot+fmt(sv.tot),coin(sv.pc));
   const st=R&&Object.keys(R).length?R:sv.st[L]||{},rows=Object.entries(st).filter(([k,o])=>cats(L).by[k]&&o['#n']).sort((a,b)=>b[1]['#a']/b[1]['#n']-a[1]['#a']/a[1]['#n']).slice(0,6),mx=Math.max(1,...rows.map(([,o])=>o['#a']/o['#n']));
   $('trend').hidden=!rows.length;$('tt').textContent=R&&st===R?u.trend:u.trendme;
@@ -115,6 +115,8 @@ function show(){
  if(S.v==='res'){
   const h=S.hist[S.i];$('rt').textContent='+'+fmt(h.gain)+AU();$('rp').textContent=u.found(h.got.length);$('rx').textContent=u.also+h.ex.join(L==='ar'?'، ':', ')+'.';{const{c}=parse(S.qs[S.i]),o=(R||sv.st[L]||{})[c.cid],n=o?.['#n'],t=n&&topOf(o,c);$('avg').hidden=!n;if(n)$('avg').textContent=(R?u.avg:u.mine)+(o['#a']/n).toLocaleString(u.loc,{maximumFractionDigits:1})+' '+u.ans+', '+fmt(o['#s']/n)+AU()+(t?'. '+u.top+t[0]+(R?' ('+t[1]+' %)':''):'')}
   $('next').textContent=S.i+1<S.qs.length?u.next:u.fin;
+  // Message déjà rempli : la question, les mots refusés et la langue, rien sur le joueur
+  {const z=parse(S.qs[S.i]),g=u.sig;$('sig').textContent=g[0];$('sig').href='mailto:'+AIDE+'?subject='+encodeURIComponent('Bouncy Buddy : '+g[2])+'&body='+encodeURIComponent(g[3]+' : '+z.c.q+(z.con?' ('+conText(z.con)+')':'')+'\n'+g[4]+' : '+(wrong.slice(-10).join(', ')||'-')+'\n'+g[5]+' : \n\n['+L+' '+S.qs[S.i]+']')}
  }
  if(S.v==='end'){
   $('et').textContent=S.day!=null?u.day+' #'+S.day+(S.th?' : '+S.th:''):u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];
