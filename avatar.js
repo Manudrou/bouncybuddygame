@@ -2,12 +2,15 @@
 // Un avatar s'écrit "tête-corps-chapeau-yeux-bouche-tenue", par exemple "0-4-1-2-0-0".
 const SKIN=['#ffe500','#00d5ff','#ff9d3c','#ffffff','#ff8fc7','#7be36b','#b58cff','#ff2f5f','#f2c6a0','#8d5a3a'];
 // Aura totale demandée pour chaque élément (0 = libre dès le début)
-const LOCK=[SKIN.map(()=>0),SKIN.map(()=>0),[0,0,0,0,0,5e3,1e4,2e4,35e3,6e4,1e5,15e4,0,0,0,0],[0,0,0,5e3,15e3,3e4,5e4,12e4,0,0],[0,0,0,0,0,1e4,0,0],[0,0,8e3,0,0,0,0]];
+const LOCK=[SKIN.map(()=>0),SKIN.map(()=>0),[0,0,0,0,0,5e3,1e4,2e4,35e3,6e4,1e5,15e4,0,0,0,0],[0,0,0,5e3,15e3,3e4,5e4,12e4,0,0],[0,0,0,0,0,1e4,0,0],[0,0,8e3,0,0,0,0,0]];
+// La liasse de billets : gratuite pour les comptes de developpeurs.sql, cachée aux autres. La base (suivi.sql) la retire à qui n'y a pas droit.
+const RESERVE='5-7';
 // Prix en jetons, "catégorie-numéro". Les mêmes prix sont dans suivi.sql et classements.sql (table prix).
 const COST={'5-3':100,'2-12':150,'3-8':200,'4-6':250,'2-13':350,'3-9':450,'5-4':600,'2-14':800,'4-7':1000,'5-5':1300,'5-6':1800,'2-15':2500};
 // Jetons gagnés selon la place finale du jour. Les mêmes gains sont dans suivi.sql et classements.sql (fonction jetons).
 const GAIN=r=>r<1?0:r===1?150:r===2?125:r===3?110:r<11?90:r<21?75:r<31?60:r<41?50:r<51?40:30;
 const avOk=s=>{const v=String(s||'').split('-').map(Number);return LOCK.map((l,i)=>v[i]>=0&&v[i]<l.length?v[i]|0:0)};
+const sansReserve=s=>avOk(s).map((x,i)=>i+'-'+x===RESERVE?0:x).join('-');
 // Origine : le milieu du bas du corps, coupé net. Hauteur sans chapeau : 86. o = {sx,sy,arm,mood,up} ; up étire le corps.
 function drawAv(g,x,y,k,look,o={}){
  const[c,b,h,e,m,f]=avOk(look),up=o.up||0,w=22*(1-Math.max(-.25,Math.min(.3,up/130))),mood=o.mood||'',sq=(o.sy??1)<.62,arm=o.arm??0,INK='#111',hy=-62;
@@ -22,6 +25,12 @@ function drawAv(g,x,y,k,look,o={}){
  if(f===5){for(const s of[-1,1])P(()=>{g.moveTo(s*3,-40);g.lineTo(s*w,-30);g.lineTo(s*(w+9),30+up);g.lineTo(s*(w-6),30+up);g.closePath()},'#7c4dff')}
  for(const s of[-1,1])for(const[col,z]of[[INK,12],[SKIN[c],6]]){g.strokeStyle=col;g.lineWidth=z;g.beginPath();g.moveTo(s*(w-3),-26);g.quadraticCurveTo(s*(33-arm*2),-28-arm*8,s*(31-arm*3),-10-arm*54);g.stroke()}
  g.strokeStyle=INK;g.lineWidth=4;
+ // Liasse de billets, dans la main : même calcul que le bras, et derrière la tête pour ne jamais cacher le visage. Dessin inventé, sans vraie monnaie
+ if(f===7){g.save();g.translate(24.5-arm*3,-9-arm*54);
+  for(const[a,z,col]of[[-.45,36,'#8ff0a6'],[.17,38,'#8ff0a6'],[-.13,44,'#d2fbd6']]){g.save();g.rotate(a);g.lineWidth=3;P(()=>g.roundRect(-8,-z,16,z,2),col);g.lineWidth=1.6;P(()=>g.arc(0,8-z,2.6,0,7),0);g.restore()}
+  g.lineWidth=3.4;P(()=>g.roundRect(-14,-25,25,33,3),'#0f8f3f');P(()=>g.roundRect(-10,-28,23,33,3),'#35cf68');
+  g.lineWidth=1.8;P(()=>g.arc(1.5,-22,2.8,0,7),'#d2fbd6');g.lineWidth=3;P(()=>g.rect(-10,-17,23,10),'#fff6d6');
+  for(const[col,z]of[[INK,11],[SKIN[c],5.5]]){g.strokeStyle=col;g.lineWidth=z;g.beginPath();g.moveTo(9,-1);g.lineTo(1,0);g.stroke()}g.restore()}
  if(h===8)for(const s of[-1,1])P(()=>{g.moveTo(s*9,-79);g.quadraticCurveTo(s*24,-84,s*22,-101);g.quadraticCurveTo(s*31,-84,s*19,-71)},'#d3123f');
  if(h===3)for(const s of[-1,1])P(()=>{g.moveTo(s*5,-81);g.lineTo(s*17,-98);g.lineTo(s*21,-70)},SKIN[c]);
  P(()=>g.arc(0,hy,21,0,7),SKIN[c]);
