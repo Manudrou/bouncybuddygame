@@ -60,8 +60,10 @@ function retire(sv,x,g){const n=+g.partie.score||0,b=sv.b||{};
  if('rb'in x.p&&b[x.lang]<=x.p.score){if(x.p.rb)b[x.lang]=x.p.rb;else delete b[x.lang]}
  if(sv.log){sv.tot+=n-(sv.log[x.day]||0);sv.log[x.day]=n}for(const z of sv.q||[])if(z[0]===x.day)z[1]=n;
  sv.dbl=x.day;retient(sv,x.day,g)}
-// Envoie les parties en attente
+// Envoie les parties en attente. fini : la dernière partie n'attend plus de réponse cherchée sur le web (voir G.fin).
+let fini=Promise.resolve();
 async function envoieParties(sv){
+ await fini;
  for(const x of[...(sv.cq||[])]){let g=null;
   try{await lire(db.from('comptes_parties').upsert({lang:x.lang,day:x.day,partie:x.p},{onConflict:'user_id,lang,day',ignoreDuplicates:true}).select('day'));
    g=await premiere(x.day)}
@@ -240,7 +242,11 @@ G.jeton=async()=>{if(!db||!user||G.get().u!==user.id||site(SUIVI.url)!==site(COM
 G.nom=()=>G.get().u?G.get().nom?.[0]:undefined;
 G.titre=()=>G.get().u?T().nt:T().c;
 G.ouvre=()=>{msg='';conf=false;if(G.get().u&&sansNom)ouvreNom(false);else ouvre()};
-G.fin=(l,p)=>{const sv=G.get();p.sid=sv.id+l+p.day;if(sv.u){(sv.cq||=[]).push(partie(sv,l,p));setTimeout(synchro,0)}};
+// Une réponse encore cherchée sur le web peut ajouter des points juste après la fin. On attend sa réponse (cherche), 7 s au plus,
+// pour que le score enregistré soit celui affiché. La partie est déjà dans la file : rien n'est perdu si la page se ferme.
+G.fin=(l,p,cherche)=>{const sv=G.get();p.sid=sv.id+l+p.day;if(!sv.u)return;(sv.cq||=[]).push(partie(sv,l,p));
+ fini=Promise.race([cherche,new Promise(r=>setTimeout(r,7e3))]).then(()=>{const s=G.get(),i=(s.cq||[]).findIndex(x=>x.p.sid===p.sid);if(i>=0&&s.cq[i].p.score!==p.score){s.cq[i]=partie(s,l,p);G.store()}});
+ setTimeout(synchro,0)};
 // Avant une partie : le compte en a-t-il déjà une ce jour-là ? Une seule petite demande, dès que la connexion est connue.
 let su;const connu=new Promise(r=>su=r);
 G.verifie=async d=>{await connu;const sv=G.get();if(!user||sv.u!==user.id)return;const x=await premiere(d);if(x&&G.get()===sv){retient(sv,d,x);G.store()}};

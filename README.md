@@ -40,7 +40,8 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `supabase.js` | Bibliothèque officielle supabase-js 2.121.0 (licence MIT), chargée seulement si un compte est utilisé |
 | `confidentialite.html` | Page de confidentialité dans les 4 langues |
 | `google8fc4210cfe02143a.html` | Preuve pour Google que le site est à nous. Ne pas supprimer ni modifier |
-| `suivi.sql` | Base du suivi, à lancer une fois dans Supabase |
+| `suivi.sql` | Base du suivi, des trois classements et des jetons, à lancer une fois dans Supabase |
+| `classements.sql` | Passage de l'ancien classement aux trois classements, seulement si `suivi.sql` a été lancé avant le 1er janvier 2027 |
 | `game.js` | Règles, jauge, scores et animation de la foule |
 | `dev.js` | Panneau du mode développeur, chargé seulement quand il est actif |
 
@@ -51,7 +52,16 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 3. Dans `config.js`, `SUIVI` reprend l'adresse et la clé publique de `COMPTES`. Ne mets jamais la clé `service_role` ou secrète.
 
 Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
-Le même fichier crée le classement mondial : nom d'utilisateur, avatar et aura totale, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql` et `pseudos.sql` déjà lancés. Chaque jour, les 99 premiers qui ont joué récemment gagnent des pièces, à dépenser pour l'avatar. Les gains et les prix sont dans `suivi.sql`, avec les mêmes valeurs dans `avatar.js` (`GAIN`, `COST`). Pour cacher un tricheur, mets `masque` à `true` dans la table `joueurs`.
+Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et scores, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql` et `pseudos.sql` déjà lancés.
+
+### Classements et jetons
+
+- **Aujourd'hui** : score de la partie du jour, avec la veille. **Semaine** : somme du lundi au dimanche. **Tout le temps** : aura totale. Chacun montre le top 99 et la place du joueur.
+- **Jetons** : la place finale du jour en donne à chaque inscrit qui a plus de 0 aura, sans limite de place. À égalité, même place et même gain (1, 1, 3).
+- **Fermeture** : une journée ferme le lendemain à 12 h UTC, quand elle est finie partout. La première visite qui suit paie toutes les journées fermées, une seule fois chacune. Il n'y a rien à programmer.
+- **Retards** : un score ou une inscription arrivés après la fermeture ne donnent pas de jetons et ne changent pas les places payées. Le score compte pour la semaine et tout le temps.
+- **Valeurs** : les gains (`jetons`) et les prix (`prix`) sont dans `suivi.sql`, avec les mêmes valeurs dans `avatar.js` (`GAIN`, `COST`). Change toujours les deux.
+- **Tricheur** : mets `masque` à `true` dans la table `joueurs`. S'il est masqué avant la fermeture, il n'est pas payé et ne prend la place de personne.
 
 ## Activer les comptes
 
