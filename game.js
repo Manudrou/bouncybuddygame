@@ -113,7 +113,7 @@ const faite=d=>{if(DEV)return null;const p=sv.jp?.[d],x=(sv.u?[...(p?[[p.l,p]]:[
 const revoir=p=>{S=JSON.parse(JSON.stringify(p));show()};
 let attend=false;
 function show(){
- const u=U();for(const v of['home','play','res','end','rank','skin'])$(v).hidden=S.v!==v;const x=TX[L];if(S.v==='rank')showRank();if(S.v==='skin')showSkin();
+ const u=U();for(const v of['home','play','res','end','rank','skin'])$(v).hidden=S.v!==v;const x=TX[L];showGains();if(S.v==='rank')showRank();if(S.v==='skin')showSkin();
  if(S.v==='home'){
   const d=dayNo(),done=faite(d);$('tag').textContent=u.tag;$('bday').disabled=attend;$('bday').textContent=attend?u.verif:done?u.seen:u.day+' : '+themeOf(d);
   $('cbt').setAttribute('aria-label',x.cal);$('calt').textContent=x.cal;$('calx').textContent=x.close;$('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const D=d-jour(d)+j,now=j===jour(d),b=el('li',now?'now':D<d?'old':''),w=new Date(Date.UTC(2026,11,28+D)).toLocaleDateString(u.loc,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),v=el('div');v.append(el('small','',now?x.today+'  •  '+w:w),el('b','',now&&done?.l===L&&done.th||n[L]));b.append(v,el('span','',sv.log[D]!=null?fmt(sv.log[D])+AU():D<d?'-':''));return b}));
@@ -159,7 +159,7 @@ function finish(){
 }
 function end(){
  S.v='end';SON.joue(S.score<RANK[1]?'triste':'bravo');if(S.score>(sv.b[L]||0)){S.rb=sv.b[L]||0;sv.b[L]=S.score}
- if(S.day!=null){sv.d[L]=S;if(sv.sd!==S.day){sv.streak=sv.sd===S.day-1?(sv.streak||0)+1:1;sv.sd=S.day;sv.log[S.day]=S.score;sv.tot+=S.score;sv.q=[...sv.q,[S.day,S.score]].slice(-30);counted=S;setTimeout(()=>push(),6e3)}if(!DEV)window.AURACOMPTES?.fin?.(L,S)}
+ if(S.day!=null){sv.d[L]=S;if(sv.sd!==S.day){sv.streak=sv.sd===S.day-1?(sv.streak||0)+1:1;sv.sd=S.day;sv.log[S.day]=S.score;sv.tot+=S.score;sv.q=[...sv.q,[S.day,S.score]].slice(-30);counted=S;setTimeout(()=>push(),6e3)}if(!DEV)window.AURACOMPTES?.fin?.(L,S,Promise.allSettled([...cherche]))}
  store();show();scrollTo(0,0);
 }
 function say(big,small,bad){const b=el('b','',big);$('say').replaceChildren(b,el('span','',small));if(bad){const f=$('f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}}
@@ -169,6 +169,8 @@ function win(k,t,o,qi){
  if(qi!==S.i||S.v!=='play'){const h=S.hist[qi];if(!h||h.got.some(g=>g.n===k))return;h.got.push(e);h.gain+=p;S.score+=p;if(S.v==='end'&&counted===S){sv.tot+=p;sv.log[S.day]+=p;const z=sv.q.at(-1);if(z?.[0]===S.day)z[1]+=p}if(S.v==='end')store();if(S.v==='res'||S.v==='end')show();return}
  leak=0;hype=Math.min(100,hype+UP[t]);S.score+=p;S.got.push(e);cheer(t);if(t===4)mlg(p);else SON.joue('bien'+t);if(hype>=100&&!plein){plein=1;setTimeout(()=>SON.joue('ecrase'),120)}
  say(rnd(U().react[t]),k+' +'+fmt(p));if(o.risk)$('say').append(el('em','',U().risk));if(o.near||o.web){const m=el('em','',o.web?U().web:U().near);if(o.near)m.append(el('b','',k));$('say').append(m)}show()}
+// Réponses encore cherchées sur le web : à la dernière question, elles peuvent ajouter des points juste après la fin
+const cherche=new Set();
 $('f').onsubmit=async e=>{
  e.preventDefault();if(S.v!=='play')return;const x=$('a').value.trim();if(!x)return;$('a').value='';
  const{c,con}=parse(S.qs[S.i]),u=U(),qi=S.i,run=S;let q=find(c,x);
@@ -178,7 +180,7 @@ $('f').onsubmit=async e=>{
  if(q){known(q);return}
  const can=x.length>1&&(inClaude?aiOn&&ask1:(SRC[L+':'+c.cid]||SRC[c.cid]));
  if(!can){fail(x);return}
- say('...',u.look);const n=await lookup(c,x).catch(()=>null);if(S!==run)return;
+ say('...',u.look);const look=lookup(c,x).catch(()=>null);cherche.add(look);const n=await look;cherche.delete(look);if(S!==run)return;
  if(!n){if(S.v==='play'&&S.i===qi)fail(x);return}
  q=c.m.get(norm(n));if(q&&S.v==='play'&&S.i===qi){known({it:q.it,k:q.k});return}
  if(!fits(con,n)){if(S.v==='play'&&S.i===qi)say(n+' ?',u.but+conText(con).toLowerCase(),1);return}
@@ -202,22 +204,43 @@ $('copy').onclick=async()=>{const u=U(),t='BOUNCY BUDDY '+(DEV?'[DEV] ':'')+(S.d
 // Seuls ces appels portent la connexion du joueur ; le suivi des réponses reste anonyme.
 const rpcJ=async(f,p)=>{const t=await window.AURACOMPTES?.jeton?.();if(sv.u&&!t)throw 0;return rpc(f,{p},t?{headers:{'content-type':'application/json',apikey:SUIVI.key,authorization:'Bearer '+t}}:{})};
 const coin=n=>{const s=el('span','coin',fmt(n));s.title=TX[L].coins;return s};
-let BD=null,bdS='',counted=null,bye=0;
+// BD : réponse de classement() (suivi.sql), soit le classement de tout le temps, plus jour, hier et semaine. gains : journées payées à montrer une fois.
+let BD=null,bdS='',counted=null,bye=0,onglet='jour',veille=false,gains=null;
 // On envoie les 30 derniers jours joués, pas seulement ceux en attente : après un départ ou sur un autre appareil, sv.q peut être vide.
 // La base ne compte jamais deux fois le même jour.
 // Une partie pas encore reçue par le compte attend : elle est peut-être un doublon. comptes.js relance alors le classement après l'envoi.
 async function push(entrer){const moi=sv;bdS='load';if(S.v==='rank')show();if(!DEV&&sv.cq?.length){await window.AURACOMPTES?.envoie?.();if(sv!==moi)return push()}
  const q=Object.entries({...sv.log,...Object.fromEntries(sv.q)}).map(([d,s])=>[+d,s]).filter(([d])=>DEV||!sv.cq?.some(x=>x.day===d)).sort((a,b)=>a[0]-b[0]).slice(-30);
- try{if(DEV)BD=demo();else{const b=await rpcJ('classement',sv.u?{entrer:!!entrer,av:sv.av,q}:{});if(sv!==moi)return push();BD=b;
-   if(b.moi){sv.j=1;sv.pc=b.moi.pieces;sv.own=b.moi.achats||[];sv.won=b.moi.gain;if(b.moi.av)sv.av=avOk(b.moi.av).join('-');sv.tot=b.moi.total;const m=Math.max(-1,...q.map(x=>x[0]));const late=sv.q.filter(x=>x[0]>m);sv.q=late;sv.tot+=late.reduce((s,x)=>s+x[1],0);store()}else if(sv.j){delete sv.j;store()}}
+ try{if(DEV)BD=demo();else{const b=await rpcJ('classement',sv.u?{entrer:!!entrer,av:sv.av,q,j:dayNo(),...(sv.gvu!=null?{vu:sv.gvu}:{})}:{j:dayNo()});if(sv!==moi)return push();BD=b;
+   if(b.moi){sv.j=1;sv.pc=b.moi.pieces;sv.own=b.moi.achats||[];delete sv.won;if(b.moi.av)sv.av=avOk(b.moi.av).join('-');sv.tot=b.moi.total;const m=Math.max(-1,...q.map(x=>x[0]));const late=sv.q.filter(x=>x[0]>m);sv.q=late;sv.tot+=late.reduce((s,x)=>s+x[1],0);store()}else if(sv.j){delete sv.j;store()}}
+   const g=(BD.moi?.gains||[]).filter(z=>z[0]>(sv.gvu??-1));if(g.length)gains={l:g};
   bdS=''}catch{bdS=SUIVI.url?'net':'soon'}
  if(['rank','end','home'].includes(S.v))show()}
-// Mode développeur : faux joueurs, clairement nommés, pour voir l'écran rempli
-const demo=()=>{const r=rng(7),t=Array.from({length:140},(_,i)=>['Test '+(i+1),LOCK.map(l=>r()*l.length|0).join('-'),Math.round(4e5/(i+2))]),k=t.filter(x=>x[2]>sv.tot).length;t.splice(k,0,[TX[L].you,sv.av,sv.tot]);return{top:t.slice(0,99),n:t.length,moi:{nom:TX[L].you,total:sv.tot,rang:k+1}}};
-function showRank(){const x=TX[L],m=BD?.moi,row=(i,[n,a,t],me)=>{const l=el('li',me?'me':i<4?'p'+i:''),w=el('span','',n);if(GAIN(i))w.append(coin(GAIN(i)));l.append(el('b','',fmt(i)),avCanvas(a,40,44,.38),w,el('b','',fmt(t)));return l};
- $('lbt').textContent=x.lb;$('lbm').replaceChildren(x.tot+fmt(sv.tot)+(m?'  •  '+x.place(fmt(m.rang),fmt(BD.n)):''),coin(sv.pc));$('lbr').textContent=x.pay+' '+x.rule;$('lbw').hidden=!sv.won;if(sv.won)$('lbw').textContent=x.won(fmt(sv.won[0]),fmt(sv.won[1]));
- const top=BD?.top||[],rows=top.map((t,i)=>row(i+1,t,m?.rang===i+1));if(m&&m.rang>top.length){rows.push(el('li','gap','...'),row(m.rang,[m.nom,sv.av,m.total],1))}$('lbl').replaceChildren(...rows);
- const msg=bdS==='load'&&!BD?x.load:bdS==='soon'?x.soon:bdS==='net'?x.net:DEV?x.test:BD&&!top.length?x.empty:'';$('lbs').textContent=msg;$('lbs').hidden=!msg;
+// Mode développeur : faux joueurs, clairement nommés, pour voir les écrans remplis
+const demo=()=>{const r=rng(7),d=dayNo(),toi=TX[L].you;
+ const faux=(n,max,score,paie)=>{const t=Array.from({length:n},(_,i)=>['Test '+(i+1),LOCK.map(l=>r()*l.length|0).join('-'),Math.round(max/(i+2)/100)*100]);if(score!=null)t.push([toi,sv.av,score]);t.sort((a,b)=>b[2]-a[2]);
+  t.forEach((x,i)=>{x[3]=i&&t[i-1][2]===x[2]?t[i-1][3]:i+1;if(paie)x[4]=GAIN(x[3])});return{n:t.length,top:t.slice(0,99),moi:t.find(x=>x[0]===toi)?.slice(2)||null}};
+ const lundi=d-jour(d),sem=Object.entries(sv.log).reduce((s,[k,v])=>+k>=lundi&&k<lundi+7?s+v:s,0),t=faux(140,4e5,sv.tot),journee=(d,etat)=>({...faux(120,9e4,sv.log[d]||null,1),d,etat,fin:Date.UTC(2026,11,29+d,12)});
+ return{n:t.n,top:t.top,moi:{nom:toi,total:sv.tot,rang:t.moi[1],gains:[[d-1,4,90]]},jour:journee(d,'provisoire'),hier:journee(d-1,'payee'),semaine:faux(130,2e5,sem||null)}};
+const quand=(d,o)=>new Date(Date.UTC(2026,11,28+d)).toLocaleDateString(U().loc,{day:'numeric',month:'long',...o,timeZone:'UTC'}),maj=t=>t[0].toUpperCase()+t.slice(1);
+// « Hier : 4e place, +90 jetons », une seule fois : on note tout de suite que c'est vu, et la base le retient pour les autres appareils
+function showGains(){const g=$('gn');g.hidden=S.v!=='home'||!gains;
+ if(g.hidden){if(gains?.vu)gains=null;return}
+ const x=TX[L],[[d,r]]=gains.l,n=fmt(gains.l.reduce((s,z)=>s+z[2],0));g.textContent=gains.l.length>1?x.wons(fmt(gains.l.length),n):x.won(d===dayNo()-1?x.hier:maj(quand(d,{weekday:'long'})),fmt(r),n);
+ if(!gains.vu&&!document.hidden){gains.vu=1;sv.gvu=gains.l.at(-1)[0];store();setTimeout(()=>push(),0)}}
+function showRank(){const x=TX[L],m=BD?.moi,auj=onglet==='jour',tout=onglet==='tout',b=tout?BD&&{n:BD.n,top:BD.top,moi:m&&[m.total,m.rang]}:BD?.[auj&&veille?'hier':onglet],prov=b?.etat==='provisoire';
+ // Une ligne : nom, avatar, score, place et jetons. Tant que la journée n'est pas fermée, les jetons sont un gain possible.
+ const row=([n,a,t,i,g],me)=>{const l=el('li',me?'me':i<4?'p'+i:'');l.append(el('b','',fmt(i)),avCanvas(a,40,44,.38),el('span','',n),el('b','',fmt(t)));if(g){const c=coin(g);c.textContent='+'+fmt(g);if(prov){c.classList.add('pos');c.title=x.poss}l.append(c)}return l};
+ $('lbt').textContent=x.lb;[...$('lbo').children].forEach((t,i)=>{t.textContent=x.tabs[i];t.setAttribute('aria-pressed',t.dataset.v===onglet)});
+ $('lbh').hidden=!auj;$('lbh').textContent=veille?x.va:x.vh;
+ const d=b?.d??dayNo()-veille,lu=dayNo()-jour(dayNo());$('lbd').hidden=tout;$('lbd').textContent=auj?(veille?x.hier+'  •  ':'')+maj(quand(d,{weekday:'long'})):x.du(quand(lu),quand(lu+6));
+ const fin=b?.fin&&new Date(b.fin);$('lbp').hidden=!auj||!b;$('lbp').textContent=!fin?'':prov?x.prov(fin.toLocaleDateString(U().loc,{weekday:'long'}),fin.toLocaleTimeString(U().loc,{hour:'numeric',minute:'2-digit'})):b.etat==='payee'?x.final:x.sans;
+ $('lbm').replaceChildren(el('span','',tout?x.tot+fmt(sv.tot)+(m?'  •  '+x.place(fmt(m.rang),fmt(BD.n)):''):b?.moi?(auj?x.sc:x.sem)+fmt(b.moi[0])+'  •  '+x.place(fmt(b.moi[1]),fmt(b.n)):''),coin(sv.pc));
+ // Inscrit mais sans place : dire pourquoi
+ const j=auj?d:dayNo(),mien=sv.log[j]??sv.jp?.[j]?.score,note=!m||!b||b.moi?'':mien==null?veille?'':x.jouer:mien===0?x.zero:b.etat==='payee'?x.tard:'';$('lbn').textContent=note;$('lbn').hidden=!note;
+ $('lbr').textContent=auj?x.rj(fmt(GAIN(1)),fmt(GAIN(51))):tout?x.rule:x.rs;
+ const top=b?.top||[],rows=top.map((t,i)=>row([t[0],t[1],t[2],t[3]??i+1,t[4]],!!m&&t[0]===m.nom));if(b?.moi&&!top.some(t=>t[0]===m.nom))rows.push(el('li','gap','...'),row([m.nom,sv.av,...b.moi],1));$('lbl').replaceChildren(...rows);
+ const msg=bdS==='load'&&!BD?x.load:bdS==='soon'?x.soon:bdS==='net'||BD&&!b?x.net:DEV?x.test:b&&!top.length?veille?x.vide:x.empty:'';$('lbs').textContent=msg;$('lbs').hidden=!msg;
  const C=window.AURACOMPTES,nom=C?.nom?.(),ask=!DEV&&!!SUIVI.url&&BD&&!sv.j&&!!C?.ouvre;$('jf').hidden=!ask;if(ask){$('jt').textContent=nom?x.join(nom):sv.u?'':x.conn;$('jg').textContent=nom?x.go:C.titre()}
  $('lv').hidden=!sv.j||DEV;$('lv').textContent=bye?x.sure:x.leave;$('lbb').textContent=x.back}
 const cat=c=>TX[L].cat[c]||TX[L].out;let tryOn=null;
@@ -228,7 +251,8 @@ function showSkin(){const x=TX[L],v=avOk(sv.av);$('skt').textContent=x.av;$('skm
    if(c<2){const s=el('i');s.style.background=SKIN[i];b.append(s)}else{b.append(avCanvas(w.join('-'),52,58,.5));if(prix)b.append(coin(prix));else if(no)b.append(el('small','',fmt(need)))}
    if(no)b.className=prix?'pay':'no';b.onclick=()=>{$('skbuy').hidden=true;tryOn=null;if(prix){tryOn=w.join('-');const ok=sv.pc>=prix;$('skn').textContent=DEV||SUIVI.url?ok?'':x.miss.replace('#',fmt(prix-sv.pc)):x.cshop;if(ok){$('skbuy').hidden=false;$('skbuy').textContent=x.buy.replace('#',fmt(prix));$('skbuy').onclick=()=>buy(id,prix,w.join('-'))}$('skp').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});return}if(no){$('skn').textContent=x.need.replace('#',fmt(need));return}$('skn').textContent='';sv.av=w.join('-');store();const y=scrollY;showSkin();$('skc').children[c].querySelectorAll('button')[i].focus({preventScroll:true});scrollTo(0,y)};return b}));return f}))}
 const goto=v=>{S={v};bye=0;show();scrollTo(0,0)};
-$('olb').onclick=$('elb').onclick=()=>{goto('rank');push()};
+$('olb').onclick=$('elb').onclick=()=>{onglet='jour';veille=false;goto('rank');push()};
+for(const b of $('lbo').children)b.onclick=()=>{onglet=b.dataset.v;veille=false;show()};$('lbh').onclick=()=>{veille=!veille;show()};
 $('oav').onclick=()=>{$('skn').textContent='';$('skbuy').hidden=true;tryOn=null;goto('skin')};
 $('cbt').onclick=()=>$('cald').showModal();$('calx').onclick=()=>$('cald').close();$('cald').onclick=e=>{if(e.target===$('cald'))$('cald').close()};
 $('lbb').onclick=()=>goto('home');$('skb').onclick=()=>{goto('home');if(sv.j&&!DEV)push()};
@@ -312,16 +336,16 @@ $('ai').onclick=async()=>{if(aiOn){aiOn=false;show();return}$('ai').textContent=
 const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:start,go:d=>{devDay=d;home()},
-  aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261230s';document.body.append(s)};
+  aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=gains=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
+ const s=el('script');s.src='dev.js?v=20261231a';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
  let vrai={};if(DEVC){try{vrai=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}complete(vrai)}
  window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
-  {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261230s';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
+  {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=gains=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
+ const s=el('script');s.src='comptes.js?v=20261231a';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
