@@ -1,5 +1,6 @@
 -- Trois classements et jetons selon la place du jour. À coller dans Supabase > SQL Editor > Run, si suivi.sql a été lancé avant le 1er janvier 2027.
 -- Pour une nouvelle installation, suivi.sql suffit : il contient déjà tout ceci. Peut être relancé sans danger.
+-- Attention : ce fichier remet les fonctions d'avant le badge DEV. Si tu le relances, relance ensuite badge-dev.sql, sinon la liasse de billets n'est plus protégée.
 -- N'efface rien : l'aura totale, les jetons, les achats et les parties restent. La première journée payée est celle du lancement, en date UTC.
 begin;
 -- Le score de chaque partie est déjà dans comptes_parties (comptes.sql) : on le sort dans une colonne que la base calcule seule. Un score impossible est ignoré.
