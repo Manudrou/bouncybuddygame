@@ -1,4 +1,4 @@
--- Suivi anonyme de Bouncy Buddy. À coller une seule fois dans Supabase > SQL Editor > Run, après comptes.sql et pseudos.sql.
+-- Suivi anonyme de Bouncy Buddy. À coller une seule fois dans Supabase > SQL Editor > Run, après comptes.sql, pseudos.sql et developpeurs.sql.
 -- Les statistiques sont de simples compteurs anonymes. Seul le classement garde un avatar et un total liés au compte, si le joueur le demande.
 create table if not exists stats(lang text, cat text, k text, n bigint not null default 0, primary key(lang,cat,k));
 create table if not exists misses(lang text, cat text, k text, n bigint not null default 0, primary key(lang,cat,k));
@@ -57,7 +57,7 @@ create index if not exists joueurs_rang on joueurs(total desc, maj);
 alter table comptes_parties add column if not exists score int generated always as
  (case when partie->>'score' ~ '^([0-9]{1,5}|1[0-9]{5}|2[0-4][0-9]{4}|250000)$' then (partie->>'score')::int end) stored;
 create index if not exists comptes_parties_jour on comptes_parties(day,user_id,cree) include(score);
--- Prix des cosmétiques, en jetons (les mêmes que COST dans avatar.js)
+-- Prix des cosmétiques, en jetons (les mêmes que COST dans avatar.js). La liasse de billets (5-7) n'y est pas : elle ne se vend pas.
 create table if not exists prix(item text primary key, prix int not null);
 insert into prix values('5-3',100),('2-12',150),('3-8',200),('4-6',250),('2-13',350),('3-9',450),('5-4',600),('2-14',800),('4-7',1000),('5-5',1300),('5-6',1800),('2-15',2500) on conflict(item) do update set prix=excluded.prix;
 -- Journées fermées et payées. La première ligne est la veille de l'installation : rien n'est payé jusqu'à ce jour-là compris.
@@ -124,21 +124,27 @@ begin
  end if;
 end $$;
 
--- Ce qui est envoyé au jeu : top 99 en [nom,avatar,score,place,jetons], nombre de joueurs et ma ligne en [score,place,jetons].
+-- Avatar tel qu'on a le droit de le montrer. La liasse de billets (tenue 7) est réservée aux comptes de developpeurs : pour les autres, elle est retirée.
+-- Le jeu n'écrit jamais « 06 » ou « 07 ». C'est une triche pour porter un élément sans y avoir droit : il redevient 0.
+create or replace function avatar_permis(av text, dev boolean) returns text language sql immutable set search_path=public as $$
+ select case when dev then x else regexp_replace(x,'-7$','-0') end from (select regexp_replace(av,'\m0[0-9]','0','g') x) y $$;
+
+-- Ce qui est envoyé au jeu : top 99 en [nom,avatar,score,place,jetons,dev], nombre de joueurs et ma ligne en [score,place,jetons,dev].
+-- dev : vrai si le compte est dans developpeurs, sinon faux. Lu à chaque fois : un compte retiré perd tout de suite le badge et la liasse.
 create or replace function tableau(v text, d int, u uuid) returns jsonb language sql stable set search_path=public as $$
- with r as materialized (select x.user_id,x.score,x.place,x.jetons,p.nom,j.av from classes(v,d) x join pseudos p using(user_id) join joueurs j using(user_id))
+ with r as materialized (select x.user_id,x.score,x.place,x.jetons,p.nom,j.av,f.user_id is not null dev from classes(v,d) x join pseudos p using(user_id) join joueurs j using(user_id) left join developpeurs f using(user_id))
  select jsonb_build_object('n',(select count(*) from r),
-  'top',(select coalesce(jsonb_agg(jsonb_build_array(t.nom,t.av,t.score,t.place,t.jetons) order by t.place,lower(t.nom)),'[]') from (select * from r order by place,lower(nom) limit 99) t),
-  'moi',(select jsonb_build_array(score,place,jetons) from r where user_id=u))
+  'top',(select coalesce(jsonb_agg(jsonb_build_array(t.nom,avatar_permis(t.av,t.dev),t.score,t.place,t.jetons,t.dev) order by t.place,lower(t.nom)),'[]') from (select * from r order by place,lower(nom) limit 99) t),
+  'moi',(select jsonb_build_array(score,place,jetons,dev) from r where user_id=u))
  -- Une journée est « provisoire », « payee » ou « sans » jetons (avant l'installation). fin : heure de la paie, en millisecondes.
  ||case when v='jour' then jsonb_build_object('d',d,'fin',(extract(epoch from ferme(d))*1000)::bigint,
   'etat',case when d<=(select min(jour) from journees) then 'sans' when exists(select 1 from journees where jour=d) then 'payee' else 'provisoire' end) else '{}' end $$;
 
 -- Lit les classements, avec ou sans compte. j : le jour du joueur, d'après son appareil, à un jour près de la date UTC.
 -- Joueur connecté : entrer=true l'inscrit ; av et q=[[jour,score],...] mettent son avatar et son aura totale à jour, un seul score par jour ;
--- vu : dernier jour dont il a vu le gain. Le joueur vient de la connexion (auth.uid()), jamais du navigateur.
+-- vu : dernier jour dont il a vu le gain. Le joueur vient de la connexion (auth.uid()), jamais du navigateur. Rend aussi dev : vrai si ce joueur est développeur.
 create or replace function classement(p jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
-declare u uuid:=auth.uid(); a text:=p->>'av'; j joueurs; e record; auj int:=(now() at time zone 'utc')::date-date '2026-12-28'; ici int:=auj; er text; nn text; t jsonb;
+declare u uuid:=auth.uid(); a text:=p->>'av'; j joueurs; e record; auj int:=(now() at time zone 'utc')::date-date '2026-12-28'; ici int:=auj; er text; nn text; t jsonb; dv boolean:=exists(select 1 from developpeurs where user_id=auth.uid());
 begin
  perform payer();
  if p->>'j' ~ '^[0-9]{1,5}$' then ici:=greatest(auj-1,least(auj+1,(p->>'j')::int)); end if;
@@ -151,7 +157,8 @@ begin
  end if;
  if j.user_id is not null then
   if a ~ '^[0-9]{1,2}(-[0-9]{1,2}){5}$' then
-   -- Un élément payant non acheté est retiré de l'avatar
+   -- Un élément payant non acheté est retiré de l'avatar, comme la liasse si le joueur n'est pas développeur
+   a:=avatar_permis(a,dv);
    select string_agg(case when exists(select 1 from prix x where x.item=(o-1)||'-'||v) and not coalesce(((o-1)||'-'||v)=any(j.achats),false) then '0' else v end,'-' order by o) into a from unnest(string_to_array(a,'-')) with ordinality t(v,o);
    if a<>j.av then update joueurs set av=a where user_id=u returning * into j; end if;
   end if;
@@ -169,19 +176,20 @@ begin
   end loop;
  end if;
  t:=tableau('tout',0,u);
- return jsonb_build_object('er',er,'n',t->'n','top',t->'top',
+ return jsonb_build_object('er',er,'dev',dv,'n',t->'n','top',t->'top',
   'moi',case when j.user_id is not null then jsonb_build_object('nom',nn,'total',j.total,'rang',(select count(*)+1 from joueurs x join pseudos using(user_id) where not x.masque and x.user_id<>u and x.total>j.total),
-   'av',j.av,'pieces',j.pieces,'achats',to_jsonb(j.achats),'gain',to_jsonb(j.gain),
+   'av',avatar_permis(j.av,dv),'pieces',j.pieces,'achats',to_jsonb(j.achats),'gain',to_jsonb(j.gain),
    'gains',(select coalesce(jsonb_agg(jsonb_build_array(g.jour,g.place,g.jetons) order by g.jour),'[]') from gains g where g.user_id=u and g.jour>j.vu)) end,
   'jour',tableau('jour',ici,u),'hier',tableau('jour',ici-1,u),'semaine',tableau('semaine',ici,u));
 end $$;
 
+-- La liasse (5-7) ne s'achète jamais, même si quelqu'un lui met un prix par erreur.
 create or replace function acheter(p jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
 declare j joueurs; c int; ok boolean:=false;
 begin
  select * into j from joueurs where user_id=auth.uid() for update;
  select x.prix into c from prix x where x.item=p->>'item';
- if j.user_id is null or c is null then return jsonb_build_object('ok',false); end if;
+ if j.user_id is null or c is null or p->>'item'='5-7' then return jsonb_build_object('ok',false); end if;
  if p->>'item'=any(j.achats) then ok:=true;
  elsif j.pieces>=c then update joueurs set pieces=pieces-c,achats=array_append(achats,p->>'item') where user_id=j.user_id returning * into j; ok:=true; end if;
  return jsonb_build_object('ok',ok,'pieces',j.pieces,'achats',to_jsonb(j.achats));
@@ -192,6 +200,6 @@ create or replace function quitter(p jsonb) returns void language sql security d
 
 -- Accès API, au strict minimum : aucune table lisible, et trois fonctions. Lire les classements ne demande pas de compte.
 revoke all on joueurs, prix, journees, gains from public, anon, authenticated;
-revoke all on function classement(jsonb), quitter(jsonb), acheter(jsonb), payer(), places(int), classes(text,int), tableau(text,int,uuid), ferme(int), jetons(int) from public, anon, authenticated;
+revoke all on function classement(jsonb), quitter(jsonb), acheter(jsonb), payer(), places(int), classes(text,int), tableau(text,int,uuid), avatar_permis(text,boolean), ferme(int), jetons(int) from public, anon, authenticated;
 grant execute on function classement(jsonb) to anon, authenticated;
 grant execute on function quitter(jsonb), acheter(jsonb) to authenticated;

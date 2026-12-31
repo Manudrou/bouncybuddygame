@@ -39,12 +39,13 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
 | `partie-unique.sql` | Une seule partie par jour et par compte, à lancer après `comptes.sql` |
 | `pseudos.sql` | Noms d'utilisateur : règles, insultes et noms réservés, à lancer après `comptes.sql` |
-| `developpeurs.sql` | Comptes qui ont droit au mode développeur, à lancer après `comptes.sql` |
+| `developpeurs.sql` | Comptes qui ont droit au mode développeur, au badge DEV et à la liasse de billets, à lancer après `comptes.sql` et avant `suivi.sql` |
 | `supabase.js` | Bibliothèque officielle supabase-js 2.121.0 (licence MIT), chargée seulement si un compte est utilisé |
 | `confidentialite.html` | Page de confidentialité dans les 4 langues |
 | `google8fc4210cfe02143a.html` | Preuve pour Google que le site est à nous. Ne pas supprimer ni modifier |
 | `suivi.sql` | Base du suivi, des trois classements et des jetons, à lancer une fois dans Supabase |
 | `classements.sql` | Passage de l'ancien classement aux trois classements, seulement si `suivi.sql` a été lancé avant le 1er janvier 2027 |
+| `badge-dev.sql` | Badge DEV et liasse de billets, seulement si `suivi.sql` a été lancé avant le badge. À relancer si `classements.sql` est relancé |
 | `numeros.sql` | Questions au-delà du numéro 99, seulement si `suivi.sql` a été lancé avant les semaines |
 | `game.js` | Règles, jauge, scores et animation de la foule |
 | `dev.js` | Panneau du mode développeur, chargé seulement quand il est actif |
@@ -80,7 +81,7 @@ node outils/semaine.mjs teste 2027-01-04      teste les 7 jours dans les 4 langu
 3. Dans `config.js`, `SUIVI` reprend l'adresse et la clé publique de `COMPTES`. Ne mets jamais la clé `service_role` ou secrète.
 
 Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
-Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et scores, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql` et `pseudos.sql` déjà lancés.
+Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et scores, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql`, `pseudos.sql` et `developpeurs.sql` déjà lancés.
 
 ### Classements et jetons
 
@@ -112,8 +113,15 @@ Les parties de test ont leur propre sauvegarde. Elles ne touchent ni au vrai pro
 2. Dans **Table Editor > developpeurs**, ajoute une ligne avec le compte du développeur, qui doit s'être déjà connecté au jeu. Pour retirer son accès, efface sa ligne.
 3. Dans le jeu, le bouton « Mode dev » apparaît dans son menu **Compte**.
 
+Les comptes de cette table ont aussi, dans le vrai jeu :
+
+- **Le badge DEV** à côté de leur nom, dans les trois classements. La base envoie seulement vrai ou faux pour chaque ligne.
+- **La liasse de billets** (tenue `5-7`), gratuite dans leur boutique. Les autres ne la voient pas et ne peuvent pas l'acheter. La base la retire de l'avatar de tout autre compte.
+
+Effacer une ligne de la table retire le mode, le badge et la liasse.
+
 Le mode vaut pour un seul onglet. La base le confirme à chaque chargement, et il se coupe à la déconnexion ou au changement de compte. N'écris jamais de courriel ni d'identifiant de compte dans le projet.
-Le code du site est public : ce réglage cache le panneau aux joueurs, mais les prochaines questions restent lisibles dans les fichiers. Il ne donne aucun droit de plus dans la base.
+Le code du site est public : ce réglage cache le panneau aux joueurs, mais les prochaines questions restent lisibles dans les fichiers. À part le badge et la liasse, il ne donne aucun droit de plus dans la base.
 
 ## Ajouter des réponses
 
