@@ -6,4 +6,11 @@ window.SEMAINES={
  {"fr":"Animaux","en":"Animals","es":"Animales","pt":"Animais"},
  {"fr":"École","en":"School","es":"Escuela","pt":"Escola"},
  {"fr":"Maison et style","en":"Home & style","es":"Casa y estilo","pt":"Casa e estilo"},
- {"fr":"Vacances","en":"Vacation","es":"Vacaciones","pt":"Férias"}]}};
+ {"fr":"Vacances","en":"Vacation","es":"Vacaciones","pt":"Férias"}]},
+'secours':{v:'d09b35b8',noms:[
+ {"fr":"Mondes magiques","en":"Magic worlds","es":"Mundos mágicos","pt":"Mundos mágicos"},
+ {"fr":"Frissons","en":"Spooky stuff","es":"Escalofríos","pt":"Arrepios"},
+ {"fr":"Vitesse","en":"Speed","es":"Velocidad","pt":"Velocidade"},
+ {"fr":"Nature","en":"Nature","es":"Naturaleza","pt":"Natureza"},
+ {"fr":"Espace et science","en":"Space & science","es":"Espacio y ciencia","pt":"Espaço e ciência"},
+ {"fr":"Party","en":"Party","es":"Fiesta","pt":"Festa"}]}};
