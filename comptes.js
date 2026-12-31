@@ -1,6 +1,6 @@
 // Comptes facultatifs : connexion Google par Supabase et sauvegarde du progrès. Chargé par game.js, sauf avec ?dev=1.
 // La sauvegarde du jeu reste la clé « maxaura ». Champs ajoutés : id (cette sauvegarde), u (compte), a (statistiques venues
-// des autres appareils), cq (parties à envoyer), vu (empreinte du dernier progrès envoyé), avt (avatar et heure du choix),
+// des autres appareils), cq (parties à envoyer), jp (partie qui compte pour hier, aujourd'hui et demain), dbl (jour d'un doublon retiré), vu (empreinte du dernier progrès envoyé), avt (avatar et heure du choix),
 // nom ([nom d'utilisateur, date du choix]). Les règles du nom sont dans pseudos.sql.
 // En mode dev, G.get() donne toujours la vraie sauvegarde : la partie de test reste dans game.js.
 {
@@ -36,8 +36,8 @@ const dateAv=sv=>{if(sv.av&&sv.av!==sv.avt?.[0])sv.avt=[sv.av,sv.avt?Date.now():
 const progres=sv=>({b:sv.b||{},streak:sv.streak||0,sd:sv.sd??null,st:propre(sv),log:sv.log||{},avt:sv.avt,...(sv.j?{}:{q:sv.q||[]})});
 const empreinte=o=>{const s=JSON.stringify(o);let h=5381;for(let i=0;i<s.length;i++)h=h*33+s.charCodeAt(i)|0;return s.length+'.'+h};
 const attente=sv=>{dateAv(sv);return!!sv.cq?.length||empreinte(progres(sv))!==sv.vu};
-// Remplit la file avec les dernières parties gardées sur l'appareil
-const file=sv=>{sv.cq||=[];for(const[l,p]of Object.entries(sv.d||{}))if(p?.day!=null&&p.hist){p.sid||=sv.id+l+p.day;if(!sv.cq.some(x=>x.lang===l&&x.day===p.day))sv.cq.push(partie(sv,l,p))}};
+// Remplit la file avec les dernières parties gardées sur l'appareil. La première jouée du jour passe devant : une seule comptera.
+const file=sv=>{sv.cq||=[];for(const[l,p]of Object.entries(sv.d||{}))if(p?.day!=null&&p.hist){p.sid||=sv.id+l+p.day;if(!sv.cq.some(x=>x.lang===l&&x.day===p.day))sv.cq.push(partie(sv,l,p))}sv.cq.sort((x,y)=>x.day-y.day||y.c-x.c)};
 
 // --- Client Supabase, chargé seulement si un compte est utilisé
 let db=null,dbP=null,user=null,etat='',ask=null,msg='';
@@ -50,13 +50,23 @@ const lire=async q=>{const{data,error}=await q;if(error)throw error;return data}
 const refus=e=>/^(22|23514)/.test(e?.code||'')||e?.code==='42501'&&/row-level/.test(e.message);// ligne refusée pour de bon : inutile de la renvoyer
 const verrou=f=>navigator.locks?navigator.locks.request('maxaura-synchro',f):f();
 
-// Envoie les parties en attente. La première enregistrée gagne ; l'autre sort des statistiques.
+// Une partie par jour et par compte, toutes langues confondues : la première reçue par la base (partie-unique.sql).
+const premiere=async d=>(await lire(db.from('comptes_parties').select('lang,partie').eq('day',d).order('cree').limit(1)))[0];
+// Garde la partie qui compte pour ce jour. Si elle vient de cet appareil, sa copie d'ici est plus complète (mots refusés).
+const retient=(sv,d,{lang:l,partie:p})=>{if(!Array.isArray(p.hist)||!Array.isArray(p.qs))return;const m=Object.values(sv.d||{}).find(x=>x.sid&&x.sid===p.sid);(sv.jp||={})[d]={...(m||p),l}};
+// Ce doublon ne compte pas : il sort des statistiques et du record, et l'aura du jour redevient celle de la première partie (g).
+function retire(sv,x,g){const n=+g.partie.score||0,b=sv.b||{};
+ sv.st=cumul(sv.st,contrib(x.lang,x.p),-1);
+ if('rb'in x.p&&b[x.lang]<=x.p.score){if(x.p.rb)b[x.lang]=x.p.rb;else delete b[x.lang]}
+ if(sv.log){sv.tot+=n-(sv.log[x.day]||0);sv.log[x.day]=n}for(const z of sv.q||[])if(z[0]===x.day)z[1]=n;
+ sv.dbl=x.day;retient(sv,x.day,g)}
+// Envoie les parties en attente
 async function envoieParties(sv){
  for(const x of[...(sv.cq||[])]){let g=null;
-  try{const r=await lire(db.from('comptes_parties').upsert({lang:x.lang,day:x.day,partie:x.p},{onConflict:'user_id,lang,day',ignoreDuplicates:true}).select('day'));
-   if(!r.length){[g]=await lire(db.from('comptes_parties').select('partie').eq('lang',x.lang).eq('day',x.day));if(g?.partie.sid===x.p.sid)g=null}}
+  try{await lire(db.from('comptes_parties').upsert({lang:x.lang,day:x.day,partie:x.p},{onConflict:'user_id,lang,day',ignoreDuplicates:true}).select('day'));
+   g=await premiere(x.day)}
   catch(e){if(!refus(e))throw e}
-  if(g){sv.st=cumul(sv.st,contrib(x.lang,x.p),-1);if(x.c&&sv.log){sv.log[x.day]=+g.partie.score||0;for(const z of sv.q||[])if(z[0]===x.day)z[1]=sv.log[x.day]}}
+  if(g&&g.partie.sid!==x.p.sid)retire(sv,x,g);
   sv.cq=sv.cq.filter(y=>y!==x&&y.p.sid!==x.p.sid)}
 }
 async function envoieProgres(sv){
@@ -77,19 +87,22 @@ function recoitAura(sv,autres){
  sv.tot=Object.values(sv.log).reduce((t,x)=>t+x,0);
 }
 async function recoit(sv){
- const j=G.today(),jours=[...new Set([j-1,j,j+1,...Object.values(sv.d||{}).map(p=>p.day)])].filter(x=>x!=null);
- const[rows,dates,parties]=await Promise.all([lignes(),lire(db.from('comptes_parties').select('day').order('day',{ascending:false}).limit(1000)),lire(db.from('comptes_parties').select('lang,day,partie').in('day',jours).order('day'))]);
+ const j=G.today();
+ const[rows,dates,parties]=await Promise.all([lignes(),lire(db.from('comptes_parties').select('day').order('day',{ascending:false}).limit(1000)),lire(db.from('comptes_parties').select('lang,day,partie').in('day',[j-1,j,j+1]).order('cree'))]);
  const autres=rows.filter(r=>r.sauvegarde!==sv.id),a=autres.reduce((s,r)=>cumul(s,r.progres.st),{});
  sv.st=cumul(propre(sv),a);sv.a=a;recoitAura(sv,autres);
- for(const{progres:p}of rows)sv.b=records(sv.b,p.b);
+ for(const{progres:p}of autres)sv.b=records(sv.b,p.b);
  const s=serie([...suite(sv),...rows.flatMap(r=>suite(r.progres)),...dates.map(x=>[x.day,x.day])]);if(s){sv.sd=s[1];sv.streak=s[1]-s[0]+1}
- for(const{lang:l,day,partie:p}of parties){const m=sv.d[l];if(Array.isArray(p.hist)&&Array.isArray(p.qs)&&(!m||day>m.day||day===m.day&&p.sid!==m.sid))sv.d[l]=p}
+ sv.jp={};for(const x of parties)if(!sv.jp[x.day])retient(sv,x.day,x);
 }
-let cours=null,frais=0;
+let cours=null,frais=0,encore=0;
+// Après une panne, on réessaie chaque minute tant que la page est ouverte
+const panneNet=()=>{etat='off';clearTimeout(encore);encore=setTimeout(()=>relance(),6e4)};
 const synchro=()=>cours||=verrou(async()=>{
  const sv=G.get();if(!db||!user||sv.u!==user.id)return false;
- try{await envoieParties(sv);await recoit(sv);await envoieProgres(sv);etat='ok';frais=Date.now()}
- catch(e){etat='off';if(e?.code==='23503'){await disparu();return false}}
+ // Une partie finie pendant l'échange est envoyée avant le progrès : on ne publie jamais un score peut-être en double
+ try{do{await envoieParties(sv);await recoit(sv)}while(sv.cq?.length);await envoieProgres(sv);etat='ok';frais=Date.now()}
+ catch(e){panneNet();if(e?.code==='23503'){await disparu();return false}}
  if(G.get()===sv){G.store();G.show()}vue();return etat==='ok'}).finally(()=>{cours=null;if(etat==='ok')lisNom()});
 // --- Nom d'utilisateur : un seul par compte. La base décide ; ici, on le lit et on le propose.
 let vu1='home',sansNom=false,plusTard=false,classe=null;
@@ -165,9 +178,9 @@ const entre=()=>entree||=(async()=>{
   else{if(aProgres(sv))ls.set('maxaura-invite',sv);
    // On reprend la sauvegarde que ce navigateur avait déjà pour ce compte
    const id=ls.get('maxaura-ids')?.[uid],r=rows.find(r=>r.sauvegarde===id);
-   G.set({...vide(sv),...(r?{id,st:r.progres.st,log:r.progres.log||{},avt:r.progres.avt,av:r.progres.avt?.[0],tot:0,q:r.progres.q||[]}:{}),u:uid,a:{},cq:[]})}
-  const n=G.get();ls.set('maxaura-ids',{...ls.get('maxaura-ids'),[uid]:n.id});G.store();
- }catch{etat='off';vue();return}
+   G.set({...vide(sv),...(r?{id,st:r.progres.st,b:r.progres.b||{},log:r.progres.log||{},avt:r.progres.avt,av:r.progres.avt?.[0],tot:0,q:r.progres.q||[]}:{}),u:uid,a:{},cq:[]})}
+  const n=G.get();ls.set('maxaura-ids',{...ls.get('maxaura-ids'),[uid]:n.id});G.store();su();
+ }catch{panneNet();vue();return}
  await synchro()})().finally(()=>entree=null);
 async function connecte(){msg='';try{await client();ls.set('maxaura-retour',1);const{error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/index\.html$/,''),queryParams:{prompt:'select_account'}}});if(error)throw error}catch{msg=T().err;ouvre()}}
 async function sort(){const sv=G.get(),id=user?.id||sv.u;if(sv.u&&db)await Promise.race([synchro(),new Promise(r=>setTimeout(r,5000))]);
@@ -228,10 +241,11 @@ G.nom=()=>G.get().u?G.get().nom?.[0]:undefined;
 G.titre=()=>G.get().u?T().nt:T().c;
 G.ouvre=()=>{msg='';conf=false;if(G.get().u&&sansNom)ouvreNom(false);else ouvre()};
 G.fin=(l,p)=>{const sv=G.get();p.sid=sv.id+l+p.day;if(sv.u){(sv.cq||=[]).push(partie(sv,l,p));setTimeout(synchro,0)}};
-// Joueur connecté : on vérifie que la partie du jour n'a pas été faite ailleurs, sans jamais bloquer plus de 2,5 s
-let passe=false;
-addEventListener('click',async e=>{const b=e.target.closest?.('#bday');if(!b||passe||G.dev||!G.get().u||!navigator.onLine||Date.now()-frais<3e4)return;
- e.stopImmediatePropagation();e.preventDefault();b.disabled=true;await Promise.race([pret.then(synchro),new Promise(r=>setTimeout(r,2500))]);b.disabled=false;passe=true;b.click();passe=false},true);
+// Avant une partie : le compte en a-t-il déjà une ce jour-là ? Une seule petite demande, dès que la connexion est connue.
+let su;const connu=new Promise(r=>su=r);
+G.verifie=async d=>{await connu;const sv=G.get();if(!user||sv.u!==user.id)return;const x=await premiere(d);if(x&&G.get()===sv){retient(sv,d,x);G.store()}};
+// Pour le classement : essaie d'envoyer les parties en attente. S'il en reste, le classement repartira après le prochain envoi réussi.
+G.envoie=async()=>{await synchro().catch(()=>{});if(G.get().cq?.length)classe=null};
 const relance=()=>{if(user&&!ls.has(SES))detache();else if(user&&!document.hidden&&Date.now()-frais>3e4)entre();else if(!user&&ls.has(SES))demarre()};
 addEventListener('online',()=>{frais=0;relance()});document.addEventListener('visibilitychange',relance);
 // Autre onglet : on reprend sa sauvegarde pour ne pas l'écraser
@@ -240,15 +254,15 @@ addEventListener('storage',e=>{if(e.key==='maxaura'&&e.newValue){try{G.set(JSON.
 async function demarre(){
  const sv=G.get(),u=new URL(location.href),code=u.searchParams.get('code'),ko=u.searchParams.get('error'),retour=ls.has('maxaura-retour');
  if(!sv.id){sv.id=uuid();G.store()}
- ls.del('maxaura-retour');
+ ls.del('maxaura-retour');G.arrive=retour&&!!code;// retour de Google : la session n'est pas encore écrite
  if(retour&&(code||ko)){for(const k of['code','error','error_code','error_description','state'])u.searchParams.delete(k);u.hash='';history.replaceState(null,'',u)}
  if(!ls.has(SES)&&!(retour&&code)){if(sv.u)detache();if(retour&&ko){msg=T().err;ouvre()}vue();return}
  vue();
  try{await client();
   if(retour&&code){const{error}=await db.auth.exchangeCodeForSession(code);if(error){msg=T().err;ouvre()}}
   const{data}=await db.auth.getSession();
-  if(data.session){user=data.session.user;vue();await entre()}
-  else if(!ls.has(SES))detache();else{etat='off';vue()}
- }catch{etat='off';vue()}}
-const pret=demarre().finally(()=>{if(!user)quitte()});
+  if(data.session){user=data.session.user;if(G.get().u===user.id)su();vue();await entre()}
+  else if(!ls.has(SES))detache();else{panneNet();vue()}
+ }catch{panneNet();vue()}}
+demarre().finally(()=>{G.arrive=false;su();if(!user)quitte()});
 }

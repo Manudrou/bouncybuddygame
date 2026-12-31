@@ -38,8 +38,8 @@ const hash=k=>{let h=2166136261;for(const c of k)h=Math.imul(h^c.codePointAt(0),
 const variants=c=>c.v||=(()=>{const N=c.items.length,ab=[...new Set(c.items.flatMap(i=>[...letters(i.n)]).filter(x=>/\p{L}/u.test(x)))];
  const out=ab.flatMap(x=>['s:'+x,'c:'+x]).concat('w:1','w:2').filter(k=>{const h=c.items.filter(i=>fits(k,i.n)),q=h.length/N;return h.length>11&&h.filter(i=>i.t<2).length>4&&q<.85&&(k[0]!=='c'||q>.2)});
  return out.map(k=>c.cid+'|'+k).sort((a,b)=>hash(a)-hash(b))})();
-const parse=k=>{if(typeof k==='number')k=k<12?'g'+k:k<17?'m'+(k-12):'l'+(k-17);const[id,con]=k.split(/\|(.*)/s);return{c:cats(L).by[id]||cats(L)[0],con:con||'',k}};
-const conText=con=>{if(!con)return'';if(con.includes('&'))return con.split('&').map(conText).join(' + ');const u=U(),t=con[0],x=con.slice(2).toUpperCase();return t==='w'?u['w'+x]:({s:u.cs,c:u.cc,n:u.cn,e:u.ce,l:u.cl,x:u.cx})[t].replace('#',x)};
+const parse=(k,l=L)=>{if(typeof k==='number')k=k<12?'g'+k:k<17?'m'+(k-12):'l'+(k-17);const[id,con]=k.split(/\|(.*)/s);return{c:cats(l).by[id]||cats(l)[0],con:con||'',k}};
+const conText=(con,u=U())=>{if(!con)return'';if(con.includes('&'))return con.split('&').map(k=>conText(k,u)).join(' + ');const t=con[0],x=con.slice(2).toUpperCase();return t==='w'?u['w'+x]:({s:u.cs,c:u.cc,n:u.cn,e:u.ce,l:u.cl,x:u.cx})[t].replace('#',x)};
 // Plus un thème est connu des joueurs, plus il a de chances de sortir
 const weight=c=>{const s=(R||sv.st?.[L]||{})[c.cid],n=s?.['#n']||0;return n?1+Math.min(3,s['#a']/n/2)*Math.min(1,n/(R?20:4)):1.4};
 const draw=(xs,rd)=>{let t=xs.reduce((s,x)=>s+x[1],0)*rd(),i=0;while(i<xs.length-1&&(t-=xs[i][1])>0)i++;return xs[i]};
@@ -107,11 +107,16 @@ function setLang(l){L=LANGS[l]?l:'en';document.documentElement.lang=L;sv.lang=L;
 // Nom du thème enregistré avec la partie : absent des parties jouées avant l'arrivée des thèmes
 const themeOf=d=>SEMAINE[jour(d)][0][L];
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x??'';return e};
+// Partie déjà faite ce jour-là, avec sa langue (l). Avec un compte : une seule pour toutes les langues, la première reçue par la base (sv.jp,
+// rempli par comptes.js), sinon celle gardée ici. Sans compte : une par langue.
+const faite=d=>{if(DEV)return null;const p=sv.jp?.[d],x=(sv.u?[...(p?[[p.l,p]]:[]),...Object.entries(sv.d)]:[[L,sv.d[L]]]).find(([,p])=>p?.day===d);return x?{...x[1],v:'end',l:LANGS[x[0]]?x[0]:L}:null};
+const revoir=p=>{S=JSON.parse(JSON.stringify(p));show()};
+let attend=false;
 function show(){
  const u=U();for(const v of['home','play','res','end','rank','skin'])$(v).hidden=S.v!==v;const x=TX[L];if(S.v==='rank')showRank();if(S.v==='skin')showSkin();
  if(S.v==='home'){
-  const d=dayNo(),done=!DEV&&sv.d[L]?.day===d;$('tag').textContent=u.tag;$('bday').textContent=done?u.seen:u.day+' : '+themeOf(d);
-  $('cbt').setAttribute('aria-label',x.cal);$('calt').textContent=x.cal;$('calx').textContent=x.close;$('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const D=d-jour(d)+j,now=j===jour(d),b=el('li',now?'now':D<d?'old':''),w=new Date(Date.UTC(2026,11,28+D)).toLocaleDateString(u.loc,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),v=el('div');v.append(el('small','',now?x.today+'  •  '+w:w),el('b','',now&&done&&sv.d[L].th||n[L]));b.append(v,el('span','',sv.log[D]!=null?fmt(sv.log[D])+AU():D<d?'-':''));return b}));
+  const d=dayNo(),done=faite(d);$('tag').textContent=u.tag;$('bday').disabled=attend;$('bday').textContent=attend?u.verif:done?u.seen:u.day+' : '+themeOf(d);
+  $('cbt').setAttribute('aria-label',x.cal);$('calt').textContent=x.cal;$('calx').textContent=x.close;$('cal').replaceChildren(...SEMAINE.map(([n],j)=>{const D=d-jour(d)+j,now=j===jour(d),b=el('li',now?'now':D<d?'old':''),w=new Date(Date.UTC(2026,11,28+D)).toLocaleDateString(u.loc,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}),v=el('div');v.append(el('small','',now?x.today+'  •  '+w:w),el('b','',now&&done?.l===L&&done.th||n[L]));b.append(v,el('span','',sv.log[D]!=null?fmt(sv.log[D])+AU():D<d?'-':''));return b}));
   $('rules').innerHTML=u.rules.map(r=>'<li>'+r+'</li>').join('');
   $('tiers').replaceChildren(...u.tiers.map((t,i)=>el('span','t'+i,t+' '+fmt(PTS[i]))));
   $('ll').textContent=u.lang;$('how').textContent=u.how;$('aid').textContent=u.sig[1];$('aid').href='aide.html?lang='+L;$('lang').value=L;
@@ -133,18 +138,18 @@ function show(){
   {const z=parse(S.qs[S.i]),g=u.sig;$('sig').textContent=g[0];$('sig').href='mailto:'+AIDE+'?subject='+encodeURIComponent('Bouncy Buddy : '+g[2])+'&body='+encodeURIComponent(g[3]+' : '+z.c.q+(z.con?' ('+conText(z.con)+')':'')+'\n'+g[4]+' : '+(wrong.slice(-10).join(', ')||'-')+'\n'+g[5]+' : \n\n['+L+' '+S.qs[S.i]+']')}
  }
  if(S.v==='end'){
-  $('et').textContent=S.day!=null?u.day+' #'+S.day+(S.th?' : '+S.th:''):u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];
-  $('rec').replaceChildren(...S.hist.map((h,i)=>{const l=el('li'),d=el('div');const z=parse(S.qs[i]);l.append(el('span','',z.c.q+(z.con?' · '+conText(z.con):'')),el('b','','+'+fmt(h.gain)));d.append(...h.got.map(g=>el('i','t'+g.t,g.n+' +'+fmt(g.p))));l.append(d);if(h.ex?.length)l.append(el('p','',U().also+h.ex.join(', ')+'.'));return l}));
+  $('et').textContent=S.day!=null?u.day+' #'+S.day+(S.th?' : '+S.th:''):u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];const pl=S.l||L;$('rec').lang=pl;$('dbl').hidden=S.day==null||sv.dbl!==S.day;$('dbl').textContent=u.dbl;
+  $('rec').replaceChildren(...S.hist.map((h,i)=>{const l=el('li'),d=el('div');const z=parse(S.qs[i],pl);l.append(el('span','',z.c.q+(z.con?' · '+conText(z.con,LANGS[pl]):'')),el('b','','+'+fmt(h.gain)));d.append(...h.got.map(g=>el('i','t'+g.t,g.n+' +'+fmt(g.p))));l.append(d);if(h.ex?.length)l.append(el('p','',LANGS[pl].also+h.ex.join(', ')+'.'));return l}));
   $('miss').hidden=!S.no?.length;$('miss').textContent=S.no?.length?u.miss+S.no.join(' • '):'';$('etot').textContent=x.tot+fmt(sv.tot)+(BD?.moi?'  •  '+x.place(fmt(BD.moi.rang),fmt(BD.n)):'');$('elb').textContent=x.lb;$('copy').textContent=u.copy;$('again').textContent=u.again;
  }
  window.AURACOMPTES?.vue?.(S.v);
 }
 function start(){
  const d=dayNo();
- if(!DEV&&sv.d[L]?.day===d){S=JSON.parse(JSON.stringify(sv.d[L]));show();return}
+ const p=faite(d);if(p){revoir(p);return}
  const qs=remoteDay?.d===d?remoteDay.q:daily(d);
  (sv.seen[L]||=[]).push(...qs);store();
- S={v:'play',day:d,th:themeOf(d),qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
+ S={v:'play',day:d,l:L,th:themeOf(d),qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
 }
 function ask(){leak=0;wrong=[];S.v='play';S.got=[];S.left=SEC;$('a').value='';$('say').textContent='';show();scrollTo(0,0);$('a').focus({preventScroll:true})}
 function finish(){
@@ -153,7 +158,7 @@ function finish(){
  track(c,S.hist[S.i],wrong);S.v='res';SON.joue(!S.got.length?'triste':S.got.length>4||S.got.some(x=>x.t>2)?'bravo':'bien2');$('a').blur();show();$('next').focus({preventScroll:true});
 }
 function end(){
- S.v='end';SON.joue(S.score<=1000?'triste':'bravo');if(S.score>(sv.b[L]||0))sv.b[L]=S.score;
+ S.v='end';SON.joue(S.score<=1000?'triste':'bravo');if(S.score>(sv.b[L]||0)){S.rb=sv.b[L]||0;sv.b[L]=S.score}
  if(S.day!=null){sv.d[L]=S;if(sv.sd!==S.day){sv.streak=sv.sd===S.day-1?(sv.streak||0)+1:1;sv.sd=S.day;sv.log[S.day]=S.score;sv.tot+=S.score;sv.q=[...sv.q,[S.day,S.score]].slice(-30);counted=S;setTimeout(()=>push(),6e3)}if(!DEV)window.AURACOMPTES?.fin?.(L,S)}
  store();show();scrollTo(0,0);
 }
@@ -181,10 +186,17 @@ $('f').onsubmit=async e=>{
  win(n,3,{id:-1,web:1},qi)};
 $('skip').onclick=()=>S.v==='play'&&finish();
 $('next').onclick=()=>{if(S.v!=='res')return;if(S.i+1<S.qs.length){S.i++;ask()}else end()};
-$('bday').onclick=()=>start();
+// Joueur connecté : on vérifie son compte avant chaque partie, 6 s au plus. Sans réponse, il joue quand même et le doublon se règle à l'envoi.
+// Changer d'écran ou de langue pendant l'attente l'annule, et une question du menu Compte passe d'abord.
+const lie=()=>{try{return!!(sv.u||window.AURACOMPTES?.arrive||localStorage.getItem('maxaura-session')||localStorage.getItem('maxaura-retour'))}catch{return!!sv.u}};
+$('bday').onclick=async()=>{const C=window.AURACOMPTES,d=dayNo(),ici=S;
+ if(DEV||!C||!lie()||faite(d)||navigator.onLine===false){start();return}
+ attend=true;show();await Promise.race([C.charge.then(()=>C.verifie?.(d)).catch(()=>{}),new Promise(r=>setTimeout(r,6e3))]);attend=false;
+ if(S!==ici||document.querySelector('dialog[open]')){if(S.v==='home')show();return}
+ start()};
 $('again').onclick=()=>{S={v:'home'};show();scrollTo(0,0)};
 $('lang').replaceChildren(...Object.entries(LANGS).map(([k,v])=>{const o=el('option','',v.name);o.value=k;return o}));$('lang').onchange=e=>setLang(e.target.value);
-$('copy').onclick=async()=>{const u=U(),t='BOUNCY BUDDY '+(DEV?'[DEV] ':'')+(S.day!=null?'#'+S.day+(S.th?' '+S.th:''):'')+' '+L.toUpperCase()+'\n'+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'0').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
+$('copy').onclick=async()=>{const u=U(),t='BOUNCY BUDDY '+(DEV?'[DEV] ':'')+(S.day!=null?'#'+S.day+(S.th?' '+S.th:''):'')+' '+(S.l||L).toUpperCase()+'\n'+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'0').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
  try{await navigator.clipboard.writeText(t);$('copy').textContent=u.copied}catch{$('copy').textContent=u.cfail}};
 // --- Classement mondial : réservé aux comptes, avec le nom du compte. Rien n'est envoyé avant que le joueur choisisse d'y entrer. sv.j = il y est.
 // Seuls ces appels portent la connexion du joueur ; le suivi des réponses reste anonyme.
@@ -193,7 +205,9 @@ const coin=n=>{const s=el('span','coin',fmt(n));s.title=TX[L].coins;return s};
 let BD=null,bdS='',counted=null,bye=0;
 // On envoie les 30 derniers jours joués, pas seulement ceux en attente : après un départ ou sur un autre appareil, sv.q peut être vide.
 // La base ne compte jamais deux fois le même jour.
-async function push(entrer){const moi=sv,q=Object.entries({...sv.log,...Object.fromEntries(sv.q)}).map(([d,s])=>[+d,s]).sort((a,b)=>a[0]-b[0]).slice(-30);bdS='load';if(S.v==='rank')show();
+// Une partie pas encore reçue par le compte attend : elle est peut-être un doublon. comptes.js relance alors le classement après l'envoi.
+async function push(entrer){const moi=sv;bdS='load';if(S.v==='rank')show();if(!DEV&&sv.cq?.length){await window.AURACOMPTES?.envoie?.();if(sv!==moi)return push()}
+ const q=Object.entries({...sv.log,...Object.fromEntries(sv.q)}).map(([d,s])=>[+d,s]).filter(([d])=>DEV||!sv.cq?.some(x=>x.day===d)).sort((a,b)=>a[0]-b[0]).slice(-30);
  try{if(DEV)BD=demo();else{const b=await rpcJ('classement',sv.u?{entrer:!!entrer,av:sv.av,q}:{});if(sv!==moi)return push();BD=b;
    if(b.moi){sv.j=1;sv.pc=b.moi.pieces;sv.own=b.moi.achats||[];sv.won=b.moi.gain;if(b.moi.av)sv.av=avOk(b.moi.av).join('-');sv.tot=b.moi.total;const m=Math.max(-1,...q.map(x=>x[0]));const late=sv.q.filter(x=>x[0]>m);sv.q=late;sv.tot+=late.reduce((s,x)=>s+x[1],0);store()}else if(sv.j){delete sv.j;store()}}
   bdS=''}catch{bdS=SUIVI.url?'net':'soon'}
@@ -299,15 +313,15 @@ const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:start,go:d=>{devDay=d;home()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261230q';document.body.append(s)};
+ const s=el('script');s.src='dev.js?v=20261230r';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
  let vrai={};if(DEVC){try{vrai=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}complete(vrai)}
  window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
-  {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=null;sv=o;fill();sons()},store,show:()=>{if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261230q';s.onerror=()=>{if(DEVC)modeDev()};document.body.append(s)}
+  {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
+ const s=el('script');s.src='comptes.js?v=20261230r';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);

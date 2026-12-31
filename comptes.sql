@@ -1,7 +1,8 @@
 -- Comptes facultatifs de Bouncy Buddy. À coller dans Supabase > SQL Editor > Run. Peut être relancé sans danger.
 -- Aucun accès sans connexion : tout est réservé au rôle « authenticated », et chacun ne voit que ses lignes.
 
--- Une ligne par partie du jour terminée. La clé primaire garantit une seule partie par jour, par langue et par joueur.
+-- Une ligne par partie du jour terminée. La clé primaire garantit une seule partie par jour, par langue et par joueur ;
+-- partie-unique.sql, à lancer ensuite, garantit une seule partie par jour pour toutes les langues.
 create table if not exists public.comptes_parties(
  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
  lang text not null check(lang in('fr','en','es','pt','hi','ar')),

@@ -5,7 +5,7 @@ Réponds vite, vise les réponses rares et garde la jauge de hype bien haute.
 
 - 6 questions de 40 secondes, autant de réponses que possible
 - Une réponse rare rapporte plus et fait monter la hype (points ×2, puis ×3)
-- Une partie du jour, la même pour tous les joueurs d'une même langue
+- Une partie du jour, la même pour tous les joueurs d'une même langue. Avec un compte : une seule par jour, sur tous les appareils et dans toutes les langues
 - 4 langues avec leurs propres références : français, anglais, espagnol, portugais
 
 ## Jouer
@@ -34,6 +34,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `config.js` | Adresses du suivi mondial et des comptes |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
+| `partie-unique.sql` | Une seule partie par jour et par compte, à lancer après `comptes.sql` |
 | `pseudos.sql` | Noms d'utilisateur : règles, insultes et noms réservés, à lancer après `comptes.sql` |
 | `developpeurs.sql` | Comptes qui ont droit au mode développeur, à lancer après `comptes.sql` |
 | `supabase.js` | Bibliothèque officielle supabase-js 2.121.0 (licence MIT), chargée seulement si un compte est utilisé |
@@ -54,7 +55,7 @@ Le même fichier crée le classement mondial : nom d'utilisateur, avatar et aura
 
 ## Activer les comptes
 
-1. Dans Supabase, ouvre **SQL Editor**, colle le contenu de `comptes.sql`, puis **Run**. Fais pareil avec `pseudos.sql`.
+1. Dans Supabase, ouvre **SQL Editor**, colle le contenu de `comptes.sql`, puis **Run**. Fais pareil avec `partie-unique.sql` et `pseudos.sql`.
 2. Active la connexion Google dans **Authentication** et coupe la connexion par courriel.
 3. Mets l'adresse du projet et sa clé « publishable » dans `COMPTES`, dans `config.js`. Jamais la clé secrète.
 
