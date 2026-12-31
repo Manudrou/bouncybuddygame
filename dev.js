@@ -20,14 +20,14 @@ document.body.insertAdjacentHTML('beforeend',`<button id="devb" aria-expanded="f
 </section>`);
 const $=i=>document.getElementById(i),b=$('devb'),p=$('devp');
 const info=m=>{const d=D.day();$('devi').textContent=m||'Partie #'+d+' : '+D.theme(d);$('devd').value=iso(d);
- $('devt').replaceChildren(...SEMAINE.map((_,j)=>new Option(D.theme(j),j)));$('devt').value=D.jour(d)};
+ $('devt').replaceChildren(...[0,1,2,3,4,5,6].map(j=>new Option(D.theme(d-D.jour(d)+j),j)));$('devt').value=D.jour(d)};
 const open=o=>{p.hidden=!o;b.setAttribute('aria-expanded',o);if(o)info()};
 b.onclick=()=>open(p.hidden);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden){open(false);b.focus()}});
 $('devr').onclick=()=>{open(false);D.play()};
 $('devd').onchange=e=>{const d=num(e.target.value);if(Number.isFinite(d))D.go(Math.max(0,Math.min(D.today()+MAX,d)));info()};
-// Un thème charge la prochaine date qui l'utilise
-$('devt').onchange=e=>{const t=D.today();D.go(t+(e.target.value-D.jour(t)+7)%7);info()};
+// Un thème charge son jour, dans la semaine de la date testée
+$('devt').onchange=e=>{const d=D.day();D.go(d-D.jour(d)+ +e.target.value);info()};
 $('devn').onclick=()=>{D.go(null);info()};
 $('deva').onclick=()=>{D.aura(2e4);info('Aura et jetons de test ajoutés.')};
 $('devx').onclick=()=>{D.wipe();info('Données de test effacées.')};

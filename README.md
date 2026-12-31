@@ -27,7 +27,10 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `cult.js` | Thèmes de culture pop et wikis consultés en direct |
 | `themes.js`, `themes2.js`, `themes3.js` | Thèmes simples |
 | `genz.js` | Thèmes gen Z et vannes sous les questions |
-| `semaine.js` | Thèmes sport, internet, musique et marques, et calendrier de la semaine (`SEMAINE`) |
+| `semaine.js` | Thèmes sport, internet, musique et marques, et calendrier de la semaine du 28 décembre 2026 (`SEMAINE`) |
+| `semaines/` | Un fichier par semaine depuis le 4 janvier 2027, la semaine de secours, l'historique et les sources |
+| `outils/semaine.mjs` | Prépare et teste les semaines (il faut Node 20 ou plus, rien d'autre à installer) |
+| `.claude/skills/semaine/` | La commande `/semaine` pour Claude Code |
 | `avatar.js` | Dessin de l'avatar, éléments à débloquer et textes du classement |
 | `son.js` | Bruitages doux, synthétisés par le navigateur |
 | `aide.html` | Page d'aide dans les 4 langues, avec le courriel |
@@ -42,8 +45,33 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `google8fc4210cfe02143a.html` | Preuve pour Google que le site est à nous. Ne pas supprimer ni modifier |
 | `suivi.sql` | Base du suivi, des trois classements et des jetons, à lancer une fois dans Supabase |
 | `classements.sql` | Passage de l'ancien classement aux trois classements, seulement si `suivi.sql` a été lancé avant le 1er janvier 2027 |
+| `numeros.sql` | Questions au-delà du numéro 99, seulement si `suivi.sql` a été lancé avant les semaines |
 | `game.js` | Règles, jauge, scores et animation de la foule |
 | `dev.js` | Panneau du mode développeur, chargé seulement quand il est actif |
+
+## Les semaines
+
+- **Lundi à samedi** : un thème par jour, 6 questions, les mêmes dans les 4 langues. **Dimanche** : le récap, avec une question de chaque jour.
+- Un thème ou une question ne revient jamais. `semaines/historique.md` garde la liste, et le test bloque les répétitions.
+- Chaque semaine a son fichier, nommé avec la date du lundi : `semaines/2027-01-04.js`. Le jeu change de thème tout seul chaque jour, et le calendrier garde les anciennes semaines.
+- Si une semaine n'a pas été préparée, le jeu prend `semaines/secours.js`. Il faut toujours 2 semaines d'avance et un secours.
+- Chaque réponse a sa source dans `semaines/sources/`. Sans source, elle est retirée.
+- Une semaine doit être en ligne avant le dimanche qui la précède, 10 h UTC (5 h au Québec l'hiver) : le lundi commence d'abord à l'autre bout du monde.
+- Ne change pas une semaine déjà commencée, sauf pour corriger une erreur.
+
+### Préparer une semaine
+
+Ouvre le projet dans Claude Code et tape `/semaine`, avec les mots refusés si tu en as (Supabase, **Table Editor > misses**). Claude propose les thèmes et les questions, attend ton choix, vérifie les réponses, teste les 7 jours et ne publie rien sans ton OK.
+
+Les mêmes outils, à la main :
+
+```
+node outils/semaine.mjs etat                  semaines prêtes et prochaine à préparer
+node outils/semaine.mjs banque                questions déjà dans le jeu et jamais sorties
+node outils/semaine.mjs sources 2027-01-04    vérifie chaque réponse sur Wikipédia
+node outils/semaine.mjs liste                 met à jour le calendrier et l'historique
+node outils/semaine.mjs teste 2027-01-04      teste les 7 jours dans les 4 langues
+```
 
 ## Activer le suivi mondial
 
@@ -88,6 +116,8 @@ Le mode vaut pour un seul onglet. La base le confirme à chaque chargement, et i
 Le code du site est public : ce réglage cache le panneau aux joueurs, mais les prochaines questions restent lisibles dans les fichiers. Il ne donne aucun droit de plus dans la base.
 
 ## Ajouter des réponses
+
+Pour une semaine depuis le 4 janvier 2027, tout est dans son fichier (`semaines/`), et le format est expliqué en haut du fichier.
 
 Dans `data.js`, chaque question a cinq paliers séparés par `|`, du plus évident au plus rare.
 Les réponses sont séparées par des virgules et les variantes d'une même réponse par `/`.

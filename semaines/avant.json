@@ -1,0 +1,76 @@
+{
+ "complet": false,
+ "themes": [
+  {
+   "fr": "Sport",
+   "en": "Sports",
+   "es": "Deportes",
+   "pt": "Esportes"
+  },
+  {
+   "fr": "Films et séries",
+   "en": "Movies and TV",
+   "es": "Cine y series",
+   "pt": "Filmes e séries"
+  },
+  {
+   "fr": "Jeux vidéo",
+   "en": "Video games",
+   "es": "Videojuegos",
+   "pt": "Videogames"
+  },
+  {
+   "fr": "Internet",
+   "en": "Internet",
+   "es": "Internet",
+   "pt": "Internet"
+  },
+  {
+   "fr": "Musique",
+   "en": "Music",
+   "es": "Música",
+   "pt": "Música"
+  },
+  {
+   "fr": "Marques",
+   "en": "Brands",
+   "es": "Marcas",
+   "pt": "Marcas"
+  }
+ ],
+ "questions": {
+  "g8": "29 décembre 2026",
+  "c1": "29 décembre 2026",
+  "g5": "29 décembre 2026",
+  "c7": "29 décembre 2026",
+  "g6": "29 décembre 2026",
+  "c6": "29 décembre 2026",
+  "g11": "29 décembre 2026",
+  "c8": "29 décembre 2026",
+  "c5": "29 décembre 2026",
+  "g9": "29 décembre 2026",
+  "m3": "29 décembre 2026",
+  "c0": "29 décembre 2026",
+  "c18": "29 décembre 2026",
+  "c2": "29 décembre 2026",
+  "g10": "29 décembre 2026",
+  "c27": "29 décembre 2026",
+  "c14": "29 décembre 2026",
+  "g19": "29 décembre 2026",
+  "c30": "29 décembre 2026",
+  "c17": "29 décembre 2026",
+  "g4": "30 décembre 2026",
+  "g1": "30 décembre 2026",
+  "g2": "30 décembre 2026",
+  "g13": "30 décembre 2026",
+  "g3": "30 décembre 2026",
+  "c68": "31 décembre 2026",
+  "m4": "31 décembre 2026",
+  "c69": "31 décembre 2026",
+  "l2": "31 décembre 2026",
+  "c70": "31 décembre 2026",
+  "c65": "31 décembre 2026",
+  "m2": "31 décembre 2026",
+  "l1": "31 décembre 2026"
+ }
+}
