@@ -221,6 +221,12 @@ html.bureau #bcaj .now .th{--n:34}html.bureau #bcaj .now .th[data-p="1"]{--n:29}
 html.bureau #bcaj p{margin-top:auto;display:flex;flex-direction:column;font-size:max(14px,calc(20 * var(--u)));line-height:1.2}html.bureau #bcaj .now p{margin-top:calc(14 * var(--u))}
 html.bureau #bcaj .sc{--n:28;font-size:calc(var(--n) * var(--u));line-height:1;white-space:nowrap}html.bureau #bcaj .sc+span{font-size:max(14px,calc(18 * var(--u)));line-height:1.3}html.bureau #bcaj .now .sc{--n:36}html.bureau #bcaj .sc:is([data-p="1"],[data-p="2"],[data-p="3"]){--n:23}
 html.bureau #bcaj canvas{position:absolute;right:calc(6 * var(--u));bottom:0}
+/* « Revoir » : ::after couvre toute la carte, donc on clique n'importe où. Le bouton ne bouge pas quand on appuie : sinon ::after ne couvrirait plus que lui. */
+html.bureau #bcaj .rev{flex:none;align-self:flex-start;z-index:1;min-height:0;margin-top:calc(10 * var(--u));padding:calc(4 * var(--u)) calc(12 * var(--u));border:var(--b3) solid var(--ink);border-radius:calc(10 * var(--u));background:#fff;color:var(--ink);font-size:max(14px,calc(17 * var(--u)));line-height:1.2;transform:none}
+html.bureau #bcaj .rev::after{content:"";position:absolute;inset:0}html.bureau #bcaj li:has(.rev:hover) .rev{background:var(--ink);color:#fff}
+/* Partie pas chargée : message et « Réessayer », sous les cartes */
+html.bureau #bcae{position:absolute;z-index:1;left:0;top:calc(calc(624 * var(--u)) + var(--v));display:flex;align-items:center;gap:calc(16 * var(--u));min-height:calc(64 * var(--u));padding:calc(8 * var(--u)) calc(20 * var(--u));border:var(--b5) solid var(--ink);border-radius:calc(20 * var(--u));background:#fff;color:var(--ink);font-size:max(14px,calc(20 * var(--u)));line-height:1.2}
+html.bureau #bcar{flex:none;height:calc(44 * var(--u));min-height:0;padding:0 calc(18 * var(--u));border:var(--b3) solid var(--ink);border-radius:calc(12 * var(--u));background:var(--lime);font-size:var(--t18);line-height:1;white-space:nowrap}
 
 /* Fenêtre « Comment jouer » */
 html.bureau #bd{width:min(calc(640 * var(--u)),92vw);max-height:92vh;padding:calc(28 * var(--u)) calc(32 * var(--u));border:var(--b5) solid var(--ink);border-radius:calc(28 * var(--u));background:#fff;color:var(--ink);overflow:auto;font-size:max(14px,calc(20 * var(--u)))}

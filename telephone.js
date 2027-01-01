@@ -73,13 +73,13 @@ function rang(prov){for(const n of $('lbl').querySelectorAll('li>span:nth-child(
 
 // --- Calendrier : une ligne par jour. En français, le premier du mois s'écrit « 1er ».
 const FLECHE=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
-function jours({D0,d,L,x,quand,maj,fmt,log,theme,av},t){const t2=T[L],un=s=>BUREAU.un(s+' .',L).slice(0,-2),num=D=>un(quand(D,{month:undefined})),mois=D=>quand(D,{day:undefined}),meme=mois(D0)===mois(D0+6);
+function jours({D0,d,L,x,quand,maj,fmt,score,peut,theme,av},t,revoir){const t2=T[L],un=s=>BUREAU.un(s+' .',L).slice(0,-2),num=D=>un(quand(D,{month:undefined})),mois=D=>quand(D,{day:undefined}),meme=mois(D0)===mois(D0+6);
  // « 28 déc. au 3 janvier », ou « 4 au 10 janvier » dans un même mois
  $('bcat').textContent=!meme?t2.du(un(quand(D0,{month:'short'})),un(quand(D0+6,L==='en'?{month:'short'}:{}))):L==='en'?t2.du(quand(D0),num(D0+6)):t2.du(num(D0),quand(D0+6));
- [['bca1',x.avant,'calp','M13 3L6 10l7 7'],['bca2',x.apres,'caln','M7 3l7 7-7 7']].forEach(([i,n,b,p])=>{$(i).innerHTML=FLECHE(p);$(i).setAttribute('aria-label',n);$(i).disabled=$(b).disabled});
- $('bcaj').replaceChildren(...[0,1,2,3,4,5,6].map(i=>{const D=D0+i,now=D===d,s=log[D],li=el('li'),th=el('b',theme(D)),n=el('b',s!=null?fmt(s):now?t.ajouer:D<d?t.pas:t.avenir);th.className='th';n.className=s!=null?'sc':'etat';if(s!=null)n.append(el('small',' aura'));
+ {const b=$('bca1');b.innerHTML=FLECHE('M13 3L6 10l7 7');b.setAttribute('aria-label',x.avant);b.disabled=$('calp').disabled}
+ $('bcaj').replaceChildren(...[0,1,2,3,4,5,6].map(i=>{const D=D0+i,now=D===d,s=score(D),r=peut(D),li=el('li'),th=el('b',theme(D)),n=el('b',s!=null?fmt(s):r?'':now?t.ajouer:D<d?t.pas:t.avenir);th.className='th';n.className=s!=null?'sc':'etat';if(s!=null)n.append(el('small',' aura'));
   li.className=now?'now':D>d?'plus':'';if(now)li.setAttribute('aria-current','date');
-  li.append(el('div',null,el('span',now?x.today+', '+num(D):maj(quand(D,{weekday:'long',day:undefined,month:undefined})).replace('-feira','')+' '+num(D)),th),n);if(now)li.append(BUREAU.dessin(av,.86*BUREAU.unite()));return li}))}
+  li.append(el('div',null,el('span',now?x.today+', '+num(D):maj(quand(D,{weekday:'long',day:undefined,month:undefined})).replace('-feira','')+' '+num(D)),th),r?Object.assign(el('span',null,n,revoir(D)),{className:'fin'}):n);if(now)li.append(BUREAU.dessin(av,.86*BUREAU.unite()));return li}))}
 
 // --- Avatar. Ordre des objets : à acheter, porté, à toi, puis à débloquer. Il est choisi en ouvrant l'écran ou la catégorie : rien ne bouge sous le doigt ensuite.
 let choisi=null,ordre={};
@@ -127,7 +127,7 @@ function branche(){if(pret)return;pret=true;
 
 // Appelé par bureau.js à chaque changement d'écran ou de texte
 // Le résultat fait partie de « Jouer » dans le menu
-function menu(){const e=racine.dataset.e;for(const b of $('tn').children)if(b.dataset.v===(e==='end'?'home':e))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+function menu(){const e=racine.dataset.e;for(const b of $('tn').children)if(b.dataset.v===(e!=='end'?e:BUREAU.revue()?'cal':'home'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 function vue({S,L,u,x,fmt,moy},t0){branche();const t=T[L],e=racine.dataset.e;menu();$('bdt').textContent=u.how;$('bdx').textContent=x.close;
  [t0.jouer,x.lb,'Avatar',x.cal].forEach((n,i)=>$('tn').children[i].lastChild.textContent=n);
  if(e!=='skin'){choisi=null;ordre={}}

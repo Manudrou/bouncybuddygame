@@ -17,12 +17,12 @@ ADRESSE DU JEU : la ligne og:image est le seul endroit où elle est écrite, et 
 <meta name="claude:search" content="Bouncy Buddy est un quiz quotidien de culture générale et pop, avec un thème par jour de la semaine : sport (hockey, NFL, NBA), films et séries, jeux vidéo, internet, musique, marques, puis un récap le dimanche. Ton et références gen Z. Le joueur tape un maximum de réponses en 40 secondes ; les réponses rares remplissent une jauge de hype verticale qui multiplie les points par 2 ou 3. Les questions changent à chaque partie. Quatre versions avec références locales : français, anglais, espagnol, portugais. Fond terracotta, jauge rose et orange, foule qui saute en bas et enfile des lunettes de soleil à chaque bonne réponse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <!-- Nouveau design sur ordinateur. bureau.js met la classe « bureau » sur la page quand il est actif. Dans l'ancien design et sur téléphone, .nv est caché et .dc ne change rien. -->
-<link rel="stylesheet" href="bureau.css?v=20270101b" media="(min-width:1024px) and (min-height:600px)">
+<link rel="stylesheet" href="bureau.css?v=20270101c" media="(min-width:1024px) and (min-height:600px)">
 <!-- Nouveau design partout ailleurs : téléphone, tablette (même couchée) et petite fenêtre. bureau.js met alors la classe « telephone ». Ailleurs, .nt est caché. -->
-<link rel="stylesheet" href="telephone.css?v=20270101a" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
+<link rel="stylesheet" href="telephone.css?v=20270101b" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
 <script src="config.js?v=20270101c"></script>
-<script src="bureau.js?v=20270101c"></script>
-<script src="telephone.js?v=20270101a"></script>
+<script src="bureau.js?v=20270101d"></script>
+<script src="telephone.js?v=20270101b"></script>
 <style>
 .dc{display:contents}html:not(.bureau):not(.telephone) .nv,html:not(.telephone) .nt{display:none!important}
 :root{--ink:#111;--hot:#ff2f5f;--lime:#ffe500;--lv:#bf5a3c}
@@ -221,7 +221,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <div id="skc"></div>
 <button class="main" id="skb"></button>
 </section>
-<section id="bcal" class="nv" aria-labelledby="bcat" hidden><div id="bcah"><h2 id="bcat" role="status"></h2><button id="bca1"></button><button id="bca2"></button></div><ol id="bcaj"></ol></section>
+<section id="bcal" class="nv" aria-labelledby="bcat" hidden><div id="bcah"><h2 id="bcat" role="status"></h2><button id="bca1"></button><button id="bca2" hidden></button></div><div id="bcae" role="alert" hidden><p id="bcam"></p><button id="bcar"></button></div><ol id="bcaj"></ol></section>
 </div>
 <aside id="gauge" aria-hidden="true"><b id="mult">×1</b><div id="tube"><div id="fill"></div><i style="bottom:75%;transform:translateY(100%)">×3</i><i style="bottom:40%;transform:translateY(100%)">×2</i><canvas id="gav"></canvas></div><span id="hl">HYPE</span></aside>
 </main>
@@ -258,6 +258,6 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <script src="son.js?v=20270101a"></script>
 <script src="partage.js?v=20270101a"></script>
 <script src="semaines/liste.js?v=20270101a"></script>
-<script src="game.js?v=20270101f"></script>
+<script src="game.js?v=20270101g"></script>
 </body>
 </html>
