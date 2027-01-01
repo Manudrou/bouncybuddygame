@@ -245,6 +245,7 @@ function show(){
   $('rules').innerHTML=u.rules.map(r=>'<li>'+r+'</li>').join('');
   u.tiers.forEach((t,i)=>{const[,n,p]=$('tiers').children[i].children;n.textContent=t+' ';p.textContent=fmt(PTS[i])});
   $('aid').textContent=u.sig[1];$('aid').href='aide.html?lang='+L;
+  for(const i of['pv','pvt']){$(i).textContent=u.priv;$(i).href='confidentialite.html?lang='+L}
  }
  if(S.v==='home'){
   const d=dayNo(),done=faite(d);$('tag').textContent=u.tag;$('bday').disabled=attend;$('bday').textContent=attend?u.verif:panne?u.panne:done?u.seen:u.day+' : '+themeOf(d);
