@@ -85,7 +85,7 @@ const complete=sv=>{sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={};sv.a
 if(DEV&&!sv.lang)try{sv.lang=JSON.parse(localStorage.getItem('maxaura')||'{}')?.lang}catch{}
 let R=null,remoteDay=null;
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}};
-const U=()=>LANGS[L],AU=()=>' aura',fmt=n=>Math.round(n).toLocaleString(U().loc),rnd=a=>a[Math.random()*a.length|0];
+const U=()=>LANGS[L],AU=()=>' aura',fmt=n=>BUREAU.nombre(Math.round(n).toLocaleString(U().loc)),rnd=a=>a[Math.random()*a.length|0];
 // --- Suivi : compteurs locaux, et mondiaux quand config.js est rempli
 const rpc=async(f,b,o={})=>{if(DEV||!SUIVI.url)throw 0;const x=await fetch(SUIVI.url.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json',apikey:SUIVI.key,...(SUIVI.key.startsWith('ey')?{authorization:'Bearer '+SUIVI.key}:{})},body:JSON.stringify(b),signal:AbortSignal.timeout(6000),...o});if(!x.ok)throw x.status;const t=await x.text();return t?JSON.parse(t):null};
 // Le nouveau calendrier commence au jour 3 (31 décembre 2026). Une partie proposée par une ancienne version du jeu, hors thème, est ignorée.
@@ -200,8 +200,10 @@ let recul=0;
 function showCal(){const d=dayNo(),x=TX[L],D0=lundi(d)-7*recul,done=faite(d);$('cals').textContent=x.du(quand(D0),quand(D0+6));$('calp').setAttribute('aria-label',x.avant);$('caln').setAttribute('aria-label',x.apres);$('calp').disabled=D0<=0;$('caln').disabled=!recul;
  $('cal').replaceChildren(...SEMAINE.map((_,j)=>{const D=D0+j,now=D===d,b=el('li',now?'now':D<d?'old':''),w=quand(D,{weekday:'long'}),v=el('div');v.append(el('small','',now?x.today+'  •  '+w:w),el('b','',now&&done?.l===L&&done.th||themeOf(D)));b.append(v,el('span','',sv.log[D]!=null?fmt(sv.log[D])+AU():D<d?'-':''));return b}))}
 // Étiquette d'une réponse trouvée. Le nom du palier est caché à l'écran, mais lu par les lecteurs d'écran.
-const etiq=(t,g,u)=>{const e=el(t,'t'+g.t);e.append(el('small','',u.tiers[g.t]+' : '),g.n+' +'+fmt(g.p));return e};
+const etiq=(t,g,u)=>{const e=el(t,'t'+g.t);e.append(el('small','',u.tiers[g.t]+' : '),...BUREAU.points(g.n+' ','+'+fmt(g.p)));return e};
 function show(){
+ // Passage d'un design à l'autre (bureau.js) : la foule change de taille
+ if(BUREAU.va(S.v))crowd();
  const u=U();for(const v of['home','play','res','end','rank','skin'])$(v).hidden=S.v!==v;const x=TX[L];showGains();if(S.v==='rank')showRank();if(S.v==='skin')showSkin();
  if(S.v==='home'){
   const d=dayNo(),done=faite(d);$('tag').textContent=u.tag;$('bday').disabled=attend;$('bday').textContent=attend?u.verif:panne?u.panne:done?u.seen:u.day+' : '+themeOf(d);
@@ -232,6 +234,8 @@ function show(){
   $('miss').hidden=!S.no?.length;$('miss').textContent=S.no?.length?u.miss+S.no.join(' • '):'';$('etot').textContent=x.tot+fmt(sv.tot)+(BD?.moi?'  •  '+x.place(fmt(BD.moi.rang),fmt(BD.n)):'');$('elb').textContent=x.lb;PARTAGE.montre(aPartager);$('again').textContent=u.again;
  }
  window.AURACOMPTES?.vue?.(S.v);
+ // Nouveau design (bureau.js) : textes et menu en plus
+ BUREAU.vue({S,sv,L,u,x,fmt,quand,maj,jour:dayNo(),fini:S.v==='home'&&faite(dayNo()),theme:themeOf,attend,panne});
 }
 function start(){
  const d=dayNo();
@@ -362,8 +366,8 @@ $('lv').onclick=async()=>{if(!bye){bye=1;show();return}try{await rpcJ('quitter',
 const ac2=$('gav'),ag=ac2.getContext('2d');let aw=0,ah=0,aph=0,asy=1,avv=0,acool=0,asad=0;
 const avSize=()=>{const d=Math.min(devicePixelRatio||1,2);aw=ac2.clientWidth;ah=ac2.clientHeight;ac2.width=aw*d;ac2.height=ah*d;ag.setTransform(d,0,0,d,0,0)};avSize();new ResizeObserver(avSize).observe(ac2);
 // Hauteur affichée de la jauge : elle s'arrête un peu avant le haut pour laisser voir l'avatar écrasé
-const avK=()=>aw/78,avH=()=>(avOk(sv.av)[2]?108:88)*avK(),cap=()=>ah?Math.min(100,100*(1-(avH()*.36+aw*.16+7)/ah)):100;
-function gaugeAv(dt){if(!aw)return;ag.clearRect(0,0,aw,ah);const k=avK(),H=avH(),top=ah*(1-Math.min(hype,cap())/100)-6,room=top-aw*.1;acool=Math.max(0,acool-dt);asad=Math.max(0,asad-dt);
+const avK=()=>aw/BUREAU.jauge(),avH=()=>(avOk(sv.av)[2]?108:88)*avK(),cap=()=>ah?Math.min(100,100*(1-(avH()*.36+aw*.16+7)/ah)):100;
+function gaugeAv(dt){if(!aw)return;ag.clearRect(0,0,aw,ah);const k=avK(),H=avH(),top=ah*(1-Math.min(hype,cap())/100)+BUREAU.pied(),room=top-aw*.1;acool=Math.max(0,acool-dt);asad=Math.max(0,asad-dt);
  const want=Math.max(.34,Math.min(1,room/H));if(calm.matches)asy=want;else{avv+=((want-asy)*260-avv*15)*dt;asy=Math.max(.3,Math.min(1.1,asy+avv*dt))}asy=Math.min(asy,want+.06);
  aph=(aph+dt*(acool?2.1:1.5))%1;const flat=asy<.62,A=Math.max(0,Math.min((acool?62:34)*k,room-H));let up=0;
  // Même rythme que la foule : le corps s'allonge, retombe et se tasse un peu dans la barre
@@ -387,7 +391,8 @@ let fxT=0;function mlg(p){
 // Foule dessinée sur canvas : sauts continus, et lunettes de soleil à chaque bonne réponse
 const cv=$('crowd'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)'),CH=320,COL=['#ffe500','#00d5ff','#ff9d3c','#fff','#ff8fc7','#7be36b'];
 let W=0,ppl=[],amp=20,boost=0,T2=0;
-const crowd=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;cv.width=W*d;cv.height=CH*d;g.setTransform(d,0,0,d,0,0);const n=Math.ceil(W/58)+1;
+// e : taille de la foule. 1 dans l'ancien design ; dans le nouveau, elle grandit avec la fenêtre
+const crowd=()=>{const d=Math.min(devicePixelRatio||1,2),e=BUREAU.echelle();W=innerWidth/e;cv.width=innerWidth*d;cv.height=CH*e*d;g.setTransform(d*e,0,0,d*e,0,0);const n=Math.ceil(W/58)+1;
  while(ppl.length<n){const i=ppl.length;ppl.push({x:i*58+10,y:i*37%26,c:COL[i*5%6],b:COL[(i*5+2)%6],ph:i*.37%1,f:1.45+i%5*.09,k:.8+i*13%7*.06,up:i%3!==1,s:null,bump:0})}ppl.length=n};
 crowd();addEventListener('resize',crowd);
 const cheer=t=>{acool=2.6;asad=0;boost=Math.min(1,.55+t*.12);for(const p of ppl)p.s={m:'fall',t:calm.matches?9:-Math.random()*.45,d:.5+Math.random()*.15}};
@@ -416,7 +421,7 @@ function bonhomme(g,x,y,p,{sq=0,lift=0,sw=0,h=0,on,lol,jig=0,reach=0,blase}){
 $('how').onclick=()=>$('tiers').getAnimations({subtree:true}).forEach(a=>a.play());
 function drawCrowd(dt){
  T2+=dt;g.clearRect(0,0,W,CH);g.lineCap='round';g.lineJoin='round';
- amp+=(16+hype*.5-amp)*Math.min(1,dt*3);boost=Math.max(0,boost-dt*.7);const A=amp+boost*55;
+ amp+=(16+hype*.5-amp)*Math.min(1,dt*3);boost=Math.max(0,boost-dt*.7);const A=BUREAU.saut(amp+boost*55),haut=BUREAU.chute();
  for(const p of ppl){
   if(!calm.matches)p.ph=(p.ph+dt*p.f)%1;p.bump=Math.max(0,p.bump-dt*4);p.lol=Math.max(0,(p.lol||0)-dt);const lol=p.lol>0,jig=lol&&!calm.matches?Math.sin(T2*34+p.x):0;
   // 72 % du cycle en l'air (parabole), le reste au sol avec un petit écrasement
@@ -427,7 +432,7 @@ function drawCrowd(dt){
   if(lol&&(p.x-10)/58%4===1){g.save();g.globalAlpha=Math.min(1,p.lol*2);g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=5;g.font='800 24px "Baloo 2",sans-serif';g.textAlign='center';const hy2=Y-128-(2.2-p.lol)*18;g.strokeText(U().ha,X,hy2);g.fillText(U().ha,X,hy2);g.restore()}
   const s=p.s,fy=Y+(hy-3)*(1-sq);
   if(s){s.t+=dt;
-   if(s.m==='fall'&&s.t>0){const q=Math.min(1,s.t/s.d);if(q>=1){s.m='on';s.t=0;p.bump=1}else shades(X+Math.sin(q*9)*9*(1-q),12+(fy-12)*q*q,(1-q)*Math.sin(q*8+p.x)*.9,Math.min(1,q*5))}
+   if(s.m==='fall'&&s.t>0){const q=Math.min(1,s.t/s.d);if(q>=1){s.m='on';s.t=0;p.bump=1}else shades(X+Math.sin(q*9)*9*(1-q),haut+(fy-haut)*q*q,(1-q)*Math.sin(q*8+p.x)*.9,Math.min(1,q*5))}
    else if(s.m==='on'&&s.t>3.6){p.s={m:'off',t:0,v:Math.random()*2-1}}
    else if(s.m==='off'){const q=s.t/.7;if(q>=1)p.s=null;else shades(X+s.v*60*q,fy-90*q+190*q*q,s.v*5*q,1-q*q)}}
  }
@@ -436,7 +441,7 @@ let t0=performance.now(),cd='',lh,lm;
 function loop(t){
  const dt=Math.min(.1,(t-t0)/1000);t0=t;
  if(['home','rank','skin'].includes(S.v))hype+=(58+Math.sin(t/900)*24-hype)*dt*3;
- if(S.v==='play'){leak=Math.max(0,leak-dt);hype=Math.max(0,hype-(leak?LEAK:DRAIN)*dt);S.left-=dt;{const n=Math.max(0,Math.ceil(S.left));$('sec').textContent=n;if(n<6&&n>0&&n!==ticS)SON.joue('tic');ticS=n}if(hype<85)plein=0;$('bar').firstChild.style.width=Math.max(0,S.left/SEC*100)+'%';if(S.left<=0)finish()}
+ if(S.v==='play'){leak=Math.max(0,leak-dt);hype=Math.max(0,hype-(leak?LEAK:DRAIN)*dt);S.left-=dt;{const n=Math.max(0,Math.ceil(S.left));$('sec').textContent=$('bsec').textContent=n;if(n<6&&n>0&&n!==ticS)SON.joue('tic');ticS=n}if(hype<85)plein=0;$('bar').firstChild.style.width=Math.max(0,S.left/SEC*100)+'%';if(S.left<=0)finish()}
  const m=mult();const hh=Math.round(Math.min(hype,cap())*5)/5;if(hh!==lh){lh=hh;$('fill').style.transform='translateY('+(100-hh)+'%)'}$('gauge').className=leak&&S.v==='play'?'leak':'';const c=['home','rank','skin'].includes(S.v)||m===1?'':'l'+m;if(document.body.className!==c)document.body.className=c;if(m!==lm)$('mult').textContent='×'+(lm=m);
  if(S.v==='end'){const d=new Date(),k=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d,x=S.day!=null?U().nx+Math.floor(k/36e5)+':'+String(Math.floor(k/6e4)%60).padStart(2,'0')+(sv.streak?'  •  '+U().streak(sv.streak):''):U().best+fmt(sv.b[L]||0);if(x!==cd||!$('cd').textContent)$('cd').textContent=cd=x}
  drawCrowd(dt);gaugeAv(dt);if(S.v==='skin'){const c=$('skp'),d=Math.min(devicePixelRatio||1,2);if(c.width!==170*d){c.width=170*d;c.height=200*d}const z=c.getContext('2d');z.setTransform(d,0,0,d,0,0);z.clearRect(0,0,170,200);const w=calm.matches?0:Math.abs(Math.sin(t/330));drawAv(z,85,200,1.45,tryOn||sv.av,{arm:.3+w*.7,up:w*16-4})}requestAnimationFrame(loop);
@@ -459,6 +464,7 @@ else if(AVEC){
   {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=gains=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
  const s=el('script');s.src='comptes.js?v=20270101a';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
+BUREAU.change(()=>show());
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}avance();requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }

@@ -23,6 +23,16 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 
 La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne retrouve pas sa série ni son aura sur la nouvelle.
 
+## Design sur ordinateur
+
+Dans une fenêtre d'au moins 1024 x 600, le jeu a deux designs. Le téléphone et les petites fenêtres gardent toujours l'ancien.
+
+- **Choisir** : dans `config.js`, `const DESIGN='nouveau';` ou `const DESIGN='ancien';`. Rien d'autre à changer : même jeu, mêmes comptes, même sauvegarde.
+- **Comparer sans rien changer** : ajoute `?design=ancien` ou `?design=nouveau` à l'adresse du jeu.
+- **Revenir en arrière** : mets `'ancien'`. Pour retirer tout le code du nouveau design, repars du commit `9ffe2fe`, le dernier avant ce travail.
+
+Le nouveau design couvre pour l'instant l'accueil et la question (`FAITS` dans `bureau.js`). Les autres écrans gardent l'ancien.
+
 ## Fichiers
 
 | Fichier | Contenu |
@@ -43,7 +53,8 @@ La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne re
 | `partage.js` | Bouton « Partager » : image du score dessinée par le navigateur, textes et copie |
 | `apercu.png` | Image fixe de l'aperçu, quand on colle le lien du jeu dans une conversation |
 | `aide.html` | Page d'aide dans les 4 langues, avec le courriel |
-| `config.js` | Adresses du suivi mondial et des comptes |
+| `config.js` | Adresses du suivi mondial et des comptes, et choix du design sur ordinateur (`DESIGN`) |
+| `bureau.css`, `bureau.js` | Nouveau design sur ordinateur : styles, puis menu, textes et tailles. Sans effet dans l'ancien design et sur téléphone |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
 | `partie-unique.sql` | Une seule partie par jour et par compte, à lancer après `comptes.sql` |
