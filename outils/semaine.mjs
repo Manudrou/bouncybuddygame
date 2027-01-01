@@ -13,8 +13,9 @@ const fichiers=()=>fs.readdirSync(f('semaines')).filter(x=>/^(\d{4}-\d\d-\d\d|se
 
 // Le vrai moteur du jeu, sans écran : mêmes règles pour lire, comparer et accepter une réponse
 // La fausse page donne trois faux éléments quand le jeu parcourt une liste : assez pour les paliers, et jamais sans fin
+// Elle demande l'ancien design : le nouveau (bureau.js) a besoin d'un vrai écran, et les questions sont les mêmes
 function moteur(){const P=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){yield P();yield P();yield P()}:k==='length'?0:k==='then'?undefined:P(),apply:()=>P(),construct:()=>P(),set:()=>true});
- const w={document:P(),localStorage:{getItem:()=>null,setItem(){},removeItem(){}},sessionStorage:{getItem:()=>null},location:{protocol:'file:',hostname:'',search:''},navigator:{languages:['fr']},addEventListener(){},requestAnimationFrame(){},setTimeout(){},setInterval(){},clearInterval(){},
+ const w={document:P(),localStorage:{getItem:()=>null,setItem(){},removeItem(){}},sessionStorage:{getItem:()=>null},location:{protocol:'file:',hostname:'',search:'?design=ancien'},navigator:{languages:['fr']},addEventListener(){},requestAnimationFrame(){},setTimeout(){},setInterval(){},clearInterval(){},
   matchMedia:()=>({matches:false,addEventListener(){}}),performance,ResizeObserver:class{observe(){}},devicePixelRatio:1,innerWidth:400,innerHeight:800,console,fetch:()=>new Promise(()=>{}),AbortSignal,URLSearchParams,URL};
  w.window=w;vm.createContext(w);
  for(const[,x]of lis('index.html').matchAll(/<script src="([^"?]+)/g))if(!/liste\.js$/.test(x))vm.runInContext(lis(x),w,{filename:x});
