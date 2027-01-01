@@ -16,6 +16,13 @@ Ouvre `index.html` dans un navigateur. Il n'y a rien à installer ni à compiler
 
 Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 
+## Changer d'adresse
+
+1. Dans `index.html`, change la ligne `og:image` et garde `apercu.png` à la fin. C'est le seul endroit du projet où l'adresse est écrite : l'aperçu du lien, l'image et le texte de partage la prennent là.
+2. Dans Supabase, **Authentication > URL Configuration**, ajoute la nouvelle adresse. Sinon, la connexion Google ne revient pas au jeu.
+
+La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne retrouve pas sa série ni son aura sur la nouvelle.
+
 ## Fichiers
 
 | Fichier | Contenu |
@@ -33,6 +40,8 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `.claude/skills/semaine/` | La commande `/semaine` pour Claude Code |
 | `avatar.js` | Dessin de l'avatar, éléments à débloquer et textes du classement |
 | `son.js` | Bruitages doux, synthétisés par le navigateur |
+| `partage.js` | Bouton « Partager » : image du score dessinée par le navigateur, textes et copie |
+| `apercu.png` | Image fixe de l'aperçu, quand on colle le lien du jeu dans une conversation |
 | `aide.html` | Page d'aide dans les 4 langues, avec le courriel |
 | `config.js` | Adresses du suivi mondial et des comptes |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |

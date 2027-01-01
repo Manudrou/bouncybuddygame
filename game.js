@@ -1,5 +1,5 @@
 {
-const $=i=>document.getElementById(i),PTS=[100,200,400,700,1000],UP=[11,15,21,28,36],EMO=['⬜','🟦','🟨','🟧','🟥'],NQ=6,SEC=40,DRAIN=1.5,LEAK=9,RANK=[0,1000,2500,4500,7000,10000,13500,17500,22000,27000,32500,38500,45000,53000,62000,72000,84000,98000,115000,135000];
+const $=i=>document.getElementById(i),PTS=[100,200,400,700,1000],UP=[11,15,21,28,36],NQ=6,SEC=40,DRAIN=1.5,LEAK=9,RANK=[0,1000,2500,4500,7000,10000,13500,17500,22000,27000,32500,38500,45000,53000,62000,72000,84000,98000,115000,135000];
 const norm=s=>{const t=s.toLowerCase().replace(/œ/g,'oe').replace(/ø/g,'o').replace(/ß/g,'ss').normalize('NFD').replace(/\p{M}/gu,'').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ـ/g,'').replace(/['’‘`.]/g,'').replace(/[^\p{L}\p{N}&*]+/gu,' ').trim();
  const w=t.split(' ').map(x=>x.replace(/^ال(?=..)/,''));if(w.length>1&&/^(le|la|les|un|une|des|du|the|a|an|el|los|las|una|o|os|as|um|uma)$/.test(w[0]))w.shift();
  return w.map(x=>x.length>4&&/^[a-z]+$/.test(x)?x.replace(/[sx]$/,''):x).join('')||t};
@@ -164,7 +164,7 @@ function show(){
  if(S.v==='end'){
   $('et').textContent=S.day!=null?u.day+' #'+S.day+(S.th?' : '+S.th:''):u.free;$('ea').textContent=fmt(S.score)+AU();$('em').textContent=u.rank[RANK.filter(r=>S.score>=r).length-1];const pl=S.l||L;$('rec').lang=pl;$('dbl').hidden=S.day==null||sv.dbl!==S.day;$('dbl').textContent=u.dbl;
   $('rec').replaceChildren(...S.hist.map((h,i)=>{const l=el('li'),d=el('div');const z=parse(S.qs[i],pl);l.append(el('span','',z.c.q+(z.con?' · '+conText(z.con,LANGS[pl]):'')),el('b','','+'+fmt(h.gain)));d.append(...h.got.map(g=>el('i','t'+g.t,g.n+' +'+fmt(g.p))));l.append(d);if(h.ex?.length)l.append(el('p','',LANGS[pl].also+h.ex.join(', ')+'.'));return l}));
-  $('miss').hidden=!S.no?.length;$('miss').textContent=S.no?.length?u.miss+S.no.join(' • '):'';$('etot').textContent=x.tot+fmt(sv.tot)+(BD?.moi?'  •  '+x.place(fmt(BD.moi.rang),fmt(BD.n)):'');$('elb').textContent=x.lb;$('copy').textContent=u.copy;$('again').textContent=u.again;
+  $('miss').hidden=!S.no?.length;$('miss').textContent=S.no?.length?u.miss+S.no.join(' • '):'';$('etot').textContent=x.tot+fmt(sv.tot)+(BD?.moi?'  •  '+x.place(fmt(BD.moi.rang),fmt(BD.n)):'');$('elb').textContent=x.lb;PARTAGE.montre(aPartager);$('again').textContent=u.again;
  }
  window.AURACOMPTES?.vue?.(S.v);
 }
@@ -223,8 +223,8 @@ $('bday').onclick=async()=>{const C=window.AURACOMPTES,d=dayNo(),ici=S,compte=!D
  start()};
 $('again').onclick=()=>{S={v:'home'};show();scrollTo(0,0)};
 $('lang').replaceChildren(...Object.entries(LANGS).map(([k,v])=>{const o=el('option','',v.name);o.value=k;return o}));$('lang').onchange=e=>setLang(e.target.value);
-$('copy').onclick=async()=>{const u=U(),t='BOUNCY BUDDY '+(DEV?'[DEV] ':'')+(S.day!=null?'#'+S.day+(S.th?' '+S.th:''):'')+' '+(S.l||L).toUpperCase()+'\n'+fmt(S.score)+' aura : '+$('em').textContent+'\n'+S.hist.map(h=>h.got.map(g=>EMO[g.t]).join('')||'0').join('\n')+(S.day!=null&&sv.streak>1?'\n'+u.streak(sv.streak):'');
- try{await navigator.clipboard.writeText(t);$('copy').textContent=u.copied}catch{$('copy').textContent=u.cfail}};
+// Bouton « Partager » : partage.js lit ici la partie affichée. Seulement les niveaux des réponses (rows), jamais les réponses.
+const aPartager=()=>({lang:L,l:S.l||L,num:S.day!=null?'#'+S.day:'',theme:S.th||'',score:fmt(S.score),res:$('em').textContent,av:sv.av,rows:S.hist.map(h=>h.got.map(g=>g.t)),serie:S.day!=null&&sv.streak>1?U().streak(sv.streak):'',bas:S.score<RANK[1],dev:DEV});
 // --- Classement mondial : réservé aux comptes, avec le nom du compte. Rien n'est envoyé avant que le joueur choisisse d'y entrer. sv.j = il y est.
 // Seuls ces appels portent la connexion du joueur ; le suivi des réponses reste anonyme.
 const rpcJ=async(f,p)=>{const t=await window.AURACOMPTES?.jeton?.();if(sv.u&&!t)throw 0;return rpc(f,{p},t?{headers:{'content-type':'application/json',apikey:SUIVI.key,authorization:'Bearer '+t}}:{})};
@@ -370,7 +370,7 @@ const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:()=>{home();$('bday').click()},go:d=>{devDay=d;panne=false;home();avance()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=gains=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261231c';document.body.append(s)};
+ const s=el('script');s.src='dev.js?v=20261231d';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
@@ -378,7 +378,7 @@ else if(AVEC){
  window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
   {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=gains=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261231c';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
+ const s=el('script');s.src='comptes.js?v=20261231d';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}avance();requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
