@@ -23,6 +23,16 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 
 La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne retrouve pas sa série ni son aura sur la nouvelle.
 
+## Design sur ordinateur
+
+Dans une fenêtre d'au moins 1024 x 600, le jeu a deux designs. Le téléphone et les petites fenêtres gardent toujours l'ancien.
+
+- **Choisir** : dans `config.js`, `const DESIGN='nouveau';` ou `const DESIGN='ancien';`. Il est à `'ancien'` pendant les essais sur le vrai site. Rien d'autre à changer : même jeu, mêmes comptes, même sauvegarde.
+- **Comparer sans rien changer** : ajoute `?design=ancien` ou `?design=nouveau` à l'adresse du jeu. Le choix reste actif dans l'onglet, même après la connexion Google. L'autre paramètre l'annule, et fermer l'onglet aussi.
+- **Revenir en arrière** : mets `'ancien'`. Pour retirer tout le code du nouveau design, reprends le commit `890aa68`, le dernier de `main` sans ce travail (le travail a commencé au commit `9ffe2fe`).
+
+Le nouveau design couvre tous les écrans, les fenêtres (règles, compte, nom, mode dev, Stats) et les pages `aide.html` et `confidentialite.html`. Le calendrier y est un écran entier, posé par-dessus l'écran en cours. Les tailles viennent d'une maquette de 1440 x 810 : tout grandit avec la fenêtre (`--u` dans `bureau.css`), et un texte trop long passe à la taille suivante (`palier` dans `bureau.js`).
+
 ## Fichiers
 
 | Fichier | Contenu |
@@ -43,7 +53,8 @@ La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne re
 | `partage.js` | Bouton « Partager » : image du score dessinée par le navigateur, textes et copie |
 | `apercu.png` | Image fixe de l'aperçu, quand on colle le lien du jeu dans une conversation |
 | `aide.html` | Page d'aide dans les 4 langues, avec le courriel |
-| `config.js` | Adresses du suivi mondial et des comptes |
+| `config.js` | Adresses du suivi mondial et des comptes, et choix du design sur ordinateur (`DESIGN`) |
+| `bureau.css`, `bureau.js` | Nouveau design sur ordinateur : styles, puis menu, textes et tailles. Sans effet dans l'ancien design et sur téléphone |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
 | `partie-unique.sql` | Une seule partie par jour et par compte, à lancer après `comptes.sql` |

@@ -16,7 +16,12 @@ ADRESSE DU JEU : la ligne og:image est le seul endroit où elle est écrite, et 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Bouncy Buddy est un quiz quotidien de culture générale et pop, avec un thème par jour de la semaine : sport (hockey, NFL, NBA), films et séries, jeux vidéo, internet, musique, marques, puis un récap le dimanche. Ton et références gen Z. Le joueur tape un maximum de réponses en 40 secondes ; les réponses rares remplissent une jauge de hype verticale qui multiplie les points par 2 ou 3. Les questions changent à chaque partie. Quatre versions avec références locales : français, anglais, espagnol, portugais. Fond terracotta, jauge rose et orange, foule qui saute en bas et enfile des lunettes de soleil à chaque bonne réponse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<!-- Nouveau design sur ordinateur. bureau.js met la classe « bureau » sur la page quand il est actif. Dans l'ancien design et sur téléphone, .nv est caché et .dc ne change rien. -->
+<link rel="stylesheet" href="bureau.css?v=20270101b" media="(min-width:1024px) and (min-height:600px)">
+<script src="config.js?v=20270101b"></script>
+<script src="bureau.js?v=20270101b"></script>
 <style>
+.dc{display:contents}html:not(.bureau) .nv{display:none!important}
 :root{--ink:#111;--hot:#ff2f5f;--lime:#ffe500;--lv:#bf5a3c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color-scheme:light;background:var(--lv);color:var(--ink);font:600 17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;transition:background .6s}
@@ -49,6 +54,8 @@ main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr
 @media(min-width:760px){main{grid-template-columns:minmax(0,1fr) 104px;gap:36px;padding-top:32px}.card{padding:28px}#tube{width:84px;border-radius:44px}#mult{font-size:44px}#tube i{font-size:20px}}
 </style>
 <canvas id="crowd" aria-hidden="true"></canvas>
+<nav id="bm" class="nv" aria-label="Menu" hidden><button id="bmo" hidden>BOUNCY BUDDY</button><button data-b="olb" data-v="rank"></button><button data-b="oav" data-v="skin"></button><button data-b="cbt" data-v="cal"></button><button id="bmr" aria-haspopup="dialog"></button><button id="bmc" aria-haspopup="dialog"></button><button id="bml" popovertarget="bl"></button></nav>
+<div id="bl" class="nv" popover></div>
 <main>
 <div>
 <style>
@@ -73,9 +80,13 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 </style>
 <section class="card" id="home">
 <div id="head"><h1 id="logo">BOUNCY<br>BUDDY</h1><button id="cbt" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5v5M16 2.5v5"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-width="3"/></svg></button></div>
+<dl id="bs" class="nv"></dl>
 <p id="gn" class="coin" role="status" hidden></p>
+<div id="bc" class="dc">
+<p id="bcd" class="nv"></p><h2 id="bct" class="nv"></h2><p id="bcp" class="nv"></p>
 <p id="tag"></p>
 <button class="main" id="bday" style="font-size:22px;min-height:58px"></button>
+</div>
 <p class="small" id="tot" style="font-weight:800"></p>
 <div class="row two"><button id="olb"></button><button id="oav"></button></div>
 <button id="ai" class="small" hidden></button>
@@ -99,36 +110,55 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 </style>
 <section class="card" id="play" hidden>
+<div id="pt" class="dc">
 <div id="top"><b id="qn"></b><b id="sc"></b><b id="sec"></b></div>
 <div id="bar"><i></i></div>
+</div>
+<div id="pg" class="dc">
 <h2 id="q"></h2>
 <p id="vibe"></p>
 <b id="con" hidden></b>
 <p class="small" id="hint"></p>
 <form id="f"><input id="a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="50"><button class="main">OK</button></form>
 <div id="say" role="status"></div>
+</div>
+<div id="pd" class="dc">
+<p id="bt" class="nv"><b id="bsec" role="timer"></b><span id="bsx"></span></p>
+<h2 id="bgt" class="nv"></h2>
 <div id="got"></div>
 <button id="skip"></button>
+</div>
 </section>
 <section class="card" id="res" hidden>
+<p id="rq" class="nv"><span></span><span></span></p>
+<div id="rg" class="dc">
 <p class="big" id="rt" style="font-size:44px;line-height:1"></p>
 <p id="rp"></p>
 <p class="small" id="avg" hidden></p>
 <p class="small" id="rx"></p>
 <button class="main" id="next"></button>
 <a class="lien2" id="sig"></a>
+</div>
+<div id="rd" class="nv"><h2 id="rdq"></h2><div id="rdt"></div><div id="rdx"><b></b><p></p></div></div>
 </section>
 <style>
 #rec{list-style:none;display:grid;gap:8px;font-size:15px}#rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}#rec div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}#rec li{border-top:2px solid #eadfd9;padding-top:9px}#rec div{align-items:center;gap:9px 7px;padding:4px 0}#rec i{font-style:normal;font-weight:800;overflow-wrap:anywhere}#rec p{grid-column:1/-1;font-size:14px;color:#5c4a42}
 #part{min-height:66px;font-size:26px}#parm button{padding:6px 12px;font-size:16px}
 </style>
 <section class="card" id="end" hidden>
+<div id="eg" class="dc">
 <p id="et"></p>
 <p class="big" id="ea" style="font-size:clamp(44px,13vw,76px);line-height:.95;color:var(--hot)"></p>
 <h2 id="em"></h2>
+<p id="el1" class="nv"></p><p id="el2" class="nv"></p>
 <p class="small" id="dbl" style="font-weight:800" hidden></p>
+<div id="eb" class="dc">
 <button class="main" id="part" aria-controls="parm"></button>
 <div class="row" id="parm" aria-live="polite" hidden><button id="parimg"></button><button id="partxt"></button><button id="pardl"></button></div>
+<button id="ebs" class="nv"></button>
+</div>
+</div>
+<div id="ed" class="nv"><p id="eda"></p><h2 id="edt"></h2><div id="edl"></div></div>
 <ul id="rec"></ul>
 <p class="small" id="miss" style="overflow-wrap:anywhere" hidden></p>
 <p class="small" id="etot" style="font-weight:800"></p>
@@ -153,8 +183,12 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <dialog id="cald" aria-labelledby="calt"><h2 id="calt"></h2><div id="calw"><button id="calp">‹</button><b id="cals" role="status"></b><button id="caln">›</button></div><ul id="cal"></ul><button class="main" id="calx"></button></dialog>
 <section class="card" id="rank" hidden>
 <h2 id="lbt"></h2>
+<div id="bri" class="nv"><b id="brd"></b><button id="brh"></button><p id="brm"></p></div>
+<ol id="bp" class="nv"></ol>
+<div id="rkc" class="dc">
 <div id="lbo"><button data-v="jour"></button><button data-v="semaine"></button><button data-v="tout"></button></div>
 <div id="lbj"><b id="lbd"></b><button class="small" id="lbh"></button></div>
+<div id="rks" class="dc">
 <p class="small" id="lbp"></p>
 <p class="small" id="lbm" style="font-weight:800"></p>
 <p class="small" id="lbn" hidden></p>
@@ -164,16 +198,25 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <p class="small" id="lbr"></p>
 <button class="main" id="lbb"></button>
 <button class="small" id="lv" hidden></button>
+</div>
+</div>
 </section>
 <section class="card" id="skin" hidden>
 <h2 id="skt"></h2>
+<div id="skg" class="dc">
+<span id="skj" class="coin nv"></span>
 <canvas id="skp" aria-hidden="true"></canvas>
+<div id="skf" class="dc">
 <p class="small" id="skm" style="font-weight:800"></p>
 <p class="small" id="skn" role="status"></p>
 <button class="main" id="skbuy" hidden></button>
+</div>
+</div>
+<div id="bk" class="nv"></div>
 <div id="skc"></div>
 <button class="main" id="skb"></button>
 </section>
+<section id="bcal" class="nv" aria-labelledby="bcat" hidden><div id="bcah"><h2 id="bcat" role="status"></h2><button id="bca1"></button><button id="bca2"></button></div><ol id="bcaj"></ol></section>
 </div>
 <aside id="gauge" aria-hidden="true"><b id="mult">×1</b><div id="tube"><div id="fill"></div><i style="bottom:75%;transform:translateY(100%)">×3</i><i style="bottom:40%;transform:translateY(100%)">×2</i><canvas id="gav"></canvas></div><span id="hl">HYPE</span></aside>
 </main>
@@ -195,6 +238,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 </style>
 <button id="snd" aria-label="Son / Sound"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#111"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="no" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 <div id="fx" aria-hidden="true"></div>
+<dialog id="bd" class="nv" aria-labelledby="bdt"><h2 id="bdt"></h2><div id="bdr"></div><button class="main" id="bdx" autofocus></button></dialog>
 <script src="ui.js?v=20270101b"></script>
 <script src="data.js?v=20270101a"></script>
 <script src="more.js?v=20270101a"></script>
@@ -207,7 +251,6 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <script src="son.js?v=20270101a"></script>
 <script src="partage.js?v=20270101a"></script>
 <script src="semaines/liste.js?v=20270101a"></script>
-<script src="config.js?v=20270101a"></script>
-<script src="game.js?v=20270101c"></script>
+<script src="game.js?v=20270101e"></script>
 </body>
 </html>
