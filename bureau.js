@@ -48,7 +48,7 @@ function ajuste(){if(!neuf())return;const u=unite();
   const b=$('bday');palier(b,tel()?4:3,()=>large(b)&&b.scrollHeight<=b.clientHeight+1);
   // Le thème tient si la phrase, dessous, ne touche pas le bouton
   const t=$('bct'),c=$('bc');if(tel())c.style.flexBasis='0px';
-  palier(t,4,()=>large(t)&&(tel()?bas(b)+12*u<=c.clientHeight:bas($('bcp'))+10*u<=b.offsetTop));c.style.flexBasis=''}
+  palier(t,4,()=>large(t)&&(tel()?bas($('pvt'))-3*u<=c.clientHeight:bas($('bcp'))+10*u<=b.offsetTop));c.style.flexBasis=''}
  if(tel()){TELEPHONE.ajuste(calS?'cal':ecran);return}
  if(ecran==='play'){
   const q=$('q'),f=$('f'),fin=()=>['con','vibe'].map($).find(e=>!e.hidden&&e.textContent)||q;

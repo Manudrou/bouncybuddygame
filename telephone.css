@@ -46,7 +46,7 @@ html.telephone #logo{width:max-content;padding:0;font-size:clamp(calc(58 * var(-
 html.telephone #bs{--n:26;flex:none;display:flex;justify-content:space-between;gap:calc(8 * var(--u));margin:clamp(calc(8 * var(--u)),calc(17 * var(--u) + .12 * var(--d)),calc(44 * var(--u))) calc(2 * var(--u)) 0;color:#fff}
 html.telephone #bs div{display:flex;flex-direction:column-reverse;justify-content:flex-end}html.telephone #bs dd{margin:0;font-size:max(16px,calc(var(--n) * var(--u)));line-height:1;font-weight:800;white-space:nowrap}html.telephone #bs dt{font-size:var(--t15);line-height:1.3}
 html.telephone #bs[data-p="1"]{--n:23}html.telephone #bs[data-p="2"]{--n:20}html.telephone #bs[data-p="3"]{--n:18}
-html.telephone #bc{flex:1 0 auto;min-height:calc(186 * var(--u));max-height:calc(360 * var(--u));margin-top:clamp(calc(8 * var(--u)),calc(18 * var(--u) + .12 * var(--d)),calc(44 * var(--u)));padding:calc(14 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u));display:flex;flex-direction:column;background:#fff;border:var(--b4) solid var(--ink);border-radius:calc(22 * var(--u));transform:rotate(-1deg)}
+html.telephone #bc{--pv:calc(44px - 14 * var(--u));flex:1 0 auto;min-height:calc(186 * var(--u) + var(--pv));max-height:calc(360 * var(--u) + var(--pv));margin-bottom:calc(-1 * var(--pv));margin-top:clamp(calc(8 * var(--u)),calc(18 * var(--u) + .12 * var(--d)),calc(44 * var(--u)));padding:calc(14 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u));display:flex;flex-direction:column;background:#fff;border:var(--b4) solid var(--ink);border-radius:calc(22 * var(--u));transform:rotate(-1deg)}
 html.telephone #bcd{font-size:var(--t16);line-height:1.2}
 html.telephone #bct{--n:62;font-size:calc(var(--n) * var(--u));line-height:1;letter-spacing:-.03em;overflow-wrap:break-word}
 html.telephone #bct[data-p="1"]{--n:52}html.telephone #bct[data-p="2"]{--n:44}html.telephone #bct[data-p="3"]{--n:36}html.telephone #bct[data-p="4"]{--n:29}
@@ -56,6 +56,8 @@ html.telephone #bcp.gain{align-self:flex-start;display:flex;align-items:center;g
 html.telephone #bcp.gain::before{content:"";flex:none;width:calc(15 * var(--u));height:calc(15 * var(--u));border:calc(2 * var(--u)) solid var(--ink);border-radius:50%;background:#ffc400}
 html.telephone #bday{--n:42;flex:none;width:100%;height:clamp(calc(60 * var(--u)),calc(78 * var(--u) + .1 * var(--d)),calc(92 * var(--u)));min-height:48px!important;margin-top:auto;padding:0 calc(4 * var(--u));border:var(--b4) solid var(--ink);border-radius:calc(18 * var(--u));color:var(--ink);font-size:calc(var(--n) * var(--u))!important;line-height:1;white-space:nowrap}
 html.telephone #bday[data-p="1"]{--n:34}html.telephone #bday[data-p="2"]{--n:29}html.telephone #bday[data-p="3"]{--n:25}html.telephone #bday[data-p="4"]{--n:20;white-space:normal}
+/* Confidentialité, sous le bouton : 44 px pour le doigt, dont 14 pris sur le bord de la carte. --pv : le reste. La carte descend d'autant sur la foule (margin-bottom), donc le thème et le bouton ne bougent pas et la page ne défile pas. */
+html.telephone #pvt{flex:none;align-self:center;height:44px;margin-bottom:calc(-14 * var(--u));padding:0 12px;font-size:var(--t15);text-underline-offset:.2em}
 
 /* Question. telephone.js donne --zh et --zt : hauteur et haut de la zone visible au-dessus du clavier. --s : ce qui manque par rapport aux 428 px de la maquette. */
 html.telephone[data-e=play],html.telephone[data-e=play] body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}

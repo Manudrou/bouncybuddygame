@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bouncy Buddy</title>
+<link rel="icon" type="image/png" sizes="48x48" href="icones/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="icones/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/favicon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icones/apple-touch-icon.png">
 <!-- Aperçu du lien dans Messages, Discord ou Instagram. Ces applis lisent seulement ce fichier, sans lancer le jeu.
 ADRESSE DU JEU : la ligne og:image est le seul endroit où elle est écrite, et partage.js la lit ici. Nouveau domaine : change seulement cette ligne, et garde apercu.png à la fin. -->
 <meta property="og:image" content="https://manudrou.github.io/bouncybuddygame/apercu.png">
@@ -17,11 +21,11 @@ ADRESSE DU JEU : la ligne og:image est le seul endroit où elle est écrite, et 
 <meta name="claude:search" content="Bouncy Buddy est un quiz quotidien de culture générale et pop, avec un thème par jour de la semaine : sport (hockey, NFL, NBA), films et séries, jeux vidéo, internet, musique, marques, puis un récap le dimanche. Ton et références gen Z. Le joueur tape un maximum de réponses en 40 secondes ; les réponses rares remplissent une jauge de hype verticale qui multiplie les points par 2 ou 3. Les questions changent à chaque partie. Quatre versions avec références locales : français, anglais, espagnol, portugais. Fond terracotta, jauge rose et orange, foule qui saute en bas et enfile des lunettes de soleil à chaque bonne réponse.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <!-- Nouveau design sur ordinateur. bureau.js met la classe « bureau » sur la page quand il est actif. Dans l'ancien design et sur téléphone, .nv est caché et .dc ne change rien. -->
-<link rel="stylesheet" href="bureau.css?v=20270101c" media="(min-width:1024px) and (min-height:600px)">
+<link rel="stylesheet" href="bureau.css?v=20270101d" media="(min-width:1024px) and (min-height:600px)">
 <!-- Nouveau design partout ailleurs : téléphone, tablette (même couchée) et petite fenêtre. bureau.js met alors la classe « telephone ». Ailleurs, .nt est caché. -->
-<link rel="stylesheet" href="telephone.css?v=20270101b" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
+<link rel="stylesheet" href="telephone.css?v=20270101c" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
 <script src="config.js?v=20270101c"></script>
-<script src="bureau.js?v=20270101d"></script>
+<script src="bureau.js?v=20270101e"></script>
 <script src="telephone.js?v=20270101b"></script>
 <style>
 .dc{display:contents}html:not(.bureau):not(.telephone) .nv,html:not(.telephone) .nt{display:none!important}
@@ -90,6 +94,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <p id="bcd" class="nv"></p><h2 id="bct" class="nv"></h2><p id="bcp" class="nv"></p>
 <p id="tag"></p>
 <button class="main" id="bday" style="font-size:22px;min-height:58px"></button>
+<a class="lien2 nt" id="pvt" href="confidentialite.html">Confidentialité</a>
 </div>
 <p class="small" id="tot" style="font-weight:800"></p>
 <div class="row two"><button id="olb"></button><button id="oav"></button></div>
@@ -98,6 +103,8 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <label class="small"><span id="ll"></span><select id="lang"></select></label>
 <details><summary id="how"></summary><ul id="rules"></ul><ul id="tiers"></ul></details>
 <a class="lien2" id="aid"></a>
+<!-- Lien exigé par Google : toujours visible sur l'accueil, même sans compte. pv : ordinateur et ancien design. pvt, dans la carte : téléphone. -->
+<a class="lien2" id="pv" href="confidentialite.html">Confidentialité</a>
 </section>
 <style>
 #top{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
@@ -246,7 +253,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <div id="fx" aria-hidden="true"></div>
 <dialog id="bd" class="nv" aria-labelledby="bdt"><h2 id="bdt"></h2><div id="bdr"></div><button class="main" id="bdx" autofocus></button></dialog>
 <dialog id="tr" class="nt" aria-labelledby="trt"><h2 id="trt"></h2><h3 id="trl"></h3><div id="trg" role="group" aria-labelledby="trl"></div><h3 id="trs"></h3><button id="trb" role="switch" aria-labelledby="trs"><span></span></button><button class="main" id="trx"></button></dialog>
-<script src="ui.js?v=20270101b"></script>
+<script src="ui.js?v=20270101c"></script>
 <script src="data.js?v=20270101a"></script>
 <script src="more.js?v=20270101a"></script>
 <script src="cult.js?v=20270101a"></script>
@@ -258,6 +265,6 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <script src="son.js?v=20270101a"></script>
 <script src="partage.js?v=20270101a"></script>
 <script src="semaines/liste.js?v=20270101a"></script>
-<script src="game.js?v=20270101g"></script>
+<script src="game.js?v=20270101h"></script>
 </body>
 </html>
