@@ -29,13 +29,13 @@ const vif=()=>Math.min(1,.17+.83*Math.max(0,(unite()-.72)/.28));
 
 const T={
 fr:{jouer:'Jouer',revoir:'Revoir ma partie',phrase:'6 questions, 40 secondes chacune. Plus c\'est rare, plus ça paie.',aura:'aura totale',jours:n=>n+(n>1?' jours':' jour'),suite:'de suite',q:(i,n)=>`Question ${i} sur ${n}`,reste:['secondes','restantes'],rep:'Tes réponses',compte:'Compte',
- trouve:n=>n+(n>1?' réponses trouvées':' réponse trouvée'),moy:['Tu en trouves # en moyenne sur ce thème.','Les joueurs en trouvent # en moyenne.'],plus:'La plus donnée : #.',tes:n=>`Tes ${n} questions`,neuf:'Nouveau record.',record:'Record : #.',serie:n=>`Série de ${n} jour${n>1?'s':''}.`,sauve:'Sauvegarder ma série',acheter:'Acheter, # jetons',atoi:'À toi',porte:'Porté',pas:'Pas joué',avenir:'À venir',ajouer:'À jouer'},
+ trouve:n=>n+(n>1?' réponses trouvées':' réponse trouvée'),moy:['Tu en trouves # en moyenne sur ce thème.','Les joueurs en trouvent # en moyenne.'],plus:'La plus donnée : #.',tes:n=>`Tes ${n} questions`,neuf:'Nouveau record.',record:'Record : #.',serie:n=>`Série de ${n} jour${n>1?'s':''}.`,sauve:'Sauvegarder ma série',acheter:'Acheter, # jetons',atoi:'À toi',porte:'Porté',pas:'Pas joué',avenir:'À venir',ajouer:'À jouer',rev:'Revoir',cette:'Cette semaine',retour:'Retour au calendrier',rate:'Impossible de charger cette partie. Vérifie ta connexion.',encore:'Réessayer',perdue:'Cette partie n\'est plus disponible.'},
 en:{jouer:'Play',revoir:'See my game',phrase:'6 questions, 40 seconds each. Rarer answers pay more.',aura:'total aura',jours:n=>n+(n===1?' day':' days'),suite:'in a row',q:(i,n)=>`Question ${i} of ${n}`,reste:['seconds','left'],rep:'Your answers',compte:'Account',
- trouve:n=>n+(n===1?' answer found':' answers found'),moy:['You find # on average for this topic.','Players find # on average.'],plus:'Most given: #.',tes:n=>`Your ${n} questions`,neuf:'New record.',record:'Best: #.',serie:n=>`${n}-day streak.`,sauve:'Save my streak',acheter:'Buy, # tokens',atoi:'Yours',porte:'Wearing',pas:'Not played',avenir:'Coming up',ajouer:'Ready to play'},
+ trouve:n=>n+(n===1?' answer found':' answers found'),moy:['You find # on average for this topic.','Players find # on average.'],plus:'Most given: #.',tes:n=>`Your ${n} questions`,neuf:'New record.',record:'Best: #.',serie:n=>`${n}-day streak.`,sauve:'Save my streak',acheter:'Buy, # tokens',atoi:'Yours',porte:'Wearing',pas:'Not played',avenir:'Coming up',ajouer:'Ready to play',rev:'Review',cette:'This week',retour:'Back to calendar',rate:'Couldn\'t load this game. Check your connection.',encore:'Try again',perdue:'This game is no longer available.'},
 es:{jouer:'Jugar',revoir:'Ver mi partida',phrase:'6 preguntas, 40 segundos cada una. Mientras más rara, más vale.',aura:'aura total',jours:n=>n+(n===1?' día':' días'),suite:'de racha',q:(i,n)=>`Pregunta ${i} de ${n}`,reste:['segundos','restantes'],rep:'Tus respuestas',compte:'Cuenta',
- trouve:n=>n+(n===1?' respuesta encontrada':' respuestas encontradas'),moy:['Encuentras # en promedio en este tema.','Los jugadores encuentran # en promedio.'],plus:'La más dada: #.',tes:n=>`Tus ${n} preguntas`,neuf:'Nuevo récord.',record:'Récord: #.',serie:n=>`Racha de ${n} día${n===1?'':'s'}.`,sauve:'Guardar mi racha',acheter:'Comprar, # fichas',atoi:'Tuyo',porte:'Puesto',pas:'No jugada',avenir:'Pronto',ajouer:'Por jugar'},
+ trouve:n=>n+(n===1?' respuesta encontrada':' respuestas encontradas'),moy:['Encuentras # en promedio en este tema.','Los jugadores encuentran # en promedio.'],plus:'La más dada: #.',tes:n=>`Tus ${n} preguntas`,neuf:'Nuevo récord.',record:'Récord: #.',serie:n=>`Racha de ${n} día${n===1?'':'s'}.`,sauve:'Guardar mi racha',acheter:'Comprar, # fichas',atoi:'Tuyo',porte:'Puesto',pas:'No jugada',avenir:'Pronto',ajouer:'Por jugar',rev:'Ver',cette:'Esta semana',retour:'Volver al calendario',rate:'No se pudo cargar esta partida. Revisa tu conexión.',encore:'Reintentar',perdue:'Esta partida ya no está disponible.'},
 pt:{jouer:'Jogar',revoir:'Ver minha partida',phrase:'6 perguntas, 40 segundos cada. Quanto mais rara, mais vale.',aura:'aura total',jours:n=>n+(n===1?' dia':' dias'),suite:'de sequência',q:(i,n)=>`Pergunta ${i} de ${n}`,reste:['segundos','restantes'],rep:'Suas respostas',compte:'Conta',
- trouve:n=>n+(n===1?' resposta encontrada':' respostas encontradas'),moy:['Você encontra # em média neste tema.','Os jogadores encontram # em média.'],plus:'A mais dada: #.',tes:n=>`Suas ${n} perguntas`,neuf:'Novo recorde.',record:'Recorde: #.',serie:n=>`Sequência de ${n} dia${n===1?'':'s'}.`,sauve:'Salvar minha sequência',acheter:'Comprar, # fichas',atoi:'Seu',porte:'Em uso',pas:'Não jogada',avenir:'Em breve',ajouer:'Para jogar'}};
+ trouve:n=>n+(n===1?' resposta encontrada':' respostas encontradas'),moy:['Você encontra # em média neste tema.','Os jogadores encontram # em média.'],plus:'A mais dada: #.',tes:n=>`Suas ${n} perguntas`,neuf:'Novo recorde.',record:'Recorde: #.',serie:n=>`Sequência de ${n} dia${n===1?'':'s'}.`,sauve:'Salvar minha sequência',acheter:'Comprar, # fichas',atoi:'Seu',porte:'Em uso',pas:'Não jogada',avenir:'Em breve',ajouer:'Para jogar',rev:'Ver',cette:'Esta semana',retour:'Voltar ao calendário',rate:'Não deu para carregar esta partida. Confira sua conexão.',encore:'Tentar de novo',perdue:'Esta partida não está mais disponível.'}};
 // En français, le premier jour du mois s'écrit « 1er »
 const un=(s,L)=>L==='fr'?s.replace(/(^|\D)1 (?=\D)/g,'$11er '):s;
 const $=i=>document.getElementById(i),el=(t,x,...e)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;n.append(...e);return n};
@@ -85,24 +85,28 @@ function apres(c,t){const{S,u,fmt}=c,h=S.hist[S.i],[q,con]=lis(c,S.qs[S.i]),[a,b
  $('rdq').textContent=q+(con?' · '+con:'');$('rdt').replaceChildren(...etiqs(h,c,u));
  $('rdx').hidden=!h.ex.length;$('rdx').children[0].textContent=u.also.replace(/\s*:\s*$/,'');$('rdx').children[1].textContent=h.ex.join(', ')}
 let vuFin='';
-function fin(c,t){const{S,sv,L,u,x,fmt}=c,aura2=()=>{if(tel())$('edo').textContent=x.tot+fmt(sv.tot)},pl=S.l||L,lu=LANGS[pl],rec=sv.b[pl]||0;
- $('et').textContent=S.day!=null?u.day+(S.th?', '+S.th:''):u.free;$('ea').textContent=fmt(S.score);
- $('el1').textContent=['rb'in S&&rec===S.score?t.neuf:rec?t.record.replace('#',fmt(rec)):'',S.day!=null&&sv.streak?t.serie(sv.streak):''].filter(Boolean).join(' ');
- if(S.day==null)$('el2').textContent='';
- sauve();$('edt').textContent=t.tes(S.hist.length);$('eda').textContent=x.tot+fmt(sv.tot);
+function fin(c,t){const{S,sv,L,u,x,fmt}=c,aura2=()=>{if(tel()&&!c.ancienne)$('edo').textContent=x.tot+fmt(sv.tot)},pl=S.l||L,lu=LANGS[pl],rec=sv.b[pl]||0;
+ // Partie revue depuis le calendrier : sa date et son thème. Un jour passé ne montre ni record, ni série, ni place, ni aura totale : ce sont les chiffres d'aujourd'hui.
+ const vieille=c.ancienne;
+ $('et').textContent=S.revue!=null?un(c.maj(c.quand(S.day,{weekday:'long'})),L)+(S.th?' · '+S.th:''):S.day!=null?u.day+(S.th?', '+S.th:''):u.free;$('ea').textContent=fmt(S.score);
+ $('el1').textContent=vieille?'':['rb'in S&&rec===S.score?t.neuf:rec?t.record.replace('#',fmt(rec)):'',S.day!=null&&sv.streak?t.serie(sv.streak):''].filter(Boolean).join(' ');
+ if(S.day==null||vieille)$('el2').textContent='';
+ sauve();$('edt').textContent=t.tes(S.hist.length);$('eda').textContent=vieille?'':x.tot+fmt(sv.tot);
  // La liste n'est refaite que si elle change : une question ouverte reste ouverte
- const k=JSON.stringify([L,pl,S.day,S.hist.map(h=>[h.gain,h.got.length]),S.no,$('dbl').hidden,tel()]);if(k===vuFin&&$('edl').children.length){aura2();return}vuFin=k;
+ const k=JSON.stringify([L,pl,S.day,S.hist,S.no,$('dbl').hidden,tel(),vieille]);if(k===vuFin&&$('edl').children.length){aura2();return}vuFin=k;
  const ol=el('ol');ol.lang=pl;ol.append(...S.hist.map((h,i)=>{const[q,con]=lis(c,S.qs[i],pl),d=el('details'),s=el('summary'),g=el('span'),n=el('span'),r=el('div');
   n.className='car';n.setAttribute('role','img');n.setAttribute('aria-label',T[pl].trouve(h.got.length));n.append(...[...h.got].sort((a,b)=>a.t-b.t).map(y=>{const e=el('i');e.className='c'+y.t;return e}));
   g.append(el('span',court(q)+(con?' · '+con:'')),n);s.append(g,el('b','+'+fmt(h.gain)));r.className='edr';r.append(...etiqs(h,c,lu));d.append(s,r);if(h.ex?.length)d.append(el('p',lu.also+h.ex.join(', ')+'.'));
   d.addEventListener('toggle',()=>defile($('edl'),'edt'));return el('li',null,d)}));
  const note=(i,c)=>{if($(i).hidden)return'';const p=el('p',$(i).textContent);p.className=c;return p};
  // Téléphone : ta place, la prochaine partie et l'aura totale sont en bas de la liste
- $('edl').replaceChildren(...tel()?[ol,...['edp','edo'].map(i=>Object.assign(el('p'),{id:i})),note('dbl','avis'),note('miss','miss')]:[note('dbl','avis'),ol,note('miss','miss')]);aura2()}
+ $('edl').replaceChildren(...tel()?[ol,...(vieille?[]:['edp','edo']).map(i=>Object.assign(el('p'),{id:i})),note('dbl','avis'),note('miss','miss')]:[note('dbl','avis'),ol,note('miss','miss')]);aura2()}
 // Sans compte, le deuxième bouton du résultat propose de sauvegarder la série. cpe : l'invitation de comptes.js, cachée quand un compte est connecté.
 const sansCompte=()=>!!$('cpe')&&!$('cpe').hidden;
 // Téléphone : ce bouton est là seulement sans compte. Le classement est déjà dans le menu du bas.
-function sauve(){if(neuf()&&C&&ecran==='end'){const b=$('ebs');b.textContent=sansCompte()?T[C.L].sauve:C.x.lb;b.hidden=tel()&&!sansCompte();ligne(b)}}
+// Partie revue depuis le calendrier : ce bouton y ramène.
+const revue=()=>C?.S.revue!=null;
+function sauve(){if(neuf()&&C&&ecran==='end'){const b=$('ebs');if(revue()){b.textContent=T[C.L].retour;b.hidden=false;ligne(b);return}b.textContent=sansCompte()?T[C.L].sauve:C.x.lb;b.hidden=tel()&&!sansCompte();ligne(b)}}
 
 // Un avatar dessiné. bras : 0 = baissés, 1 = levés.
 function dessin(look,k,bras){const c=avCanvas(look,100*k,125*k,k),g=c.getContext('2d');if(bras){g.clearRect(0,0,100*k,125*k);drawAv(g,50*k,125*k,k,look,{arm:bras})}return c}
@@ -133,20 +137,32 @@ function marque(){if(!B||!neuf())return;const v=B.essai();$('skc').dataset.c=cho
 
 // --- Calendrier : un écran entier, posé par-dessus l'écran en cours. calS : la partie ou l'écran ouvert dessous. Il se ferme quand on va ailleurs.
 let calS=null,J=null;
-const cal=j=>{J=j;if(calS)jours()};
-function jours(){if(tel()){TELEPHONE.jours(J,T[J.L]);return}const{D0,d,L,x,quand,maj,fmt,log,theme}=J,t=T[L];for(const i of['bca1','bca2'])$(i).removeAttribute('aria-label');
- $('bcat').textContent=un($('cals').textContent,L);$('bca1').textContent=x.avant;$('bca2').textContent=x.apres;$('bca1').disabled=$('calp').disabled;$('bca2').disabled=$('caln').disabled;
- $('bcaj').replaceChildren(...[0,1,2,3,4,5,6].map(i=>{const D=D0+i,li=el('li'),now=D===d,s=log[D],b=el('b',quand(D,{month:undefined})),h=el('span',theme(D)),p=el('p');h.className='th';b.className='num';
+// Semaine en cours et semaines passées, jamais les suivantes. « Cette semaine » est là seulement dans une semaine passée.
+const cal=j=>{J=j;if(calS){jours();ajuste()}};
+function jours(){const t=T[J.L],{echec:k}=J,f=document.activeElement,j=f?.closest('#bcaj')&&f.dataset.j,sur=f?.parentNode===$('bcah')||f===$('bcar');
+ $('bca2').textContent=t.cette;$('bca2').hidden=!J.recul;
+ $('bcae').hidden=!k;$('bcam').textContent=!k?'':k.perdue?t.perdue:t.rate;$('bcar').textContent=t.encore;$('bcar').hidden=!k||k.perdue;
+ if(tel())TELEPHONE.jours(J,t,boutonRevoir);else joursOrdi(t);
+ // Au clavier, on reste au même endroit quand la liste est refaite, et on ne reste jamais sur un bouton devenu inactif ou caché
+ if(j)vise(j);else if(sur&&(f.hidden||f.disabled||f===$('bcar')&&!k))[$('bca1'),$('bca2')].find(b=>!b.hidden&&!b.disabled)?.focus({preventScroll:true})}
+const vise=(j,o={preventScroll:true})=>$('bcaj').querySelector(`[data-j="${j}"]`)?.focus(o);
+// Un jour fini : le petit bouton « Revoir » couvre toute la carte (bureau.css et telephone.css)
+function boutonRevoir(D){const{L,maj,quand,fmt,score,theme,charge}=J,t=T[L],s=score(D),b=el('button',charge===D?'...':t.rev);b.className='rev';b.dataset.j=D;if(charge===D)b.setAttribute('aria-busy',true);
+ b.setAttribute('aria-label',[t.rev,un(maj(quand(D,{weekday:'long'})),L),theme(D),s!=null?fmt(s)+' aura':''].filter(Boolean).join(', '));b.onclick=()=>J.ouvre(D);return b}
+function joursOrdi(t){const{D0,d,L,x,quand,maj,fmt,score,peut,theme}=J;$('bca1').removeAttribute('aria-label');
+ $('bcat').textContent=un($('cals').textContent,L);$('bca1').textContent=x.avant;$('bca1').disabled=$('calp').disabled;
+ $('bcaj').replaceChildren(...[0,1,2,3,4,5,6].map(i=>{const D=D0+i,li=el('li'),now=D===d,s=score(D),r=peut(D),b=el('b',quand(D,{month:undefined})),h=el('span',theme(D)),p=el('p');h.className='th';b.className='num';
   li.className=now?'now':D>d?'plus':'';if(now)li.setAttribute('aria-current','date');
-  if(s!=null){const n=el('b',fmt(s));n.className='sc';p.append(n,el('span','aura'))}else p.textContent=now?t.ajouer:D<d?t.pas:t.avenir;
-  li.append(el('span',now?x.today:maj(quand(D,{weekday:'long',day:undefined,month:undefined})).replace('-feira','')),b,h,p);if(now)li.append(dessin(J.av,1.3*unite()));return li}))}
-function calendrier(){if(!neuf()||!C)return false;calS=C.S;jours();pose();if(tel())TELEPHONE.menu();ajuste();return true}
+  if(s!=null){const n=el('b',fmt(s));n.className='sc';p.append(n,el('span','aura'))}else if(!r)p.textContent=now?t.ajouer:D<d?t.pas:t.avenir;
+  li.append(el('span',now?x.today:maj(quand(D,{weekday:'long',day:undefined,month:undefined})).replace('-feira','')),b,h,p);if(now)li.append(dessin(J.av,(r?1.05:1.3)*unite()));if(r)li.append(boutonRevoir(D));return li}))}
+// j : le jour qu'on vient de revoir, pour y revenir au clavier
+function calendrier(j){if(!neuf()||!C)return false;calS=C.S;jours();pose();if(tel())TELEPHONE.menu();ajuste();if(j!=null)vise(j,{});return true}
 // Revenir à l'accueil : le calendrier se ferme, et les autres écrans ont déjà un bouton pour ça
 function maison(){if(calS){calS=null;if(ecran==='home'){pose();ajuste();return}}$({end:'again',rank:'lbb',skin:'skb'}[ecran])?.click()}
 
 // --- Menu : sur tous les écrans, sauf pendant et juste après une question
-function pose(){const e=calS?'cal':ecran;racine.dataset.e=e;$('bcal').hidden=!calS;$('bm').hidden=e==='play'||e==='res';$('bmo').hidden=e==='home';
- for(const b of $('bm').querySelectorAll('[data-v]'))if(b.dataset.v===e)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+function pose(){const e=calS?'cal':ecran,ou=e==='end'&&revue()?'cal':e;racine.dataset.e=e;$('bcal').hidden=!calS;$('bm').hidden=e==='play'||e==='res';$('bmo').hidden=e==='home';
+ for(const b of $('bm').querySelectorAll('[data-v]'))if(b.dataset.v===ou)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 function menu({L,u,x}){const t=T[L];[...$('bm').children].slice(1).forEach((b,i)=>b.textContent=[x.lb,x.av,x.cal,u.how,t.compte,L.toUpperCase()][i]);$('bmo').setAttribute('aria-label','Bouncy Buddy, '+x.back);
  $('bmc').hidden=!$('cpb');$('bml').setAttribute('aria-label',L.toUpperCase()+', '+u.lang+' : '+u.name);
  for(const b of $('bl').children)b.setAttribute('aria-current',b.lang===L);
@@ -160,8 +176,8 @@ function branche(){if(pret)return;pret=true;
  for(const b of $('bm').querySelectorAll('[data-b]'))b.onclick=()=>$(b.dataset.b).click();
  $('bmc').onclick=()=>$('cpb').click();$('bmr').onclick=regles;
  $('bmo').onclick=()=>{maison();$('bday').focus()};
- $('ebs').onclick=()=>sansCompte()?window.AURACOMPTES.ouvre():$('elb').click();$('brh').onclick=()=>$('lbh').click();
- $('bca1').onclick=()=>$('calp').click();$('bca2').onclick=()=>$('caln').click();$('skc').addEventListener('click',marque);
+ $('ebs').onclick=()=>revue()?C.retour():sansCompte()?window.AURACOMPTES.ouvre():$('elb').click();$('brh').onclick=()=>$('lbh').click();
+ $('bca1').onclick=()=>$('calp').click();$('bca2').onclick=()=>J.cette();$('bcar').onclick=()=>J.ouvre(J.echec.d);$('skc').addEventListener('click',marque);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&neuf()&&ecran==='end'&&!$('parm').hidden&&!document.querySelector('dialog[open]')){$('part').click();$('part').focus()}});
  // comptes.js arrive après l'affichage : le bouton Compte et l'invitation à sauvegarder apparaissent alors
  window.AURACOMPTES?.charge?.then(()=>{$('bmc').hidden=!$('cpb');sauve();if($('cpe'))new MutationObserver(sauve).observe($('cpe'),{attributes:true,attributeFilter:['hidden']})});
@@ -199,9 +215,9 @@ return{va,vue,actif,tel,neuf,unite,palier,large,regles,defile,ligne,maison,un,de
  garde:deja=>tel()&&!!deja,
  // La jauge montre l'article essayé, seulement sur l'écran « Mon avatar »
  essai:()=>actif()&&ecran==='skin'&&!calS,
- cal,calendrier,rang,boutique,
+ cal,calendrier,ouvert:()=>!!calS,revue,rang,boutique,
  // Temps avant la prochaine partie, en millisecondes
- reste:k=>{if(!neuf()||!C||ecran!=='end')return;const s=[C.place&&C.place+'.',C.u.nx+Math.floor(k/36e5)+':'+String(Math.floor(k/6e4)%60).padStart(2,'0')+'.'].filter(Boolean).join(' '),e=$(tel()?'edp':'el2');if(e&&e.textContent!==s){e.textContent=s;if(actif())ligne(e)}},
+ reste:k=>{if(!neuf()||!C||ecran!=='end'||C.ancienne)return;const s=[C.place&&C.place+'.',C.u.nx+Math.floor(k/36e5)+':'+String(Math.floor(k/6e4)%60).padStart(2,'0')+'.'].filter(Boolean).join(' '),e=$(tel()?'edp':'el2');if(e&&e.textContent!==s){e.textContent=s;if(actif())ligne(e)}},
  achat:(t,L)=>actif()?T[L].acheter:tel()?T[L].acheter.replace(', ','\n'):t,
  // Avatar d'une liste, et grand avatar : tailles de l'ancien design, puis échelle du dessin dans le nouveau
  av:(l,w,h,k,n)=>{const e=(tel()?n>.5?.6:.32:n)*unite();return neuf()?avCanvas(l,100*e,125*e,e):avCanvas(l,w,h,k)},

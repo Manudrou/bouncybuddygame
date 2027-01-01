@@ -40,6 +40,8 @@ Pour revenir à l'ancien design :
 
 Le nouveau design couvre tous les écrans, les fenêtres (règles, compte, nom, mode dev, Stats) et les pages `aide.html` et `confidentialite.html`. Le calendrier y est un écran entier, posé par-dessus l'écran en cours. Les tailles viennent de deux maquettes, 1440 x 810 sur ordinateur et 390 x 720 sur téléphone : `--u` est un pixel de la maquette et grandit avec la fenêtre. Un texte trop long passe à la taille suivante (`palier` dans `bureau.js`).
 
+**Calendrier** : il montre la semaine en cours et les semaines passées, jamais les suivantes. Un jour terminé devient un bouton « Revoir », qui ouvre son résultat sans rien changer au score, à l'aura, aux jetons, à la série, aux stats ni au classement. Avec un compte, la partie est lue dans la base au moment du clic ; `sv.jj` garde seulement la liste des jours qui ont une partie. Sans compte, le navigateur garde les 60 dernières parties de chaque langue dans `maxaura-parties`, rangées par sauvegarde pour ne jamais mélanger deux joueurs. L'ancien design garde son calendrier d'avant.
+
 Sur téléphone, pendant une question, `telephone.js` mesure la place au-dessus du clavier (`visualViewport`) et range tout dedans. Les noms des objets de l'avatar (`NOMS`) suivent l'ordre de `LOCK` dans `avatar.js` : si tu ajoutes un objet, ajoute son nom dans les 4 langues.
 
 Si tu changes un de ces fichiers, change son `?v=` dans `index.html`, `aide.html` et `confidentialite.html`.

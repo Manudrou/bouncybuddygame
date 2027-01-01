@@ -84,7 +84,22 @@ const complete=sv=>{sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={};sv.a
  if(sv.tot==null){const o={};Object.values(sv.d).forEach(x=>o[x.day]??=x.score||0);sv.q=Object.entries(o).map(([d,s])=>[+d,s]);sv.tot=sv.q.reduce((s,x)=>s+x[1],0)}},fill=()=>complete(sv);fill();
 if(DEV&&!sv.lang)try{sv.lang=JSON.parse(localStorage.getItem('maxaura')||'{}')?.lang}catch{}
 let R=null,remoteDay=null;
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}};
+// Stockage plein : les parties gardées pour « Revoir » laissent leur place, les plus vieilles d'abord. Le progrès passe toujours avant elles.
+const store=()=>{for(let n=1;;n*=2)try{localStorage.setItem(KEY,JSON.stringify(sv));return}catch{if(!allege(n))return}};
+// --- Anciennes parties d'un joueur sans compte, pour « Revoir » dans le calendrier : les 60 dernières de chaque langue.
+// Clé à part, rangée par sauvegarde (sv.id) puis par langue : les parties d'une autre sauvegarde de cet appareil ne se mélangent jamais. Avec un compte, elles sont dans la base.
+const PARTIES=KEY+'-parties',GARDE=60,uuid=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+let lu='',rangees={};
+const parties=()=>{try{const t=localStorage.getItem(PARTIES)||'{}';if(t!==lu){rangees=JSON.parse(t)||{};lu=t}}catch{rangees={}}return rangees};
+const ecrisParties=o=>{try{localStorage.setItem(PARTIES,JSON.stringify(o));return true}catch{return false}};
+// Enlève les n plus vieilles parties, toutes sauvegardes confondues. Faux s'il n'y a plus rien à enlever.
+const sansVieilles=(o,n)=>{const l=Object.values(o).flatMap(x=>Object.values(x).flatMap(t=>t.map(p=>[t,p]))).sort((a,b)=>a[1].day-b[1].day).slice(0,n);for(const[t,p]of l)t.splice(t.indexOf(p),1);return l.length>0};
+const allege=n=>{const o=parties();return sansVieilles(o,n)&&ecrisParties(o)};
+const garde=(...ps)=>{if(sv.u||!ps.length)return;const o=parties();if(!sv.id){sv.id=uuid();store()}const s=o[sv.id]||={};
+ for(const{v,got,left,sid,...p}of ps)s[p.l]=[...(s[p.l]||[]).filter(x=>x.day!==p.day),p].sort((a,b)=>a.day-b.day).slice(-GARDE);
+ for(let n=1;!ecrisParties(o)&&sansVieilles(o,n);n*=2);};
+// Au premier passage, on commence par la dernière partie de chaque langue, encore dans la sauvegarde
+const amorce=()=>{const s=parties()[sv.id]||{};garde(...Object.entries(sv.d).filter(([l,p])=>LANGS[l]&&p?.day!=null&&Array.isArray(p.hist)&&Array.isArray(p.qs)&&!s[l]?.some(x=>x.day>=p.day)).map(([l,p])=>({...p,l})))};
 const U=()=>LANGS[L],AU=()=>' aura',fmt=n=>BUREAU.nombre(Math.round(n).toLocaleString(U().loc)),rnd=a=>a[Math.random()*a.length|0];
 // --- Suivi : compteurs locaux, et mondiaux quand config.js est rempli
 const rpc=async(f,b,o={})=>{if(DEV||!SUIVI.url)throw 0;const x=await fetch(SUIVI.url.replace(/\/$/,'')+'/rest/v1/rpc/'+f,{method:'POST',headers:{'content-type':'application/json',apikey:SUIVI.key,...(SUIVI.key.startsWith('ey')?{authorization:'Bearer '+SUIVI.key}:{})},body:JSON.stringify(b),signal:AbortSignal.timeout(6000),...o});if(!x.ok)throw x.status;const t=await x.text();return t?JSON.parse(t):null};
@@ -188,18 +203,38 @@ let S={v:'home'},hype=0,leak=0,wrong=[],plein=0,ticS=0;
 const mult=()=>hype>=75?3:hype>=40?2:1;
 function setLang(l){L=LANGS[l]?l:'en';document.documentElement.lang=L;sv.lang=L;store();S={v:'home'};show();sync()}
 // Nom du thème enregistré avec la partie : absent des parties jouées avant l'arrivée des thèmes
-const themeOf=d=>(jour(d)<6&&listees()[cle(d)]?.noms[jour(d)]||SEMAINE[jour(d)][0])[L];
+const themeOf=(d,l=L)=>(jour(d)<6&&listees()[cle(d)]?.noms[jour(d)]||SEMAINE[jour(d)][0])[l];
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x??'';return e};
 // Partie déjà faite ce jour-là, avec sa langue (l). Avec un compte : une seule pour toutes les langues, la première reçue par la base (sv.jp,
 // rempli par comptes.js), sinon celle gardée ici. Sans compte : une par langue.
 const faite=d=>{if(DEV)return null;const p=sv.jp?.[d],x=(sv.u?[...(p?[[p.l,p]]:[]),...Object.entries(sv.d)]:[[L,sv.d[L]]]).find(([,p])=>p?.day===d);return x?{...x[1],v:'end',l:LANGS[x[0]]?x[0]:L}:null};
-const revoir=p=>{S=JSON.parse(JSON.stringify(p));show()};
+const revoir=(p,revue)=>{S={...JSON.parse(JSON.stringify(p)),...(revue!=null?{revue}:{})};show()};
 let attend=false,panne=false;
 // Calendrier : la semaine en cours, et les anciennes avec les flèches. Les semaines à venir restent une surprise.
 let recul=0;
 function showCal(){const d=dayNo(),x=TX[L],D0=lundi(d)-7*recul,done=faite(d);$('cals').textContent=x.du(quand(D0),quand(D0+6));$('calp').setAttribute('aria-label',x.avant);$('caln').setAttribute('aria-label',x.apres);$('calp').disabled=D0<=0;$('caln').disabled=!recul;
  $('cal').replaceChildren(...SEMAINE.map((_,j)=>{const D=D0+j,now=D===d,b=el('li',now?'now':D<d?'old':''),w=quand(D,{weekday:'long'}),v=el('div');v.append(el('small','',now?x.today+'  •  '+w:w),el('b','',now&&done?.l===L&&done.th||themeOf(D)));b.append(v,el('span','',sv.log[D]!=null?fmt(sv.log[D])+AU():D<d?'-':''));return b}));
- BUREAU.cal({D0,d,L,x,quand,maj,fmt,log:sv.log,av:sv.av,theme:D=>D===d&&done?.l===L&&done.th||themeOf(D)})}
+ BUREAU.cal({D0,d,L,x,quand,maj,fmt,av:sv.av,recul,ouvre:ouvreJour,peut,charge:enCours,echec,cette:()=>{recul=0;annule();showCal()},
+  score:D=>sv.u?sv.log[D]??connue(D)?.score:connue(D)?.score??sv.log[D],theme:D=>{const p=D<=d&&connue(D);return p&&p.l===L&&p.th||themeOf(D)}})}
+// --- Revoir une partie finie, depuis le calendrier du nouveau design. C'est une copie : S.revue (le lundi de la semaine à rouvrir) dit que rien ne se joue, ne s'enregistre et ne se compte.
+// Partie gardée sur l'appareil. Sans compte : dans la langue affichée, sinon celle qui compte pour ce jour. Avec un compte : seulement celles que la base n'a pas.
+const locale=d=>{const c=[...Object.entries(parties()[sv.id]||{}).map(([l,t])=>[l,t.find(p=>p.day===d)]),...(sv.u?(sv.cq||[]).map(x=>[x.lang,x.p]):Object.entries(sv.d))].filter(([l,p])=>LANGS[l]&&p?.day===d&&Array.isArray(p.hist)),
+ ici=([l])=>l===L,compte=([,p])=>p.score===sv.log[d],x=(sv.u?[compte,ici]:[ici,compte]).map(f=>c.find(f)).find(Boolean)||c[0];return x?{...x[1],l:x[0]}:null};
+// Partie déjà connue, sans rien demander à la base. Avec un compte : celle qui compte, donc la première reçue (sv.jp).
+const connue=d=>sv.u?sv.jp?.[d]||d===dayNo()&&faite(d)||null:locale(d);
+// sv.jj : les jours dont la base a la partie (comptes.js). Pas encore connu : on propose de revoir, et la base répondra.
+const peut=d=>d>=0&&d<=dayNo()&&!!(connue(d)||sv.u&&(sv.jj?sv.jj.includes(d):sv.log[d]!=null)||sv.u&&locale(d));
+const ancienne=()=>S.revue!=null&&S.day<dayNo();
+let enCours=null,echec=null,tour=0,dessous=null;const annule=()=>{tour++;enCours=echec=null};
+async function ouvreJour(d){if(enCours===d||!peut(d))return;annule();const n=tour,ici=S,{u,id}=sv;let p=connue(d);enCours=d;showCal();
+ try{const lis=async()=>{if(p)return;try{if(!sv.jj||sv.jj.includes(d))p=await patience(window.AURACOMPTES.charge.then(()=>window.AURACOMPTES.partie(d)),15e3)}catch(e){if(!(p=locale(d)))throw e}p||=locale(d)};
+  await Promise.all([lis(),patience(charge(d),15e3)])}catch{p=undefined}
+ // Le joueur est allé ailleurs, ou le compte a changé : cette réponse ne sert plus
+ if(n!==tour||S!==ici||sv.u!==u||sv.id!==id||!BUREAU.ouvert())return;
+ enCours=null;if(!p){echec={d,perdue:p===null};if(p===null){sv.jj=(sv.jj||Object.keys(sv.log).map(Number)).filter(x=>x!==d);store()}showCal();return}
+ dessous=S;const l=LANGS[p.l]?p.l:L;revoir({...p,v:'end',l,th:p.th||themeOf(d,l)},lundi(d));scrollTo(0,0);$('ebs').focus({preventScroll:true})}
+// Retour au calendrier, à la même semaine, par-dessus l'écran d'avant
+function retour(){const{revue,day}=S;S=dessous||{v:'home'};recul=Math.max(0,(lundi(dayNo())-revue)/7);show();showCal();BUREAU.calendrier(day)}
 // Étiquette d'une réponse trouvée. Le nom du palier est caché à l'écran, mais lu par les lecteurs d'écran.
 const etiq=(t,g,u)=>{const e=el(t,'t'+g.t);e.append(el('small','',u.tiers[g.t]+' : '),...BUREAU.points(g.n+' ','+'+fmt(g.p)));return e};
 function show(){
@@ -237,7 +272,9 @@ function show(){
  window.AURACOMPTES?.vue?.(S.v);
  // Nouveau design (bureau.js) : textes et menu en plus
  BUREAU.vue({S,sv,L,u,x,fmt,quand,maj,jour:dayNo(),fini:S.v==='home'&&faite(dayNo()),theme:themeOf,attend,panne,moy,etiq,showCal,
-  lis:(k,l=L)=>{const z=parse(k,l);return[z.c.q,z.con?conText(z.con,LANGS[l]):'']},place:BD?.jour?.moi&&BD.jour.d===S.day?x.place(fmt(BD.jour.moi[1]),fmt(BD.jour.n)):''});
+  ancienne:ancienne(),retour,
+  // Question retirée du jeu depuis cette partie : on ne montre jamais une autre question à sa place
+  lis:(k,l=L)=>{if(S.revue!=null&&typeof k==='string'&&!cats(l).by[k.split('|')[0]])return[LANGS[l].sig[3],''];const z=parse(k,l);return[z.c.q,z.con?conText(z.con,LANGS[l]):'']},place:BD?.jour?.moi&&BD.jour.d===S.day?x.place(fmt(BD.jour.moi[1]),fmt(BD.jour.n)):''});
 }
 function start(){
  const d=dayNo();
@@ -258,13 +295,13 @@ function end(){
  if(S.day!=null){sv.d[L]=S;if(sv.sd!==S.day){sv.streak=sv.sd===S.day-1?(sv.streak||0)+1:1;sv.sd=S.day;sv.log[S.day]=S.score;sv.tot+=S.score;sv.q=[...sv.q,[S.day,S.score]].slice(-30);counted=S;setTimeout(()=>push(),6e3)}if(!DEV)window.AURACOMPTES?.fin?.(L,S,Promise.allSettled([...cherche]))}
  // Le score part avec la fin. S'il reste une réponse cherchée sur le web, on attend ses points, 7 s au plus.
  const s=S,compte=()=>mesure(s,'fin',['s'+Math.min(270,Math.floor(s.score/500))]);if(cherche.size)patience(Promise.allSettled([...cherche]),7e3).catch(()=>{}).then(compte);else compte();
- store();show();scrollTo(0,0);
+ store();garde(s);show();scrollTo(0,0);
 }
 function say(big,small,bad){const b=el('b','',big);$('say').replaceChildren(b,el('span','',small));if(bad){const f=$('f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}}
 function fail(x){hype=Math.max(0,hype-5);leak=2.5;laugh();S.no=[...(S.no||[]),x].slice(-12);wrong.push(x.slice(0,50));say(rnd(U().lol),x,1)}
 function win(k,t,o,qi){
  const p=PTS[t]*mult(),e={...o,n:k,t,p};
- if(qi!==S.i||S.v!=='play'){const h=S.hist[qi];if(!h||h.got.some(g=>g.n===k))return;h.got.push(e);h.gain+=p;S.score+=p;if(S.v==='end'&&counted===S){sv.tot+=p;sv.log[S.day]+=p;const z=sv.q.at(-1);if(z?.[0]===S.day)z[1]+=p}if(S.v==='end')store();if(S.v==='res'||S.v==='end')show();return}
+ if(qi!==S.i||S.v!=='play'){const h=S.hist[qi];if(!h||h.got.some(g=>g.n===k))return;h.got.push(e);h.gain+=p;S.score+=p;if(S.v==='end'&&counted===S){sv.tot+=p;sv.log[S.day]+=p;const z=sv.q.at(-1);if(z?.[0]===S.day)z[1]+=p}if(S.v==='end'){store();garde(S)}if(S.v==='res'||S.v==='end')show();return}
  leak=0;hype=Math.min(100,hype+UP[t]);S.score+=p;S.got.push(e);cheer(t);if(t===4)mlg(p);else SON.joue('bien'+t);if(hype>=100&&!plein){plein=1;setTimeout(()=>SON.joue('ecrase'),120)}
  say(rnd(U().react[t]),k+' +'+fmt(p));if(o.risk)$('say').append(el('em','',U().risk));if(o.near||o.web){const m=el('em','',o.web?U().web:U().near);if(o.near)m.append(el('b','',k));$('say').append(m)}show()}
 // Réponses encore cherchées sur le web : à la dernière question, elles peuvent ajouter des points juste après la fin
@@ -298,8 +335,8 @@ $('bday').onclick=async()=>{const C=window.AURACOMPTES,d=dayNo(),ici=S,compte=!D
 $('again').onclick=()=>{S={v:'home'};show();scrollTo(0,0)};
 $('lang').replaceChildren(...Object.entries(LANGS).map(([k,v])=>{const o=el('option','',v.name);o.value=k;return o}));$('lang').onchange=e=>setLang(e.target.value);
 // Bouton « Partager » : partage.js lit ici la partie affichée. Seulement les niveaux des réponses (rows), jamais les réponses.
-const aPartager=()=>({lang:L,l:S.l||L,num:S.day!=null?'#'+S.day:'',theme:S.th||'',score:fmt(S.score),res:$('em').textContent,av:sv.av,rows:S.hist.map(h=>h.got.map(g=>g.t)),serie:S.day!=null&&sv.streak>1?U().streak(sv.streak):'',bas:S.score<RANK[1],dev:DEV});
-$('part').addEventListener('click',()=>mesure(S,'partage'));
+const aPartager=()=>({lang:L,l:S.l||L,num:S.day!=null?'#'+S.day:'',theme:S.th||'',score:fmt(S.score),res:$('em').textContent,av:sv.av,rows:S.hist.map(h=>h.got.map(g=>g.t)),serie:S.day!=null&&!ancienne()&&sv.streak>1?U().streak(sv.streak):'',bas:S.score<RANK[1],dev:DEV});
+$('part').addEventListener('click',()=>{if(!ancienne())mesure(S,'partage')});
 // --- Classement mondial : réservé aux comptes, avec le nom du compte. Rien n'est envoyé avant que le joueur choisisse d'y entrer. sv.j = il y est.
 // Ces appels portent la connexion du joueur, comme le suivi des réponses (track). Pour ce suivi, la base garde des compteurs anonymes et, par compte, les questions déjà comptées aujourd'hui.
 const rpcJ=async(f,p)=>{const t=await window.AURACOMPTES?.jeton?.();if(sv.u&&!t)throw 0;return rpc(f,{p},t?{headers:{'content-type':'application/json',apikey:SUIVI.key,authorization:'Bearer '+t}}:{})};
@@ -361,7 +398,7 @@ const goto=v=>{S={v};bye=0;show();scrollTo(0,0)};
 $('olb').onclick=$('elb').onclick=()=>{onglet='jour';veille=false;flashe='';goto('rank');push()};
 for(const b of $('lbo').children)b.onclick=()=>{onglet=b.dataset.v;veille=false;show()};$('lbh').onclick=()=>{veille=!veille;show()};
 $('oav').onclick=()=>{$('skn').textContent='';$('skbuy').hidden=true;tryOn=null;goto('skin')};
-$('cbt').onclick=()=>{recul=0;showCal();BUREAU.calendrier()||$('cald').showModal()};$('calp').onclick=()=>{recul++;showCal()};$('caln').onclick=()=>{recul--;showCal()};$('calx').onclick=()=>$('cald').close();$('cald').onclick=e=>{if(e.target===$('cald'))$('cald').close()};
+$('cbt').onclick=()=>{if(S.revue!=null){S=dessous||{v:'home'};show()}recul=0;annule();showCal();BUREAU.calendrier()||$('cald').showModal()};$('calp').onclick=()=>{recul++;annule();showCal()};$('caln').onclick=()=>{recul--;annule();showCal()};$('calx').onclick=()=>$('cald').close();$('cald').onclick=e=>{if(e.target===$('cald'))$('cald').close()};
 $('lbb').onclick=()=>goto('home');$('skb').onclick=()=>{goto('home');if(sv.j&&!DEV)push()};
 $('jg').onclick=()=>window.AURACOMPTES.nom()?push(true):window.AURACOMPTES.ouvre();
 $('lv').onclick=async()=>{if(!bye){bye=1;show();return}try{await rpcJ('quitter',{});delete sv.j;store();bye=0;BD=null;push()}catch{bdS='net';show()}};
@@ -457,18 +494,19 @@ const avance=()=>{const d=dayNo(),k=cle(d+1);for(const x of jour(d)===6&&k&&k!==
 const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:()=>{home();$('bday').click()},go:d=>{devDay=d;panne=false;home();avance()},
-  aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=gains=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
+  aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=gains=null;fill();devDay=null;try{localStorage.removeItem(KEY);localStorage.removeItem(PARTIES)}catch{}home()}};
  const s=el('script');s.src='dev.js?v=20270101a';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
  let vrai={};if(DEVC){try{vrai=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}complete(vrai)}
- window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,horsStats,...DEVC?
+ window.AURACOMPTES={today,uuid,lang:()=>L,dev:DEVC,modeDev,panneau,horsStats,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
-  {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=gains=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20270101a';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
+  {get:()=>sv,set:o=>{if(o.u!==sv.u){BD=gains=null;annule();if(S.revue!=null)S={v:'home'}}sv=o;fill();amorce();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid&&!ancienne())revoir(p,S.revue);else if(S.v==='home')show();else if(BUREAU.neuf())showCal()},push,rang:()=>{if(S.v==='rank')show()}}};
+ const s=el('script');s.src='comptes.js?v=20270101b';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 BUREAU.change(()=>show());
+amorce();
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}avance();requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }

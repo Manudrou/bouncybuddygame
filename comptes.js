@@ -1,6 +1,6 @@
 // Comptes facultatifs : connexion Google par Supabase et sauvegarde du progrès. Chargé par game.js, sauf avec ?dev=1.
 // La sauvegarde du jeu reste la clé « maxaura ». Champs ajoutés : id (cette sauvegarde), u (compte), a (statistiques venues
-// des autres appareils), cq (parties à envoyer), jp (partie qui compte pour hier, aujourd'hui et demain), dbl (jour d'un doublon retiré), vu (empreinte du dernier progrès envoyé), avt (avatar et heure du choix),
+// des autres appareils), cq (parties à envoyer), jp (partie qui compte pour hier, aujourd'hui et demain), jj (jours dont la base a la partie), dbl (jour d'un doublon retiré), vu (empreinte du dernier progrès envoyé), avt (avatar et heure du choix),
 // nom ([nom d'utilisateur, date du choix]). Les règles du nom sont dans pseudos.sql.
 // En mode dev, G.get() donne toujours la vraie sauvegarde : la partie de test reste dans game.js.
 {
@@ -12,7 +12,7 @@ es:{c:`Cuenta`,on:`Cuenta conectada`,t:`Guarda tu racha`,p:`Encuentra tu racha, 
 pt:{c:`Conta`,on:`Conta conectada`,t:`Salve sua sequência`,p:`Tenha sua sequência, seu recorde, sua aura e seu avatar em todos os seus aparelhos. É opcional.`,g:`Continuar com o Google`,priv:`Privacidade`,x:`Fechar`,who:`Conectado: `,ok:`Progresso salvo`,off:`Sem conexão. Seu progresso fica aqui e será enviado depois.`,out:`Sair da conta`,del:`Excluir minha conta`,dq:`Excluir sua conta e todo o progresso, em todo lugar? Não dá para desfazer.`,dy:`Sim, excluir tudo`,no:`Cancelar`,iq:`Esta conta já tem progresso. Adicionar também o deste aparelho?`,iy:`Sim, adicionar`,in:`Não, não é meu`,err:`Não deu certo. Tente mais tarde.`,gone:`Conta excluída.`,late:`Você saiu. O que falta enviar vai na próxima vez que você entrar aqui.`,nt:`Escolha seu nome`,np:`É o nome que os outros vão ver no ranking. Não use seu nome real.`,nr:`De 3 a 15 caracteres: letras sem acento, números e _. Você poderá mudar em 30 dias.`,nl:`Seu nome de usuário`,na:`Outro nome`,ng:`Usar este nome`,nm:`Mudar de nome`,n0:`Verificando...`,n1:`Este nome está livre`,n2:`Este nome já existe`,n3:`Este nome não é permitido. Tente outro.`,n4:`Use de 3 a 15 caracteres: letras sem acento, números e _`,n5:`Não dá para verificar agora. Tente mais tarde.`,nd:`Você poderá mudar de nome a partir de #.`}};
 const T=()=>TXT[G.lang()]||TXT.en;
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}},has:k=>{try{return localStorage.getItem(k)!=null}catch{return false}}};
-const uuid=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+const uuid=G.uuid;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 // --- Calculs, sans réseau
@@ -53,7 +53,8 @@ const verrou=f=>navigator.locks?navigator.locks.request('maxaura-synchro',f):f()
 // Une partie par jour et par compte, toutes langues confondues : la première reçue par la base (partie-unique.sql).
 const premiere=async d=>(await lire(db.from('comptes_parties').select('lang,partie').eq('day',d).order('cree').limit(1)))[0];
 // Garde la partie qui compte pour ce jour. Si elle vient de cet appareil, sa copie d'ici est plus complète (mots refusés).
-const retient=(sv,d,{lang:l,partie:p})=>{if(!Array.isArray(p.hist)||!Array.isArray(p.qs))return;const m=Object.values(sv.d||{}).find(x=>x.sid&&x.sid===p.sid);(sv.jp||={})[d]={...(m||p),l}};
+const copie=(sv,{lang:l,partie:p})=>{if(!Array.isArray(p?.hist)||!Array.isArray(p.qs))return null;const m=Object.values(sv.d||{}).find(x=>x.sid&&x.sid===p.sid);return{...(m||p),l}};
+const retient=(sv,d,x)=>{const p=copie(sv,x);if(p)(sv.jp||={})[d]=p};
 // Ce doublon ne compte pas : il sort des statistiques et du record, et l'aura du jour redevient celle de la première partie (g).
 function retire(sv,x,g){const n=+g.partie.score||0,b=sv.b||{};
  sv.st=cumul(sv.st,contrib(x.lang,x.p),-1);
@@ -95,7 +96,7 @@ async function recoit(sv){
  sv.st=cumul(propre(sv),a);sv.a=a;recoitAura(sv,autres);
  for(const{progres:p}of autres)sv.b=records(sv.b,p.b);
  const s=serie([...suite(sv),...rows.flatMap(r=>suite(r.progres)),...dates.map(x=>[x.day,x.day])]);if(s){sv.sd=s[1];sv.streak=s[1]-s[0]+1}
- sv.jp={};for(const x of parties)if(!sv.jp[x.day])retient(sv,x.day,x);
+ sv.jj=[...new Set(dates.map(x=>x.day))];sv.jp={};for(const x of parties)if(!sv.jp[x.day])retient(sv,x.day,x);
 }
 let cours=null,frais=0,encore=0;
 // Après une panne, on réessaie chaque minute tant que la page est ouverte
@@ -149,7 +150,7 @@ async function disparu(){const id=user?.id||G.get().u;oublie(id);await db.auth.s
 // --- Entrer et sortir d'un compte
 const garde=(sv,uid)=>{if(attente(sv))ls.set('maxaura-u-'+uid,sv);else ls.del('maxaura-u-'+uid)};
 const invite=()=>{const sv=G.get(),i=ls.get('maxaura-invite');ls.del('maxaura-invite');G.set(i?{...i,lang:sv.lang,mute:sv.mute}:vide(sv));G.store();G.show()};
-const oublie=id=>{user=null;window.TABLEAU?.ferme();etat='';sansNom=false;classe=null;ls.del('maxaura-u-'+id);const i=ls.get('maxaura-ids')||{};delete i[id];ls.set('maxaura-ids',i);if(G.get().u)invite();vue()};
+const oublie=id=>{user=null;window.TABLEAU?.ferme();etat='';sansNom=false;classe=null;ls.del('maxaura-u-'+id);const i=ls.get('maxaura-ids')||{},ps=ls.get('maxaura-parties');if(ps?.[i[id]]){delete ps[i[id]];ls.set('maxaura-parties',ps)}delete i[id];ls.set('maxaura-ids',i);if(G.get().u)invite();vue()};
 function detache(){const sv=G.get();user=null;window.TABLEAU?.ferme();etat='';ask=null;sansNom=false;classe=null;$('cpn').close();if(sv.u){garde(sv,sv.u);invite()}vue();if(!ls.has(SES))quitte()}
 // --- Mode développeur : est_dev() (developpeurs.sql) dit si le compte connecté y a droit. Aucun compte n'est écrit ici.
 let droit='',vuDev='',reponse=null;
@@ -257,6 +258,11 @@ G.fin=(l,p,cherche)=>{const sv=G.get();p.sid=sv.id+l+p.day;if(!sv.u)return;(sv.c
 // Avant une partie : le compte en a-t-il déjà une ce jour-là ? Une seule petite demande, dès que la connexion est connue.
 let su;const connu=new Promise(r=>su=r);
 G.verifie=async d=>{await connu;const sv=G.get();if(!user||sv.u!==user.id)return;const x=await premiere(d);if(x&&G.get()===sv){retient(sv,d,x);G.store()}};
+// Une ancienne partie, pour « Revoir » dans le calendrier : lue au clic, avec la session du joueur, et jamais gardée ici. La première reçue si ce jour en a plusieurs.
+// null : la base n'en a pas. Erreur : panne de réseau, ou ce n'est plus le même compte.
+G.partie=async d=>{const uid=G.get().u,bon=()=>{if(!user||user.id!==uid||G.get().u!==uid)throw Error('compte')};
+ await connu;if(!user&&ls.has(SES))await demarre();bon();
+ const[x]=await lire(db.from('comptes_parties').select('lang,partie').eq('user_id',uid).eq('day',d).order('cree').limit(1));bon();return x?copie(G.get(),x):null};
 // Pour le classement : essaie d'envoyer les parties en attente. S'il en reste, le classement repartira après le prochain envoi réussi.
 G.envoie=async()=>{await synchro().catch(()=>{});if(G.get().cq?.length)classe=null};
 const relance=()=>{if(user&&!ls.has(SES))detache();else if(user&&!document.hidden&&Date.now()-frais>3e4)entre();else if(!user&&ls.has(SES))demarre()};

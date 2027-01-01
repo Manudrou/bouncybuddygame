@@ -252,6 +252,13 @@ html.telephone #bcaj .th{--n:22;font-size:max(14px,calc(var(--n) * var(--u)));li
 html.telephone #bcaj .now .th{--n:36}html.telephone #bcaj .now .th[data-p="1"]{--n:31}html.telephone #bcaj .now .th[data-p="2"]{--n:26}html.telephone #bcaj .now .th[data-p="3"]{--n:22;white-space:normal}
 html.telephone #bcaj :is(.sc,.etat){flex:none;font-size:calc(20 * var(--u));white-space:nowrap}html.telephone #bcaj .etat{font-size:var(--t16)}html.telephone #bcaj .now .sc{font-size:calc(25 * var(--u))}
 html.telephone #bcaj canvas{position:absolute;right:calc(8 * var(--u));bottom:calc(-8 * var(--u))}
+html.telephone #bcah #bca2{width:auto;padding:0 calc(10 * var(--u));font-size:var(--t15);line-height:1;white-space:nowrap}
+/* « Revoir » : ::after couvre toute la ligne, donc on touche n'importe où. Le bouton ne bouge pas quand on appuie : sinon ::after ne couvrirait plus que lui. */
+html.telephone #bcaj .fin{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:calc(2 * var(--u))}html.telephone #bcaj .fin .sc{line-height:1}
+html.telephone #bcaj .rev{min-height:0;padding:0 calc(8 * var(--u));border:2px solid var(--ink);border-radius:calc(8 * var(--u));background:#fff;color:var(--ink);font-size:var(--t14);line-height:1.2;transform:none}html.telephone #bcaj .rev::after{content:"";position:absolute;inset:0}
+/* Partie pas chargée : message et « Réessayer », au-dessus des jours */
+html.telephone #bcae{flex:none;display:flex;align-items:center;gap:calc(10 * var(--u));margin:calc(-4 * var(--u)) 0 calc(10 * var(--u));padding:calc(7 * var(--u)) calc(12 * var(--u));border:var(--b3) solid var(--ink);border-radius:calc(16 * var(--u));background:#fff;font-size:var(--t15);line-height:1.2}html.telephone #bcam{flex:1}
+html.telephone #bcar{flex:none;min-height:44px;padding:0 calc(12 * var(--u));border:var(--b3) solid var(--ink);border-radius:calc(12 * var(--u));background:var(--lime);font-size:var(--t15);line-height:1;white-space:nowrap}
 
 /* Réglages : langue et son. « Comment jouer » a le même style. */
 html.telephone :is(#tr,#bd,#cpd,#cpn){width:min(calc(100vw - 24px),calc(362 * var(--u)));max-height:calc(var(--hv) - 24px);padding:calc(18 * var(--u));border:var(--b4) solid var(--ink);border-radius:calc(22 * var(--u));background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain;font-size:var(--t16);font-weight:700}
@@ -303,4 +310,4 @@ html.telephone #rank:not([hidden]){--min:344;grid-template-columns:minmax(0,.85f
 html.telephone #skin:not([hidden]){--min:336;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}html.telephone #skc[data-c] fieldset{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))!important}html.telephone #skg{grid-area:1/1/-1/1;max-height:calc(100% - 10px)}html.telephone #bk{grid-column:2;margin:-6px -6px 0;padding:6px}html.telephone #skc{grid-column:2}}
 
 /* Téléphone couché : menu plus bas, sur une ligne */
-@media(max-height:480px) and (orientation:landscape){html.telephone{--nav:calc(56px + var(--bas))}html.telephone #tn button{flex-direction:row;gap:6px}html.telephone #tn{padding-block:4px calc(4px + var(--bas))}}
+@media(max-height:480px) and (orientation:landscape){html.telephone{--nav:calc(56px + var(--bas))}html.telephone #bcaj li{min-height:50px}html.telephone #tn button{flex-direction:row;gap:6px}html.telephone #tn{padding-block:4px calc(4px + var(--bas))}}
