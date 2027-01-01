@@ -23,7 +23,8 @@ const find=(c,txt)=>{const k=norm(txt);if(!k)return;if(c.m.has(k))return c.m.get
 // - sur l'ordinateur (fichier ouvert ou localhost), sans compte : ?dev=1 l'active, ?dev=0 le coupe ;
 // - partout, par le menu Compte, pour les comptes de developpeurs.sql. DEVC est alors le compte qui l'a activé dans cet onglet.
 //   Le panneau attend que la base confirme (comptes.js). Sans confirmation, la page revient au mode normal.
-const DEVL=(()=>{if(location.protocol!=='file:'&&!['localhost','127.0.0.1'].includes(location.hostname))return false;const p=new URLSearchParams(location.search).get('dev');try{if(p==='1')localStorage.setItem('maxaura-dev','1');if(p==='0')localStorage.removeItem('maxaura-dev');return localStorage.getItem('maxaura-dev')==='1'}catch{return p==='1'}})();
+const ORDI=location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname);
+const DEVL=(()=>{if(!ORDI)return false;const p=new URLSearchParams(location.search).get('dev');try{if(p==='1')localStorage.setItem('maxaura-dev','1');if(p==='0')localStorage.removeItem('maxaura-dev');return localStorage.getItem('maxaura-dev')==='1'}catch{return p==='1'}})();
 const AVEC=typeof COMPTES!=='undefined'&&!!COMPTES.url&&!window.claude&&/^http/.test(location.protocol);
 const DEVC=(()=>{try{return!DEVL&&AVEC&&sessionStorage.getItem('maxaura-dev-compte')||''}catch{return''}})(),DEV=DEVL||!!DEVC,KEY=DEV?'maxaura-test':'maxaura';
 const modeDev=id=>{try{if(id)sessionStorage.setItem('maxaura-dev-compte',id);else sessionStorage.removeItem('maxaura-dev-compte')}catch{return}location.reload()};
@@ -76,7 +77,7 @@ const mix=(past,even,rd,j)=>{const P=pool(j),last=new Map();past.forEach((k,i)=>
 // Même suite de parties pour tous : chaque jour retire ses questions du paquet
 const plan={};
 const daily=n=>{const p=plan[L]||=[];while(p.length<=n)p.push(mix(p.flat(),0,rng(p.length*7919+3),jour(p.length)));return p[n]};
-window.AURA={cats,find,norm,variants,daily,duJour,charge,fits,setL:l=>L=l,web:x=>lookup(...x),jour};
+window.AURA={cats,find,norm,variants,daily,duJour,charge,fits,setL:l=>L=l,web:x=>lookup(...x),jour,RANK};
 let sv={};try{sv=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const complete=sv=>{sv.d??={};sv.b??={};sv.seen??={};sv.st??={};sv.web??={};sv.av=avOk(sv.av??'0-1-0-0-0-0').join('-');sv.q??=[];sv.own??=[];sv.pc??=0;if(!sv.log){sv.log={};Object.values(sv.d).forEach(x=>sv.log[x.day]??=x.score||0)}
  // Aura totale : la première partie de chaque jour. Reprend les parties déjà sauvegardées.
@@ -97,6 +98,27 @@ function track(c,h,wrong){
  const o=(sv.st[L]||={})[c.cid]||={};bump(o,'#n');bump(o,'#a',h.got.length);bump(o,'#s',h.gain);bump(o,'#w',wrong.length);h.got.forEach(g=>g.k0&&bump(o,g.k0));
  // Suivi mondial : seulement avec un compte, pour que la base compte chaque question une fois par jour (securite.sql)
  if(sv.u)rpcJ('joue',{l:L,c:c.cid,a:h.got.length,s:h.gain,w:wrong.length,i:h.got.map(g=>g.k0).filter(Boolean),m:wrong}).catch(()=>{})}
+// --- Page Stats (stats.sql) : totaux anonymes, avec ou sans compte. Le navigateur retient lui-même ce qu'il a déjà compté, et envoie seulement des mots comme « nouveau » ou « q3 ».
+// Mémoire de ce navigateur, jamais envoyée : p = jour de la première partie comptée ici (-1 : jouait déjà avant), j = dernier jour compté, f = étapes déjà comptées ce jour-là,
+// non = 1 dès qu'un compte développeur s'est connecté ici : ce navigateur ne compte plus, même déconnecté.
+// Rien n'est compté en mode dev, sur l'ordinateur d'un développeur (localhost), dans l'aperçu Claude, ni si le navigateur ne peut rien retenir.
+const MES='maxaura-stats',memo=()=>{try{const t=JSON.parse(localStorage.getItem(MES)||'{}')||{};localStorage.setItem(MES,JSON.stringify(t));return t}catch{return null}},retiens=m=>{try{localStorage.setItem(MES,JSON.stringify(m))}catch{}};
+const horsStats=()=>{const m=memo();if(m&&!m.non)retiens({non:1})};
+// s : la partie. cle : l'étape. plus : clé ajoutée au même envoi. Une étape compte une fois par jour et par langue, même si la page est rechargée ou si l'envoi échoue :
+// un envoi perdu n'est pas refait, pour ne jamais compter double. Le jeu n'attend jamais la réponse. L'envoi part sans la connexion du joueur.
+let mesures=Promise.resolve();
+const mesure=(s,cle,plus=[])=>{if(DEV||ORDI||window.claude||!SUIVI.url||s.day==null)return;
+ const d=s.day,l=s.l||L,compte=!!sv.u,ancien=Object.keys(sv.log).length>0;
+ mesures=mesures.then(async()=>{
+  // Compte connecté : on compte seulement si la base dit que ce n'est pas un développeur. Dans le doute, rien.
+  if(lie()&&await window.AURACOMPTES?.estDev?.()!==false&&compte)return;
+  const m=memo(),k=[];if(!m||m.non)return;
+  if(cle==='debut'&&m.j!==d){k.push(compte?'joueur_c':'joueur_s');
+   if(m.p==null){m.p=ancien?-1:d;if(!ancien)k.push('nouveau')}else if(m.p>=0&&[1,7].includes(d-m.p))k.push('retour'+(d-m.p));
+   m.j=d;m.f=[]}
+  // Une étape suit toujours un début compté ici le même jour
+  if(m.j!==d||m.f.includes(l+cle)||cle!=='debut'&&!m.f.includes(l+'debut'))return;
+  m.f.push(l+cle);retiens(m);rpc('compteur',{p:{j:d,l,k:[...k,cle,...plus]}},{keepalive:true}).catch(()=>{})}).catch(()=>{})};
 // La rareté suit les vrais joueurs dès qu'un thème a été joué 30 fois
 const tier=(c,it)=>{const s=R?.[c.cid],n=s?.['#n']||0;if(it.risk||n<30||!(it.k0 in s))return it.t;const q=s[it.k0]/n;return q>.35?0:q>.18?1:q>.08?2:q>.02?3:4};
 const topOf=(s,c)=>{const e=Object.entries(s).filter(x=>x[0][0]!=='#'&&!c.m.get(norm(x[0]))?.it.risk).sort((a,b)=>b[1]-a[1])[0];const it=e&&c.m.get(norm(e[0]))?.it;return it?[it.n,Math.round(e[1]/s['#n']*100)]:null};
@@ -214,17 +236,20 @@ function start(){
  const p=faite(d);if(p){revoir(p);return}
  const qs=duJour(d)||(remoteDay?.d===d?remoteDay.q:daily(d));
  (sv.seen[L]||=[]).push(...qs);store();
- S={v:'play',day:d,l:L,th:themeOf(d),qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();
+ S={v:'play',day:d,l:L,th:themeOf(d),qs,i:0,score:0,hist:[],got:[],left:SEC};hype=25;ask();mesure(S,'debut');
 }
 function ask(){leak=0;wrong=[];S.v='play';S.got=[];S.left=SEC;$('a').value='';$('say').textContent='';show();scrollTo(0,0);$('a').focus({preventScroll:true})}
-function finish(){
- const{c,con}=parse(S.qs[S.i]),said=new Set(S.got.map(g=>g.id));
+// passe : le joueur a cliqué sur « Passer ». Sans aucune bonne réponse, ni réponse encore cherchée, la question compte comme passée dans les stats.
+function finish(passe){
+ const{c,con}=parse(S.qs[S.i]),said=new Set(S.got.map(g=>g.id));mesure(S,'q'+(S.i+1),passe&&!S.got.length&&!cherche.size?['p'+(S.i+1)]:[]);
  S.hist.push({got:S.got,w:wrong.length,gain:S.got.reduce((s,g)=>s+g.p,0),ex:[x=>x.t<2,x=>x.t===2,x=>x.t>2].flatMap(f=>shuf(c.items.filter(x=>!x.risk&&f(x)&&!said.has(x.id)&&fits(con,x.n)),Math.random).slice(0,2)).map(x=>x.n)});
  track(c,S.hist[S.i],wrong);S.v='res';SON.joue(!S.got.length?'triste':S.got.length>4||S.got.some(x=>x.t>2)?'bravo':'bien2');$('a').blur();show();$('next').focus({preventScroll:true});
 }
 function end(){
  S.v='end';SON.joue(S.score<RANK[1]?'triste':'bravo');if(S.score>(sv.b[L]||0)){S.rb=sv.b[L]||0;sv.b[L]=S.score}
  if(S.day!=null){sv.d[L]=S;if(sv.sd!==S.day){sv.streak=sv.sd===S.day-1?(sv.streak||0)+1:1;sv.sd=S.day;sv.log[S.day]=S.score;sv.tot+=S.score;sv.q=[...sv.q,[S.day,S.score]].slice(-30);counted=S;setTimeout(()=>push(),6e3)}if(!DEV)window.AURACOMPTES?.fin?.(L,S,Promise.allSettled([...cherche]))}
+ // Le score part avec la fin. S'il reste une réponse cherchée sur le web, on attend ses points, 7 s au plus.
+ const s=S,compte=()=>mesure(s,'fin',['s'+Math.min(270,Math.floor(s.score/500))]);if(cherche.size)patience(Promise.allSettled([...cherche]),7e3).catch(()=>{}).then(compte);else compte();
  store();show();scrollTo(0,0);
 }
 function say(big,small,bad){const b=el('b','',big);$('say').replaceChildren(b,el('span','',small));if(bad){const f=$('f');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}}
@@ -251,7 +276,7 @@ $('f').onsubmit=async e=>{
  if(!fits(con,n)){if(S.v==='play'&&S.i===qi)say(n+' ?',u.but+conText(con).toLowerCase(),1);return}
  if(S.v==='play'&&S.got.some(g=>g.n===n)){say(u.dup,n,1);return}
  win(n,web.t,{id:-1,web:1},qi)};
-$('skip').onclick=()=>S.v==='play'&&finish();
+$('skip').onclick=()=>S.v==='play'&&finish(1);
 $('next').onclick=()=>{if(S.v!=='res')return;if(S.i+1<S.qs.length){S.i++;ask()}else end()};
 // Joueur connecté : on vérifie son compte avant chaque partie, 6 s au plus. Sans réponse, il joue quand même et le doublon se règle à l'envoi.
 // Changer d'écran ou de langue pendant l'attente l'annule, et une question du menu Compte passe d'abord.
@@ -266,6 +291,7 @@ $('again').onclick=()=>{S={v:'home'};show();scrollTo(0,0)};
 $('lang').replaceChildren(...Object.entries(LANGS).map(([k,v])=>{const o=el('option','',v.name);o.value=k;return o}));$('lang').onchange=e=>setLang(e.target.value);
 // Bouton « Partager » : partage.js lit ici la partie affichée. Seulement les niveaux des réponses (rows), jamais les réponses.
 const aPartager=()=>({lang:L,l:S.l||L,num:S.day!=null?'#'+S.day:'',theme:S.th||'',score:fmt(S.score),res:$('em').textContent,av:sv.av,rows:S.hist.map(h=>h.got.map(g=>g.t)),serie:S.day!=null&&sv.streak>1?U().streak(sv.streak):'',bas:S.score<RANK[1],dev:DEV});
+$('part').addEventListener('click',()=>mesure(S,'partage'));
 // --- Classement mondial : réservé aux comptes, avec le nom du compte. Rien n'est envoyé avant que le joueur choisisse d'y entrer. sv.j = il y est.
 // Ces appels portent la connexion du joueur, comme le suivi des réponses (track). Pour ce suivi, la base garde des compteurs anonymes et, par compte, les questions déjà comptées aujourd'hui.
 const rpcJ=async(f,p)=>{const t=await window.AURACOMPTES?.jeton?.();if(sv.u&&!t)throw 0;return rpc(f,{p},t?{headers:{'content-type':'application/json',apikey:SUIVI.key,authorization:'Bearer '+t}}:{})};
@@ -411,15 +437,15 @@ const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:()=>{home();$('bday').click()},go:d=>{devDay=d;panne=false;home();avance()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=gains=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261231g';document.body.append(s)};
+ const s=el('script');s.src='dev.js?v=20270101a';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
  let vrai={};if(DEVC){try{vrai=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}complete(vrai)}
- window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
+ window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,horsStats,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
   {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=gains=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261231g';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
+ const s=el('script');s.src='comptes.js?v=20270101a';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}avance();requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);

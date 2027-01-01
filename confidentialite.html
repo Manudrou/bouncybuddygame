@@ -10,7 +10,7 @@
 body{margin:0;color-scheme:light;background:#bf5a3c;color:#111;font:600 17px/1.5 "Baloo 2",system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:16px;display:grid;gap:14px}
 .card{background:#fff;border-radius:22px;padding:22px;overflow-wrap:anywhere}
-h1{font-size:clamp(32px,9vw,48px);line-height:1;margin:0 0 8px;font-weight:800}h2{font-size:20px;line-height:1.2;margin:20px 0 4px;font-weight:800}p{margin:0}.small{font-size:15px;color:#5c4a42}
+h1{font-size:clamp(32px,9vw,48px);line-height:1;margin:0 0 8px;font-weight:800}h2{font-size:20px;line-height:1.2;margin:20px 0 4px;font-weight:800}p{margin:0}p+p{margin-top:10px}.small{font-size:15px;color:#5c4a42}
 a{color:#b01035}[hidden]{display:none!important}:focus-visible{outline:4px solid #00d5ff;outline-offset:2px}
 select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;padding:6px 16px;background:#fff;color:inherit;width:100%}
 .retour{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:22px;border-radius:14px;background:#ffe500;color:#111;font-weight:800;text-decoration:none}
@@ -21,23 +21,25 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <select id="lang" aria-label="Langue / Language"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português (Brasil)</option></select>
 <section class="card" id="fr" lang="fr">
 <h1>Confidentialité</h1>
-<p class="small">Dernière mise à jour : 31 décembre 2026</p>
+<p class="small">Dernière mise à jour : 1er janvier 2027</p>
 <h2>Sans compte</h2>
-<p>Ta série, ton record, ton aura, ton avatar, tes statistiques et ta dernière partie restent dans ton navigateur. Nous ne les recevons pas.</p>
+<p>Ta série, ton record, ton aura, ton avatar, tes statistiques et ta dernière partie restent dans ton navigateur. Nous recevons seulement les compteurs anonymes décrits plus bas.</p>
 <h2>Avec un compte Google</h2>
 <p>Google transmet ton adresse courriel, ton nom, ta photo et ton identifiant Google. Ils servent à te reconnaître et ne sont jamais montrés aux autres joueurs. Tu choisis un nom d'utilisateur, et nous gardons la date de ce choix. Nous gardons aussi tes parties (date, langue, questions, réponses acceptées, score), ta série, ton record, ton aura par jour, ton avatar et tes statistiques, pour les retrouver sur tous tes appareils. Nous ne voyons jamais ton mot de passe.</p>
 <h2>Classement mondial</h2>
 <p>Il est facultatif et demande un compte. Si tu y entres, tout le monde peut voir ton nom d'utilisateur, ton avatar, tes scores du jour, de la veille et de la semaine, ton aura totale, tes places et les jetons gagnés la veille. Nous gardons aussi tes jetons, tes achats et tes places de chaque jour payé. « Quitter le classement » efface tout cela tout de suite, et supprimer ton compte aussi. Si un compte est masqué pour triche, nous gardons cette marque jusqu'à la suppression du compte, même s'il quitte le classement.</p>
 <h2>Statistiques anonymes</h2>
-<p>Sans compte, aucune statistique n'est envoyée. Avec un compte, pour équilibrer les questions et ajouter les réponses qui manquent, le jeu envoie après chaque question son numéro, la langue, le score, les réponses acceptées et les mots refusés. Nous en faisons seulement des compteurs, sans nom et sans lien avec toi. Pour compter chaque question une seule fois et limiter les abus, nous gardons aussi avec ton compte les questions comptées et la quantité de données envoyées, pour un seul jour à la fois : le prochain jour où tu joues les remplace. Évite d’écrire des informations personnelles dans tes réponses.</p>
+<p>Avec ou sans compte, le jeu compte les parties pour s'améliorer. Il envoie la date, la langue, si le joueur a un compte, et de simples étapes : partie commencée, question terminée ou passée, partie terminée, tranche de score et clic sur « Partager ». Nous gardons seulement des totaux par jour et par langue, sans nom, courriel, identifiant ni adresse IP.</p>
+<p>Ton navigateur retient lui-même le jour de ta première partie, le dernier jour compté et les étapes déjà comptées. Cette mémoire ne nous est pas envoyée : le jeu dit seulement « nouveau joueur », « revenu après 1 jour » ou « revenu après 7 jours ». Pour l'enlever, efface les données du site dans ton navigateur. Sans compte, ta série et ton aura partent aussi.</p>
+<p>Avec un compte, pour équilibrer les questions et ajouter les réponses qui manquent, le jeu envoie après chaque question son numéro, la langue, le score, les réponses acceptées et les mots refusés. Nous en faisons seulement des compteurs, sans nom et sans lien avec toi. Pour compter chaque question une seule fois et limiter les abus, nous gardons aussi avec ton compte les questions comptées et la quantité de données envoyées, pour un seul jour à la fois : le prochain jour où tu joues les remplace. Les mots refusés sont aussi comptés par jour, pendant environ 30 jours. Évite d’écrire des informations personnelles dans tes réponses.</p>
 <h2>Où sont les données</h2>
-<p>Le compte et le progrès sont chez Supabase, notre hébergeur de base de données. Chaque joueur peut lire seulement ses propres données. Les responsables du jeu peuvent y accéder pour le faire fonctionner. Supabase peut aussi garder des journaux techniques, comme l'adresse IP.</p>
+<p>Le compte et le progrès sont chez Supabase, notre hébergeur de base de données. Chaque joueur peut lire seulement ses propres données. Les responsables du jeu peuvent y accéder pour le faire fonctionner. Comme tout site web, Supabase reçoit ton adresse IP quand le jeu lui parle, et peut la garder dans des journaux techniques. Nous ne l'ajoutons pas aux statistiques.</p>
 <h2>Autres services</h2>
 <p>La page charge ses polices depuis Google Fonts et elle est hébergée par GitHub Pages : ces services reçoivent ton adresse IP. Un mot absent de nos listes peut être cherché sur Wikipédia, Wiktionnaire ou Fandom, qui reçoivent alors ce mot et ton adresse IP.</p>
 <h2>Ce que nous ne faisons pas</h2>
 <p>Pas de publicité et pas de vente de données.</p>
 <h2>Combien de temps</h2>
-<p>Les données du compte sont gardées jusqu'à ce que tu le supprimes.</p>
+<p>Les données du compte sont gardées jusqu'à ce que tu le supprimes. Les totaux anonymes ne sont liés à personne et sont gardés sans limite.</p>
 <h2>Supprimer tes données</h2>
 <p>Dans le jeu : Accueil > Compte connecté > Supprimer mon compte. Le compte, son nom d'utilisateur et son progrès sont effacés de la base tout de suite. Une copie peut rester dans un autre navigateur où tu étais connecté : efface les données du site pour l'enlever. Tu peux aussi retirer l'accès de Bouncy Buddy dans <a href="https://myaccount.google.com/connections">ton compte Google</a>.</p>
 <h2>Une question ?</h2>
@@ -46,23 +48,25 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 </section>
 <section class="card" id="en" lang="en">
 <h1>Privacy</h1>
-<p class="small">Last updated: December 31, 2026</p>
+<p class="small">Last updated: January 1, 2027</p>
 <h2>Without an account</h2>
-<p>Your streak, best score, aura, avatar, stats and last game stay in your browser. We don't receive them.</p>
+<p>Your streak, best score, aura, avatar, stats and last game stay in your browser. We only receive the anonymous counters described below.</p>
 <h2>With a Google account</h2>
 <p>Google sends us your email address, name, photo and Google ID. They are used to recognize you and are never shown to other players. You pick a username, and we keep the date of that choice. We also keep your games (date, language, questions, accepted answers, score), streak, best score, daily aura, avatar and stats, so you can find them on all your devices. We never see your password.</p>
 <h2>World leaderboard</h2>
 <p>It's optional and requires an account. If you join, everyone can see your username, avatar, scores for today, yesterday and the week, total aura, spots, and the tokens you earned yesterday. We also keep your tokens, your purchases and your spot for each paid day. “Leave the leaderboard” erases all of this right away, and so does deleting your account. If an account is hidden for cheating, we keep that mark until the account is deleted, even if it leaves the leaderboard.</p>
 <h2>Anonymous statistics</h2>
-<p>Without an account, no statistics are sent. With an account, to balance the questions and add missing answers, the game sends the question number, language, score, accepted answers and refused words after each question. We only turn them into counters, with no name and no link to you. To count each question only once and limit abuse, we also keep with your account the questions counted and the amount of data sent, for one day at a time: the next day you play replaces them. Please avoid typing personal information in your answers.</p>
+<p>With or without an account, the game counts games played so we can improve it. It sends the date, the language, whether the player has an account, and simple steps: game started, question finished or skipped, game finished, score range and “Share” click. We only keep totals per day and per language, with no name, email, ID or IP address.</p>
+<p>Your browser itself remembers the day of your first game, the last day counted and the steps already counted. This memory is not sent to us: the game only says “new player”, “back after 1 day” or “back after 7 days”. To remove it, clear the site's data in your browser. Without an account, your streak and aura go too.</p>
+<p>With an account, to balance the questions and add missing answers, the game sends the question number, language, score, accepted answers and refused words after each question. We only turn them into counters, with no name and no link to you. To count each question only once and limit abuse, we also keep with your account the questions counted and the amount of data sent, for one day at a time: the next day you play replaces them. Refused words are also counted per day, for about 30 days. Please avoid typing personal information in your answers.</p>
 <h2>Where the data is</h2>
-<p>Accounts and progress are stored with Supabase, our database host. Each player can only read their own data. The people running the game can access it to keep it working. Supabase may also keep technical logs, such as IP addresses.</p>
+<p>Accounts and progress are stored with Supabase, our database host. Each player can only read their own data. The people running the game can access it to keep it working. Like any website, Supabase receives your IP address when the game talks to it, and may keep it in technical logs. We don't add it to the statistics.</p>
 <h2>Other services</h2>
 <p>The page loads its fonts from Google Fonts and is hosted by GitHub Pages: these services receive your IP address. A word missing from our lists may be looked up on Wikipedia, Wiktionary or Fandom, which then receive that word and your IP address.</p>
 <h2>What we don't do</h2>
 <p>No ads and no selling of data.</p>
 <h2>How long</h2>
-<p>Account data is kept until you delete the account.</p>
+<p>Account data is kept until you delete the account. Anonymous totals are not linked to anyone and are kept with no time limit.</p>
 <h2>Delete your data</h2>
 <p>In the game: Home > Account connected > Delete my account. The account, its username and its progress are removed from the database right away. A copy may remain in another browser where you were signed in: clear the site's data to remove it. You can also remove Bouncy Buddy's access in <a href="https://myaccount.google.com/connections">your Google account</a>.</p>
 <h2>Questions?</h2>
@@ -71,23 +75,25 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 </section>
 <section class="card" id="es" lang="es">
 <h1>Privacidad</h1>
-<p class="small">Última actualización: 31 de diciembre de 2026</p>
+<p class="small">Última actualización: 1 de enero de 2027</p>
 <h2>Sin cuenta</h2>
-<p>Tu racha, tu récord, tu aura, tu avatar, tus estadísticas y tu última partida se quedan en tu navegador. No los recibimos.</p>
+<p>Tu racha, tu récord, tu aura, tu avatar, tus estadísticas y tu última partida se quedan en tu navegador. Solo recibimos los contadores anónimos descritos más abajo.</p>
 <h2>Con una cuenta de Google</h2>
 <p>Google nos envía tu correo, tu nombre, tu foto y tu identificador de Google. Sirven para reconocerte y nunca se muestran a otros jugadores. Tú eliges un nombre de usuario, y guardamos la fecha de esa elección. También guardamos tus partidas (fecha, idioma, preguntas, respuestas aceptadas, puntaje), tu racha, tu récord, tu aura de cada día, tu avatar y tus estadísticas, para que los encuentres en todos tus dispositivos. Nunca vemos tu contraseña.</p>
 <h2>Clasificación mundial</h2>
 <p>Es opcional y requiere una cuenta. Si entras, todos pueden ver tu nombre de usuario, tu avatar, tus puntajes de hoy, de ayer y de la semana, tu aura total, tus puestos y las fichas que ganaste ayer. También guardamos tus fichas, tus compras y tu puesto de cada día pagado. «Salir de la clasificación» borra todo esto de inmediato, y eliminar tu cuenta también. Si una cuenta se oculta por hacer trampa, guardamos esa marca hasta que se elimine la cuenta, aunque salga de la clasificación.</p>
 <h2>Estadísticas anónimas</h2>
-<p>Sin cuenta, no se envía ninguna estadística. Con una cuenta, para equilibrar las preguntas y añadir las respuestas que faltan, el juego envía después de cada pregunta su número, el idioma, la puntuación, las respuestas aceptadas y las palabras rechazadas. Solo los convertimos en contadores, sin nombre y sin relación contigo. Para contar cada pregunta una sola vez y limitar los abusos, también guardamos con tu cuenta las preguntas contadas y la cantidad de datos enviados, de un solo día a la vez: el próximo día que juegues los reemplaza. Evita escribir información personal en tus respuestas.</p>
+<p>Con o sin cuenta, el juego cuenta las partidas para poder mejorar. Envía la fecha, el idioma, si el jugador tiene una cuenta y pasos sencillos: partida empezada, pregunta terminada o pasada, partida terminada, rango de puntuación y clic en «Compartir». Solo guardamos totales por día y por idioma, sin nombre, correo, identificador ni dirección IP.</p>
+<p>Tu propio navegador recuerda el día de tu primera partida, el último día contado y los pasos ya contados. Esa memoria no se nos envía: el juego solo dice «jugador nuevo», «volvió después de 1 día» o «volvió después de 7 días». Para quitarla, borra los datos del sitio en tu navegador. Sin cuenta, también se borran tu racha y tu aura.</p>
+<p>Con una cuenta, para equilibrar las preguntas y añadir las respuestas que faltan, el juego envía después de cada pregunta su número, el idioma, la puntuación, las respuestas aceptadas y las palabras rechazadas. Solo los convertimos en contadores, sin nombre y sin relación contigo. Para contar cada pregunta una sola vez y limitar los abusos, también guardamos con tu cuenta las preguntas contadas y la cantidad de datos enviados, de un solo día a la vez: el próximo día que juegues los reemplaza. Las palabras rechazadas también se cuentan por día, durante unos 30 días. Evita escribir información personal en tus respuestas.</p>
 <h2>Dónde están los datos</h2>
-<p>Las cuentas y el progreso están en Supabase, que aloja nuestra base de datos. Cada jugador solo puede leer sus propios datos. Los responsables del juego pueden acceder a ellos para que funcione. Supabase también puede guardar registros técnicos, como la dirección IP.</p>
+<p>Las cuentas y el progreso están en Supabase, que aloja nuestra base de datos. Cada jugador solo puede leer sus propios datos. Los responsables del juego pueden acceder a ellos para que funcione. Como cualquier sitio web, Supabase recibe tu dirección IP cuando el juego se comunica con él, y puede guardarla en registros técnicos. No la añadimos a las estadísticas.</p>
 <h2>Otros servicios</h2>
 <p>La página carga sus fuentes desde Google Fonts y está alojada en GitHub Pages: esos servicios reciben tu dirección IP. Una palabra que no está en nuestras listas puede buscarse en Wikipedia, Wikcionario o Fandom, que reciben entonces esa palabra y tu dirección IP.</p>
 <h2>Lo que no hacemos</h2>
 <p>Sin publicidad y sin venta de datos.</p>
 <h2>Cuánto tiempo</h2>
-<p>Los datos de la cuenta se guardan hasta que la elimines.</p>
+<p>Los datos de la cuenta se guardan hasta que la elimines. Los totales anónimos no están vinculados a nadie y se guardan sin límite.</p>
 <h2>Eliminar tus datos</h2>
 <p>En el juego: Inicio > Cuenta conectada > Eliminar mi cuenta. La cuenta, su nombre de usuario y su progreso se borran de la base de inmediato. Puede quedar una copia en otro navegador donde tenías la sesión abierta: borra los datos del sitio para quitarla. También puedes quitar el acceso de Bouncy Buddy en <a href="https://myaccount.google.com/connections">tu cuenta de Google</a>.</p>
 <h2>¿Preguntas?</h2>
@@ -96,23 +102,25 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 </section>
 <section class="card" id="pt" lang="pt">
 <h1>Privacidade</h1>
-<p class="small">Última atualização: 31 de dezembro de 2026</p>
+<p class="small">Última atualização: 1º de janeiro de 2027</p>
 <h2>Sem conta</h2>
-<p>Sua sequência, seu recorde, sua aura, seu avatar, suas estatísticas e sua última partida ficam no seu navegador. Nós não os recebemos.</p>
+<p>Sua sequência, seu recorde, sua aura, seu avatar, suas estatísticas e sua última partida ficam no seu navegador. Só recebemos os contadores anônimos descritos mais abaixo.</p>
 <h2>Com uma conta Google</h2>
 <p>O Google nos envia seu e-mail, seu nome, sua foto e seu identificador do Google. Eles servem para reconhecer você e nunca são mostrados a outros jogadores. Você escolhe um nome de usuário, e guardamos a data dessa escolha. Também guardamos suas partidas (data, idioma, perguntas, respostas aceitas, pontuação), sua sequência, seu recorde, sua aura de cada dia, seu avatar e suas estatísticas, para você encontrar tudo em todos os seus aparelhos. Nunca vemos sua senha.</p>
 <h2>Ranking mundial</h2>
 <p>É opcional e exige uma conta. Se você participar, todo mundo pode ver seu nome de usuário, seu avatar, suas pontuações de hoje, de ontem e da semana, sua aura total, suas posições e as fichas que você ganhou ontem. Também guardamos suas fichas, suas compras e sua posição de cada dia pago. “Sair do ranking” apaga tudo isso na hora, e excluir sua conta também. Se uma conta for ocultada por trapaça, guardamos essa marca até a conta ser excluída, mesmo que ela saia do ranking.</p>
 <h2>Estatísticas anônimas</h2>
-<p>Sem conta, nenhuma estatística é enviada. Com uma conta, para equilibrar as perguntas e adicionar as respostas que faltam, o jogo envia depois de cada pergunta o número dela, o idioma, a pontuação, as respostas aceitas e as palavras recusadas. Só transformamos isso em contadores, sem nome e sem ligação com você. Para contar cada pergunta uma única vez e limitar abusos, também guardamos com sua conta as perguntas contadas e a quantidade de dados enviados, de um único dia por vez: o próximo dia em que você jogar substitui esses dados. Evite escrever informações pessoais nas suas respostas.</p>
+<p>Com ou sem conta, o jogo conta as partidas para poder melhorar. Ele envia a data, o idioma, se o jogador tem uma conta e etapas simples: partida começada, pergunta terminada ou pulada, partida terminada, faixa de pontuação e clique em “Compartilhar”. Só guardamos totais por dia e por idioma, sem nome, e-mail, identificador nem endereço IP.</p>
+<p>Seu próprio navegador lembra o dia da sua primeira partida, o último dia contado e as etapas já contadas. Essa memória não é enviada para nós: o jogo só diz “jogador novo”, “voltou depois de 1 dia” ou “voltou depois de 7 dias”. Para removê-la, apague os dados do site no seu navegador. Sem conta, sua sequência e sua aura também são apagadas.</p>
+<p>Com uma conta, para equilibrar as perguntas e adicionar as respostas que faltam, o jogo envia depois de cada pergunta o número dela, o idioma, a pontuação, as respostas aceitas e as palavras recusadas. Só transformamos isso em contadores, sem nome e sem ligação com você. Para contar cada pergunta uma única vez e limitar abusos, também guardamos com sua conta as perguntas contadas e a quantidade de dados enviados, de um único dia por vez: o próximo dia em que você jogar substitui esses dados. As palavras recusadas também são contadas por dia, durante cerca de 30 dias. Evite escrever informações pessoais nas suas respostas.</p>
 <h2>Onde ficam os dados</h2>
-<p>As contas e o progresso ficam no Supabase, que hospeda nosso banco de dados. Cada jogador só pode ler os próprios dados. Os responsáveis pelo jogo podem acessá-los para mantê-lo funcionando. O Supabase também pode guardar registros técnicos, como o endereço IP.</p>
+<p>As contas e o progresso ficam no Supabase, que hospeda nosso banco de dados. Cada jogador só pode ler os próprios dados. Os responsáveis pelo jogo podem acessá-los para mantê-lo funcionando. Como qualquer site, o Supabase recebe seu endereço IP quando o jogo se comunica com ele, e pode guardá-lo em registros técnicos. Nós não o adicionamos às estatísticas.</p>
 <h2>Outros serviços</h2>
 <p>A página carrega as fontes do Google Fonts e é hospedada pelo GitHub Pages: esses serviços recebem seu endereço IP. Uma palavra que não está nas nossas listas pode ser pesquisada na Wikipédia, no Wikcionário ou no Fandom, que recebem então essa palavra e seu endereço IP.</p>
 <h2>O que não fazemos</h2>
 <p>Sem anúncios e sem venda de dados.</p>
 <h2>Por quanto tempo</h2>
-<p>Os dados da conta ficam guardados até você excluí-la.</p>
+<p>Os dados da conta ficam guardados até você excluí-la. Os totais anônimos não estão ligados a ninguém e ficam guardados sem limite.</p>
 <h2>Excluir seus dados</h2>
 <p>No jogo: Início > Conta conectada > Excluir minha conta. A conta, o nome de usuário e o progresso são apagados do banco na hora. Uma cópia pode ficar em outro navegador em que você estava conectado: limpe os dados do site para removê-la. Você também pode remover o acesso do Bouncy Buddy na <a href="https://myaccount.google.com/connections">sua conta Google</a>.</p>
 <h2>Dúvidas?</h2>
