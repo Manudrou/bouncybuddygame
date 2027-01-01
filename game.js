@@ -328,7 +328,7 @@ const demo=()=>{const r=rng(7),d=dayNo(),toi=TX[L].you;
 const quand=(d,o)=>new Date(Date.UTC(2026,11,28+d)).toLocaleDateString(U().loc,{day:'numeric',month:'long',...o,timeZone:'UTC'}),maj=t=>t[0].toUpperCase()+t.slice(1);
 // « Hier : 4e place, +90 jetons », une seule fois : on note tout de suite que c'est vu, et la base le retient pour les autres appareils
 function showGains(){const g=$('gn');g.hidden=S.v!=='home'||!gains;
- if(g.hidden){if(gains?.vu)gains=null;return}
+ if(g.hidden){if(gains?.vu&&!BUREAU.garde(faite(dayNo())))gains=null;return}
  const x=TX[L],[[d,r]]=gains.l,n=fmt(gains.l.reduce((s,z)=>s+z[2],0));g.textContent=gains.l.length>1?x.wons(fmt(gains.l.length),n):x.won(d===dayNo()-1?x.hier:maj(quand(d,{weekday:'long'})),fmt(r),n);
  if(!gains.vu&&!document.hidden){gains.vu=1;sv.gvu=gains.l.at(-1)[0];store();setTimeout(()=>push(),0)}}
 // Le badge flashe 3 fois quand on ouvre un classement, puis reste allumé. Si la liste est refaite entre-temps, il continue où il en était.
@@ -348,13 +348,13 @@ function showRank(){const x=TX[L],m=BD?.moi,auj=onglet==='jour',tout=onglet==='t
  if($('lbl').querySelector('.dv')){const v=onglet+veille,t=performance.now();if(flashe!==v){flashe=v;debutF=t}$('lbl').style.setProperty('--dv',Math.round(debutF-t)+'ms')}
  const msg=bdS==='load'&&!BD?x.load:bdS==='soon'?x.soon:bdS==='net'||BD&&!b?x.net:DEV?x.test:b&&!top.length?veille?x.vide:x.empty:'';$('lbs').textContent=msg;$('lbs').hidden=!msg;
  const C=window.AURACOMPTES,nom=C?.nom?.(),ask=!DEV&&!!SUIVI.url&&BD&&!sv.j&&!!C?.ouvre;$('jf').hidden=!ask;if(ask){$('jt').textContent=nom?x.join(nom):sv.u?'':x.conn;$('jg').textContent=nom?x.go:C.titre()}
- $('lv').hidden=!sv.j||DEV;$('lv').textContent=bye?x.sure:x.leave;$('lbb').textContent=x.back;BUREAU.rang(top,x)}
+ $('lv').hidden=!sv.j||DEV;$('lv').textContent=bye?x.sure:x.leave;$('lbb').textContent=x.back;BUREAU.rang(top,x,prov)}
 const cat=c=>TX[L].cat[c]||TX[L].out;let tryOn=null;
 async function buy(id,prix,av){$('skbuy').hidden=true;
  try{if(DEV){sv.pc-=prix;sv.own=[...sv.own,id]}else{const r=await rpcJ('acheter',{item:id});if(!r?.ok)throw 0;sv.pc=r.pieces;sv.own=r.achats}SON.joue('piece');sv.av=av;tryOn=null;store();$('skn').textContent='';show()}catch{$('skn').textContent=TX[L].net}}
 function showSkin(){const x=TX[L],v=avOk(sv.av);$('skt').textContent=x.av;$('skm').replaceChildren(x.tot+fmt(sv.tot),coin(sv.pc));$('skb').textContent=x.back;
  $('skc').replaceChildren(...LOCK.map((l,c)=>{const f=el('fieldset');f.append(el('legend','',cat(c)),...l.map((need,i)=>{if(c+'-'+i===RESERVE&&!estDev())return'';const w=[...v];w[c]=i;const id=c+'-'+i,prix=sv.own.includes(id)?0:COST[id]||0,b=el('button',v[c]===i?'sel':''),no=sv.tot<need||prix;b.type='button';b.setAttribute('aria-pressed',v[c]===i);b.setAttribute('aria-label',cat(c)+' '+(i+1)+(prix?', '+fmt(prix)+' '+x.coins:no?', '+x.need.replace('#',fmt(need)):''));
-   if(c<2&&!BUREAU.actif()){const s=el('i');s.style.background=SKIN[i];b.append(s)}else{b.append(BUREAU.av(w.join('-'),52,58,.5,.86));if(prix)b.append(coin(prix));else if(no)b.append(el('small','',fmt(need)))}
+   if(c<2&&!BUREAU.neuf()){const s=el('i');s.style.background=SKIN[i];b.append(s)}else{b.append(BUREAU.av(w.join('-'),52,58,.5,.86));if(prix)b.append(coin(prix));else if(no)b.append(el('small','',fmt(need)))}
    if(no)b.className=prix?'pay':'no';b.onclick=()=>{$('skbuy').hidden=true;tryOn=null;if(prix){tryOn=w.join('-');const ok=sv.pc>=prix;$('skn').textContent=DEV||SUIVI.url?ok?'':x.miss.replace('#',fmt(prix-sv.pc)):x.cshop;if(ok){$('skbuy').hidden=false;$('skbuy').textContent=BUREAU.achat(x.buy,L).replace('#',fmt(prix));$('skbuy').onclick=()=>buy(id,prix,w.join('-'))}$('skp').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});return}if(no){$('skn').textContent=x.need.replace('#',fmt(need));return}$('skn').textContent='';sv.av=w.join('-');store();const y=scrollY;showSkin();$('skc').children[c].querySelector('.sel').focus({preventScroll:true});scrollTo(0,y)};return b}));return f}));
  BUREAU.boutique({x,L,fmt,pc:sv.pc,porte:v,essai:()=>avOk(tryOn||sv.av)})}
 const goto=v=>{S={v};bye=0;show();scrollTo(0,0)};
@@ -396,7 +396,7 @@ const cv=$('crowd'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-moti
 let W=0,ppl=[],amp=20,boost=0,T2=0;
 // e : taille de la foule. 1 dans l'ancien design ; dans le nouveau, elle grandit avec la fenêtre
 let CH=320;// hauteur de la zone dessinée
-const crowd=()=>{const d=Math.min(devicePixelRatio||1,2),e=BUREAU.echelle();CH=BUREAU.foule();W=innerWidth/e;cv.width=innerWidth*d;cv.height=CH*e*d;g.setTransform(d*e,0,0,d*e,0,0);const n=Math.ceil(W/58)+1;
+const crowd=()=>{const d=Math.min(devicePixelRatio||1,2),e=BUREAU.echelle();CH=BUREAU.foule();const x=BUREAU.decale();W=innerWidth/e+x;cv.width=innerWidth*d;cv.height=CH*e*d;g.setTransform(d*e,0,0,d*e,-x*d*e,0);const n=Math.ceil(W/58)+1;
  while(ppl.length<n){const i=ppl.length;ppl.push({x:i*58+10,y:i*37%26,c:COL[i*5%6],b:COL[(i*5+2)%6],ph:i*.37%1,f:1.45+i%5*.09,k:.8+i*13%7*.06,up:i%3!==1,s:null,bump:0})}ppl.length=n};
 crowd();addEventListener('resize',crowd);
 const cheer=t=>{acool=2.6;asad=0;boost=Math.min(1,.55+t*.12);for(const p of ppl)p.s={m:'fall',t:calm.matches?9:-Math.random()*.45,d:.5+Math.random()*.15}};

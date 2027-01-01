@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bouncy Buddy : aide / help</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<!-- Nouveau design sur ordinateur : voir bureau.css et README.md -->
+<!-- Nouveau design : bureau.css sur ordinateur, telephone.css ailleurs. Voir README.md -->
 <link rel="stylesheet" href="bureau.css?v=20270101b" media="(min-width:1024px) and (min-height:600px)">
+<link rel="stylesheet" href="telephone.css?v=20270101a" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
 <script src="config.js?v=20270101c"></script>
-<script src="bureau.js?v=20270101b"></script>
+<script src="bureau.js?v=20270101c"></script>
 <style>
-html:not(.bureau) .logo{display:none}
+html:not(.bureau):not(.telephone) .logo{display:none}
 *{box-sizing:border-box}
 body{margin:0;color-scheme:light;background:#bf5a3c;color:#111;font:600 17px/1.5 "Baloo 2",system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:16px;display:grid;gap:14px}
@@ -44,7 +45,7 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <p>Connecte-toi avec Google, choisis un nom d’utilisateur, puis ouvre Classement et touche Entrer. Il y a trois classements : aujourd’hui, la semaine (du lundi au dimanche) et tout le temps. Ta première partie de chaque jour compte dans les trois.</p>
 <p>Ta place finale du jour te donne des jetons pour ton avatar, de 150 pour la première place à 30 à partir de la 51e. Il faut plus de 0 aura. À égalité, même place et même gain. Une journée ferme le lendemain à 12 h UTC, quand elle est finie partout dans le monde : le jeu affiche l’heure chez toi. Un score reçu après compte pour la semaine et tout le temps, mais ne donne pas de jetons.</p>
 <h2>Couper le son</h2>
-<p>Touche le haut-parleur en bas de l’écran.</p>
+<p>Touche la roue de réglages en haut de l’accueil, puis Son. Si tu ne vois pas de roue, touche le haut-parleur en bas de l’écran.</p>
 <h2>Supprimer mon compte</h2>
 <p>Accueil &gt; Compte connecté &gt; Supprimer mon compte. C’est immédiat et définitif.</p>
 <h2>Avant d’écrire</h2>
@@ -70,7 +71,7 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <p>Sign in with Google, pick a username, then open Leaderboard and tap Join. There are three leaderboards: today, the week (Monday to Sunday) and all time. Your first game each day counts for all three.</p>
 <p>Your final spot each day earns tokens for your avatar, from 150 for first place to 30 from 51st on. You need more than 0 aura. Ties share the same spot and reward. A day closes the next day at 12:00 UTC, once it’s over everywhere in the world: the game shows your local time. A score received later counts for the week and all time, but earns no tokens.</p>
 <h2>Turn off the sound</h2>
-<p>Tap the speaker at the bottom of the screen.</p>
+<p>Tap the settings gear at the top of the home screen, then Sound. If you don’t see a gear, tap the speaker at the bottom of the screen.</p>
 <h2>Delete my account</h2>
 <p>Home &gt; Account connected &gt; Delete my account. It’s immediate and permanent.</p>
 <h2>Before you write</h2>
@@ -96,7 +97,7 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <p>Inicia sesión con Google, elige un nombre de usuario, abre Clasificación y toca Entrar. Hay tres clasificaciones: hoy, la semana (de lunes a domingo) y el histórico. Tu primera partida de cada día cuenta en las tres.</p>
 <p>Tu puesto final del día te da fichas para tu avatar, desde 150 para el primer puesto hasta 30 a partir del 51.º. Necesitas más de 0 de aura. En caso de empate, mismo puesto y mismo premio. Un día se cierra al día siguiente a las 12:00 UTC, cuando ya terminó en todo el mundo: el juego muestra tu hora local. Un puntaje recibido después cuenta para la semana y el histórico, pero no da fichas.</p>
 <h2>Quitar el sonido</h2>
-<p>Toca el altavoz en la parte de abajo de la pantalla.</p>
+<p>Toca el engranaje de ajustes arriba en el inicio y luego Sonido. Si no ves un engranaje, toca el altavoz en la parte de abajo de la pantalla.</p>
 <h2>Eliminar mi cuenta</h2>
 <p>Inicio &gt; Cuenta conectada &gt; Eliminar mi cuenta. Es inmediato y definitivo.</p>
 <h2>Antes de escribir</h2>
@@ -122,7 +123,7 @@ select{font:inherit;font-weight:800;min-height:48px;border:0;border-radius:14px;
 <p>Entre com o Google, escolha um nome de usuário, abra Ranking e toque em Entrar. São três rankings: hoje, a semana (de segunda a domingo) e o geral. Sua primeira partida de cada dia conta nos três.</p>
 <p>Sua posição final do dia dá fichas para o seu avatar, de 150 para o primeiro lugar a 30 a partir do 51º. É preciso ter mais de 0 de aura. Em caso de empate, mesma posição e mesmo prêmio. Um dia fecha no dia seguinte às 12:00 UTC, quando já acabou no mundo todo: o jogo mostra o horário local. Uma pontuação recebida depois conta para a semana e o geral, mas não dá fichas.</p>
 <h2>Desligar o som</h2>
-<p>Toque no alto-falante na parte de baixo da tela.</p>
+<p>Toque na engrenagem de ajustes no alto do início e depois em Som. Se não aparecer uma engrenagem, toque no alto-falante na parte de baixo da tela.</p>
 <h2>Excluir minha conta</h2>
 <p>Início &gt; Conta conectada &gt; Excluir minha conta. É imediato e definitivo.</p>
 <h2>Antes de escrever</h2>
