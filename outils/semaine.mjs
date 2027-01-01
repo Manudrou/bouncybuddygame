@@ -12,7 +12,8 @@ const DATE=/^\d{4}-\d\d-\d\d$/,jourDe=k=>Math.round((Date.parse(k)-Date.UTC(2026
 const fichiers=()=>fs.readdirSync(f('semaines')).filter(x=>/^(\d{4}-\d\d-\d\d|secours)\.js$/.test(x)).map(x=>x.slice(0,-3)).sort();
 
 // Le vrai moteur du jeu, sans écran : mêmes règles pour lire, comparer et accepter une réponse
-function moteur(){const P=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){}:k==='length'?0:k==='then'?undefined:P(),apply:()=>P(),construct:()=>P(),set:()=>true});
+// La fausse page donne trois faux éléments quand le jeu parcourt une liste : assez pour les paliers, et jamais sans fin
+function moteur(){const P=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k===Symbol.iterator?function*(){yield P();yield P();yield P()}:k==='length'?0:k==='then'?undefined:P(),apply:()=>P(),construct:()=>P(),set:()=>true});
  const w={document:P(),localStorage:{getItem:()=>null,setItem(){},removeItem(){}},sessionStorage:{getItem:()=>null},location:{protocol:'file:',hostname:'',search:''},navigator:{languages:['fr']},addEventListener(){},requestAnimationFrame(){},setTimeout(){},setInterval(){},clearInterval(){},
   matchMedia:()=>({matches:false,addEventListener(){}}),performance,ResizeObserver:class{observe(){}},devicePixelRatio:1,innerWidth:400,innerHeight:800,console,fetch:()=>new Promise(()=>{}),AbortSignal,URLSearchParams,URL};
  w.window=w;vm.createContext(w);
