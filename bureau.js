@@ -1,14 +1,14 @@
 // Nouveau design sur ordinateur : choix du design, menu, textes et paliers de taille. Les styles sont dans bureau.css.
 // Les règles, les scores et la sauvegarde restent dans game.js. Ici, on lit l'état du jeu et on l'affiche : rien n'est calculé ni enregistré.
 const BUREAU=(()=>{
-const voulu=new URLSearchParams(location.search).get('design');
-const NOUVEAU=(['nouveau','ancien'].includes(voulu)?voulu:DESIGN)==='nouveau';
+// ?design=nouveau ou ?design=ancien vaut pour tout l'onglet : au retour de Google, l'adresse n'a plus ce paramètre. Fermer l'onglet l'oublie.
+const voulu=()=>{const ok=x=>['nouveau','ancien'].includes(x)?x:'',v=ok(new URLSearchParams(location.search).get('design'));
+ try{if(v)sessionStorage.setItem('maxaura-design',v);return v||ok(sessionStorage.getItem('maxaura-design'))}catch{return v}};
+const NOUVEAU=(voulu()||DESIGN)==='nouveau';
 // Même limite que le lien vers bureau.css, dans index.html
 const grand=matchMedia('(min-width:1024px) and (min-height:600px)');
-// Écrans déjà faits dans le nouveau design. Les autres gardent l'ancien en attendant l'étape 2.
-const FAITS=['home','play'];
 let ecran='home';
-const actif=()=>NOUVEAU&&grand.matches&&FAITS.includes(ecran),racine=document.documentElement;
+const actif=()=>NOUVEAU&&grand.matches,racine=document.documentElement;
 const classe=()=>{const a=actif(),avant=racine.classList.contains('bureau');if(a!==avant)racine.classList.toggle('bureau',a);
  // Graisse 700 de la maquette : chargée seulement ici, pour ne rien changer dans l'ancien design
  if(a&&!document.getElementById('b700'))document.head.append(Object.assign(document.createElement('link'),{id:'b700',rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&display=swap'}));
@@ -16,12 +16,19 @@ const classe=()=>{const a=actif(),avant=racine.classList.contains('bureau');if(a
 classe();
 // 1 = un pixel de la maquette (1440 x 810). Même calcul que --u dans bureau.css.
 const unite=()=>Math.min(innerWidth/1440,innerHeight/810);
+const vif=()=>Math.min(1,.17+.83*Math.max(0,(unite()-.72)/.28));
 
 const T={
-fr:{jouer:'Jouer',revoir:'Revoir ma partie',phrase:'6 questions, 40 secondes chacune. Plus c\'est rare, plus ça paie.',aura:'aura totale',jours:n=>n+(n>1?' jours':' jour'),suite:'de suite',q:(i,n)=>`Question ${i} sur ${n}`,reste:['secondes','restantes'],rep:'Tes réponses',compte:'Compte'},
-en:{jouer:'Play',revoir:'See my game',phrase:'6 questions, 40 seconds each. Rarer answers pay more.',aura:'total aura',jours:n=>n+(n===1?' day':' days'),suite:'in a row',q:(i,n)=>`Question ${i} of ${n}`,reste:['seconds','left'],rep:'Your answers',compte:'Account'},
-es:{jouer:'Jugar',revoir:'Ver mi partida',phrase:'6 preguntas, 40 segundos cada una. Mientras más rara, más vale.',aura:'aura total',jours:n=>n+(n===1?' día':' días'),suite:'de racha',q:(i,n)=>`Pregunta ${i} de ${n}`,reste:['segundos','restantes'],rep:'Tus respuestas',compte:'Cuenta'},
-pt:{jouer:'Jogar',revoir:'Ver minha partida',phrase:'6 perguntas, 40 segundos cada. Quanto mais rara, mais vale.',aura:'aura total',jours:n=>n+(n===1?' dia':' dias'),suite:'de sequência',q:(i,n)=>`Pergunta ${i} de ${n}`,reste:['segundos','restantes'],rep:'Suas respostas',compte:'Conta'}};
+fr:{jouer:'Jouer',revoir:'Revoir ma partie',phrase:'6 questions, 40 secondes chacune. Plus c\'est rare, plus ça paie.',aura:'aura totale',jours:n=>n+(n>1?' jours':' jour'),suite:'de suite',q:(i,n)=>`Question ${i} sur ${n}`,reste:['secondes','restantes'],rep:'Tes réponses',compte:'Compte',
+ trouve:n=>n+(n>1?' réponses trouvées':' réponse trouvée'),moy:['Tu en trouves # en moyenne sur ce thème.','Les joueurs en trouvent # en moyenne.'],plus:'La plus donnée : #.',tes:n=>`Tes ${n} questions`,neuf:'Nouveau record.',record:'Record : #.',serie:n=>`Série de ${n} jour${n>1?'s':''}.`,sauve:'Sauvegarder ma série',acheter:'Acheter, # jetons',atoi:'À toi',porte:'Porté',pas:'Pas joué',avenir:'À venir',ajouer:'À jouer'},
+en:{jouer:'Play',revoir:'See my game',phrase:'6 questions, 40 seconds each. Rarer answers pay more.',aura:'total aura',jours:n=>n+(n===1?' day':' days'),suite:'in a row',q:(i,n)=>`Question ${i} of ${n}`,reste:['seconds','left'],rep:'Your answers',compte:'Account',
+ trouve:n=>n+(n===1?' answer found':' answers found'),moy:['You find # on average for this topic.','Players find # on average.'],plus:'Most given: #.',tes:n=>`Your ${n} questions`,neuf:'New record.',record:'Best: #.',serie:n=>`${n}-day streak.`,sauve:'Save my streak',acheter:'Buy, # tokens',atoi:'Yours',porte:'Wearing',pas:'Not played',avenir:'Coming up',ajouer:'Ready to play'},
+es:{jouer:'Jugar',revoir:'Ver mi partida',phrase:'6 preguntas, 40 segundos cada una. Mientras más rara, más vale.',aura:'aura total',jours:n=>n+(n===1?' día':' días'),suite:'de racha',q:(i,n)=>`Pregunta ${i} de ${n}`,reste:['segundos','restantes'],rep:'Tus respuestas',compte:'Cuenta',
+ trouve:n=>n+(n===1?' respuesta encontrada':' respuestas encontradas'),moy:['Encuentras # en promedio en este tema.','Los jugadores encuentran # en promedio.'],plus:'La más dada: #.',tes:n=>`Tus ${n} preguntas`,neuf:'Nuevo récord.',record:'Récord: #.',serie:n=>`Racha de ${n} día${n===1?'':'s'}.`,sauve:'Guardar mi racha',acheter:'Comprar, # fichas',atoi:'Tuyo',porte:'Puesto',pas:'No jugada',avenir:'Pronto',ajouer:'Por jugar'},
+pt:{jouer:'Jogar',revoir:'Ver minha partida',phrase:'6 perguntas, 40 segundos cada. Quanto mais rara, mais vale.',aura:'aura total',jours:n=>n+(n===1?' dia':' dias'),suite:'de sequência',q:(i,n)=>`Pergunta ${i} de ${n}`,reste:['segundos','restantes'],rep:'Suas respostas',compte:'Conta',
+ trouve:n=>n+(n===1?' resposta encontrada':' respostas encontradas'),moy:['Você encontra # em média neste tema.','Os jogadores encontram # em média.'],plus:'A mais dada: #.',tes:n=>`Suas ${n} perguntas`,neuf:'Novo recorde.',record:'Recorde: #.',serie:n=>`Sequência de ${n} dia${n===1?'':'s'}.`,sauve:'Salvar minha sequência',acheter:'Comprar, # fichas',atoi:'Seu',porte:'Em uso',pas:'Não jogada',avenir:'Em breve',ajouer:'Para jogar'}};
+// En français, le premier jour du mois s'écrit « 1er »
+const un=(s,L)=>L==='fr'?s.replace(/(^|\D)1 (?=\D)/g,'$11er '):s;
 const $=i=>document.getElementById(i),el=(t,x,...e)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;n.append(...e);return n};
 
 // --- Paliers de taille : un texte trop long prend la taille suivante, d'un seul coup et avant l'affichage. Les tailles sont dans bureau.css (data-p).
@@ -34,25 +41,113 @@ function ajuste(){if(!actif())return;const u=unite();
   const t=$('bct');palier(t,4,()=>large(t)&&bas($('bcp'))+10*u<=b.offsetTop)}
  if(ecran==='play'){
   const q=$('q'),f=$('f'),fin=()=>['con','vibe'].map($).find(e=>!e.hidden&&e.textContent)||q;
-  palier(q,6,()=>large(q)&&bas(fin())+18*u<=f.offsetTop&&bas(f)+73*u<=$('pg').clientHeight);message();liste()}}
+  palier(q,6,()=>large(q)&&bas(fin())+18*u<=f.offsetTop&&bas(f)+73*u<=$('pg').clientHeight);message();liste()}
+ ligne(...(calS?['bcat','bca1','bca2']:{res:['rt','next'],end:['ea','em','el1','el2','part','ebs'],skin:['skbuy']}[ecran]||[]).map($));
+ if(calS)ligne(...$('bcaj').querySelectorAll('.th,.sc'));
+ else if(ecran==='res'){const c=$('rd'),l=$('rdt');palier(c,2,()=>l.scrollHeight<=l.clientHeight+1);defile(l,'rdq')}
+ else if(ecran==='end'){const l=$('edl');if(!l.querySelector('details[open]'))palier($('ed'),1,()=>l.scrollHeight<=l.clientHeight+1);defile(l,'edt')}
+ else if(ecran==='rank'){defile($('rks'),'lbt');ligne(...$('bp').querySelectorAll('.nom'))}}
+// Une ligne : la plus grande taille qui tient en largeur
+const ligne=(...l)=>{for(const e of l)if(e&&e.getClientRects().length)palier(e,3,()=>large(e))};
+// Une zone qui défile peut être atteinte au clavier
+const defile=(g,titre)=>{if(g.scrollHeight>g.clientHeight+1){g.tabIndex=0;g.setAttribute('role','region');g.setAttribute('aria-labelledby',titre)}else for(const a of['tabindex','role','aria-labelledby'])g.removeAttribute(a)};
 // Message sous la réponse : la bulle, la réponse et parfois une précision (« Presque ! »), toujours au-dessus de la foule
 function message(){const s=$('say'),[b,...x]=s.children;if(!b)return;const u=unite();
  palier(s,4,()=>{const h=(s.dataset.p<2?55:66)*u+1;return b.offsetHeight<=h&&b.offsetWidth<=s.clientWidth*.62&&x.reduce((t,e)=>t+e.offsetHeight,0)<=h})}
 // La liste des réponses défile dans sa carte. Au clavier, on peut alors s'y arrêter.
-function liste(){const g=$('got');palier(g,1,()=>g.scrollHeight<=g.clientHeight+1);if(g.scrollHeight>g.clientHeight+1){g.tabIndex=0;g.setAttribute('role','region');g.setAttribute('aria-labelledby','bgt')}else for(const a of['tabindex','role','aria-labelledby'])g.removeAttribute(a)}
+function liste(){const g=$('got');palier(g,1,()=>g.scrollHeight<=g.clientHeight+1);defile(g,'bgt')}
 
 // --- Fenêtre « Comment jouer » : elle emprunte les règles et les paliers de l'accueil, puis les remet à leur place
 let emprunts=[];
 const rends=()=>{for(const[e,p,s]of emprunts.reverse())p.insertBefore(e,s);emprunts=[]};
 function regles(){for(const i of['rules','tiers','ai','aid']){const e=$(i);emprunts.push([e,e.parentNode,e.nextSibling]);$('bdr').append(e)}$('bd').showModal()}
 
+// --- Après la question, et résultat. Les réponses les plus rares d'abord.
+const court=q=>{const s=q.replace(/^(Nomme|Name|Nombra a|Nombra|Diga) /,'');return s[0].toUpperCase()+s.slice(1)};
+// Question et lettre imposée. Un guillemet reste collé à sa lettre.
+const lis=(c,k,l)=>c.lis(k,l).map(s=>s.replace(/« /g,'«\u00a0').replace(/ »/g,'\u00a0»'));
+const etiqs=(h,c,u)=>[...h.got].sort((a,b)=>b.p-a.p).map(g=>c.etiq('span',g,u));
+function apres(c,t){const{S,u,fmt}=c,h=S.hist[S.i],[q,con]=lis(c,S.qs[S.i]),[a,b]=$('rq').children;
+ a.textContent=t.q(S.i+1,S.qs.length);b.textContent=$('sc').textContent=fmt(S.score)+' aura';
+ $('rt').textContent='+'+fmt(h.gain);if(h.got.length)$('rp').textContent=t.trouve(h.got.length);
+ if(c.moy){const[tous,n,top]=c.moy;$('avg').textContent=t.moy[+tous].replace('#',()=>n)+(top?' '+t.plus.replace('#',()=>top):'')}
+ $('rdq').textContent=q+(con?' · '+con:'');$('rdt').replaceChildren(...etiqs(h,c,u));
+ $('rdx').hidden=!h.ex.length;$('rdx').children[0].textContent=u.also.replace(/\s*:\s*$/,'');$('rdx').children[1].textContent=h.ex.join(', ')}
+let vuFin='';
+function fin(c,t){const{S,sv,L,u,x,fmt}=c,pl=S.l||L,lu=LANGS[pl],rec=sv.b[pl]||0;
+ $('et').textContent=S.day!=null?u.day+(S.th?', '+S.th:''):u.free;$('ea').textContent=fmt(S.score);
+ $('el1').textContent=['rb'in S&&rec===S.score?t.neuf:rec?t.record.replace('#',fmt(rec)):'',S.day!=null&&sv.streak?t.serie(sv.streak):''].filter(Boolean).join(' ');
+ if(S.day==null)$('el2').textContent='';
+ sauve();$('edt').textContent=t.tes(S.hist.length);$('eda').textContent=x.tot+fmt(sv.tot);
+ // La liste n'est refaite que si elle change : une question ouverte reste ouverte
+ const k=JSON.stringify([L,pl,S.day,S.hist.map(h=>[h.gain,h.got.length]),S.no,$('dbl').hidden]);if(k===vuFin&&$('edl').children.length)return;vuFin=k;
+ const ol=el('ol');ol.lang=pl;ol.append(...S.hist.map((h,i)=>{const[q,con]=lis(c,S.qs[i],pl),d=el('details'),s=el('summary'),g=el('span'),n=el('span'),r=el('div');
+  n.className='car';n.setAttribute('role','img');n.setAttribute('aria-label',T[pl].trouve(h.got.length));n.append(...[...h.got].sort((a,b)=>a.t-b.t).map(y=>{const e=el('i');e.className='c'+y.t;return e}));
+  g.append(el('span',court(q)+(con?' · '+con:'')),n);s.append(g,el('b','+'+fmt(h.gain)));r.className='edr';r.append(...etiqs(h,c,lu));d.append(s,r);if(h.ex?.length)d.append(el('p',lu.also+h.ex.join(', ')+'.'));
+  d.addEventListener('toggle',()=>defile($('edl'),'edt'));return el('li',null,d)}));
+ const note=(i,c)=>{if($(i).hidden)return'';const p=el('p',$(i).textContent);p.className=c;return p};
+ $('edl').replaceChildren(note('dbl','avis'),ol,note('miss','miss'))}
+// Sans compte, le deuxième bouton du résultat propose de sauvegarder la série. cpe : l'invitation de comptes.js, cachée quand un compte est connecté.
+const sansCompte=()=>!!$('cpe')&&!$('cpe').hidden;
+function sauve(){if(actif()&&C&&ecran==='end'){$('ebs').textContent=sansCompte()?T[C.L].sauve:C.x.lb;ligne($('ebs'))}}
+
+// Un avatar dessiné. bras : 0 = baissés, 1 = levés.
+function dessin(look,k,bras){const c=avCanvas(look,100*k,125*k,k),g=c.getContext('2d');if(bras){g.clearRect(0,0,100*k,125*k);drawAv(g,50*k,125*k,k,look,{arm:bras})}return c}
+
+// --- Classement : les trois premières lignes de la liste montent sur le podium. À égalité, même marche.
+function rang(top,x){if(!actif())return;const l=[...$('lbl').children];
+ for(const c of $('lbl').querySelectorAll('.coin'))c.textContent+=' '+x.coins;
+ $('brd').textContent=$('lbd').hidden?'':un($('lbd').textContent,C.L);$('brh').hidden=$('lbh').hidden;$('brh').textContent=$('lbh').textContent;
+ $('brm').replaceChildren(...[...$('lbm').childNodes].map(n=>n.cloneNode(true)));
+ $('bp').style.setProperty('--dv',$('lbl').style.getPropertyValue('--dv'));
+ $('bp').replaceChildren(...[0,1,2].map(i=>{const t=top[i],s=t&&l[i],r=Math.min(3,t?.[3]??i+1),li=el('li'),d=el('div');li.dataset.r=r;li.className=s?.classList.contains('me')?'moi':'';
+  d.append(el('b',s?s.children[0].textContent:i+1));if(s){const n=s.children[2].cloneNode(true),c=s.querySelector('.coin');n.className='nom';const p=el('b',s.children[3].textContent);p.className='pts';d.append(n,p);if(c)d.append(el('span',c.textContent));
+   const k=[1.66,1.32,1.2][r-1]*unite();li.append(dessin(t[1],k,[1.25,.95,.8][r-1]))}else li.setAttribute('aria-hidden',true);
+  li.append(d);return li}))}
+
+// --- Avatar : une catégorie à la fois. Jaune : ce que montre le grand avatar.
+let choix=2,B=null;
+function boutique(b){B=b;if(!actif())return;const t=T[b.L],k=[...b.x.cat,b.x.out];$('skj').textContent=b.fmt(b.pc);
+ if($('bk').children.length!==6)$('bk').replaceChildren(...k.map((_,i)=>{const e=el('button');e.onclick=()=>{choix=i;marque()};return e}));
+ [...$('bk').children].forEach((e,i)=>e.textContent=k[i]);
+ [...$('skc').children].forEach((f,c)=>[...f.querySelectorAll('button')].forEach((e,i)=>{const s=e.querySelector('small');if(s)s.textContent+=' aura';else if(!e.querySelector('.coin'))e.append(el('small',b.porte[c]===i?t.porte:t.atoi))}));
+ marque()}
+function marque(){if(!B||!actif())return;const v=B.essai();$('skc').dataset.c=choix;
+ [...$('bk').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===choix));
+ [...$('skc').children].forEach((f,c)=>[...f.querySelectorAll('button')].forEach((e,i)=>e.classList.toggle('vu',v[c]===i)));ligne($('skbuy'))}
+
+// --- Calendrier : un écran entier, posé par-dessus l'écran en cours. calS : la partie ou l'écran ouvert dessous. Il se ferme quand on va ailleurs.
+let calS=null,J=null;
+const cal=j=>{J=j;if(calS)jours()};
+function jours(){const{D0,d,L,x,quand,maj,fmt,log,theme}=J,t=T[L];
+ $('bcat').textContent=un($('cals').textContent,L);$('bca1').textContent=x.avant;$('bca2').textContent=x.apres;$('bca1').disabled=$('calp').disabled;$('bca2').disabled=$('caln').disabled;
+ $('bcaj').replaceChildren(...[0,1,2,3,4,5,6].map(i=>{const D=D0+i,li=el('li'),now=D===d,s=log[D],b=el('b',quand(D,{month:undefined})),h=el('span',theme(D)),p=el('p');h.className='th';b.className='num';
+  li.className=now?'now':D>d?'plus':'';if(now)li.setAttribute('aria-current','date');
+  if(s!=null){const n=el('b',fmt(s));n.className='sc';p.append(n,el('span','aura'))}else p.textContent=now?t.ajouer:D<d?t.pas:t.avenir;
+  li.append(el('span',now?x.today:maj(quand(D,{weekday:'long',day:undefined,month:undefined})).replace('-feira','')),b,h,p);if(now)li.append(dessin(J.av,1.3*unite()));return li}))}
+function calendrier(){if(!actif()||!C)return false;calS=C.S;jours();pose();ajuste();return true}
+
+// --- Menu : sur tous les écrans, sauf pendant et juste après une question
+function pose(){const e=calS?'cal':ecran;racine.dataset.e=e;$('bcal').hidden=!calS;$('bm').hidden=e==='play'||e==='res';$('bmo').hidden=e==='home';
+ for(const b of $('bm').querySelectorAll('[data-v]'))if(b.dataset.v===e)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+function menu({L,u,x}){const t=T[L];[...$('bm').children].slice(1).forEach((b,i)=>b.textContent=[x.lb,x.av,x.cal,u.how,t.compte,L.toUpperCase()][i]);$('bmo').setAttribute('aria-label','Bouncy Buddy, '+x.back);
+ $('bmc').hidden=!$('cpb');$('bml').setAttribute('aria-label',L.toUpperCase()+', '+u.lang+' : '+u.name);
+ for(const b of $('bl').children)b.setAttribute('aria-current',b.lang===L);
+ $('bdt').textContent=u.how;$('bdx').textContent=x.close}
+
 // --- Branchements, une seule fois
-let pret=false;
+let pret=false,C=null,taille=0;
 const cache=()=>{try{$('bl').hidePopover()}catch{}};
 function branche(){if(pret)return;pret=true;
  // Le menu utilise les boutons de l'accueil : même action, même code
  for(const b of $('bm').querySelectorAll('[data-b]'))b.onclick=()=>$(b.dataset.b).click();
  $('bmc').onclick=()=>$('cpb').click();$('bmr').onclick=regles;
+ $('bmo').onclick=()=>{if(calS){calS=null;if(ecran==='home'){pose();ajuste();$('bday').focus();return}}$({end:'again',rank:'lbb',skin:'skb'}[ecran])?.click();$('bday').focus()};
+ $('ebs').onclick=()=>sansCompte()?window.AURACOMPTES.ouvre():$('elb').click();$('brh').onclick=()=>$('lbh').click();
+ $('bca1').onclick=()=>$('calp').click();$('bca2').onclick=()=>$('caln').click();$('skc').addEventListener('click',marque);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&actif()&&ecran==='end'&&!$('parm').hidden&&!document.querySelector('dialog[open]')){$('part').click();$('part').focus()}});
+ // comptes.js arrive après l'affichage : le bouton Compte et l'invitation à sauvegarder apparaissent alors
+ window.AURACOMPTES?.charge?.then(()=>{$('bmc').hidden=!$('cpb');sauve();if($('cpe'))new MutationObserver(sauve).observe($('cpe'),{attributes:true,attributeFilter:['hidden']})});
  const d=$('bd');$('bdx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',rends);
  $('bl').append(...Object.entries(LANGS).map(([k,v])=>{const b=el('button',v.name);b.lang=k;b.onclick=()=>{cache();const s=$('lang');s.value=k;s.dispatchEvent(new Event('change'))};return b}));
  // Navigateur sans petit menu (Safari 16 et avant) : le bouton passe à la langue suivante
@@ -62,33 +157,43 @@ function branche(){if(pret)return;pret=true;
 
 // Appelés par show(), dans game.js, à chaque changement d'écran ou de texte. va : avant de remplir l'écran, vrai si on passe d'un design à l'autre. vue : après.
 const va=v=>{ecran=v;return classe()};
-function vue({S,sv,L,u,x,fmt,quand,maj,jour,fini,theme,attend,panne}){
- if(!actif()){if(pret){$('bd').close();cache()}return}
- branche();const t=T[L];
- $('bm').hidden=ecran!=='home';
+function vue(c){const{S,sv,L,u,x,fmt,quand,maj,jour,fini,theme,attend,panne}=C=c;
+ if(!actif()){calS=null;delete racine.dataset.e;if(pret){$('bd').close();cache()}return}
+ branche();const t=T[L];taille=unite();
+ if($('cald').open){$('cald').close();calS=S}else if(calS&&calS!==S)calS=null;
+ if(calS)c.showCal();menu(c);pose();
+ if(ecran==='res')apres(c,t);if(ecran==='end')fin(c,t);
  if(ecran==='home'){
-  [...$('bm').children].forEach((b,i)=>b.textContent=[x.lb,x.av,x.cal,u.how,t.compte,L.toUpperCase()][i]);
-  $('bmc').hidden=!$('cpb');$('bml').setAttribute('aria-label',L.toUpperCase()+', '+u.lang+' : '+u.name);
-  for(const b of $('bl').children)b.setAttribute('aria-current',b.lang===L);
-  $('bdt').textContent=u.how;$('bdx').textContent=x.close;
   // Série : 0 quand elle est perdue, comme dans l'ancien accueil qui la cache
   const serie=sv.sd>=jour-1&&sv.streak||0;
   $('bs').replaceChildren(...[[fmt(sv.tot),t.aura],[t.jours(serie),t.suite],[fmt(sv.pc),x.coins]].map(([n,m])=>el('div',null,el('dt',m),el('dd',n))));
-  const date=maj(quand(jour,{weekday:'long'}));$('bcd').textContent=L==='fr'?date.replace(/ 1 /,' 1er '):date;
+  $('bcd').textContent=un(maj(quand(jour,{weekday:'long'})),L);
   $('bct').textContent=fini&&fini.l===L&&fini.th||theme(jour);$('bcp').textContent=t.phrase;
   if(!attend&&!panne)$('bday').textContent=fini?t.revoir:t.jouer}
  if(ecran==='play'){$('qn').textContent=t.q(S.i+1,S.qs.length);$('bsx').replaceChildren(t.reste[0],el('br'),t.reste[1]);$('bgt').textContent=t.rep}
  ajuste()}
 
-return{va,vue,
+return{va,vue,actif,
+ // La jauge montre l'article essayé, seulement sur l'écran « Mon avatar »
+ essai:()=>actif()&&ecran==='skin'&&!calS,
+ cal,calendrier,rang,boutique,
+ // Temps avant la prochaine partie, en millisecondes
+ reste:k=>{if(!actif()||!C||ecran!=='end')return;const s=[C.place&&C.place+'.',C.u.nx+Math.floor(k/36e5)+':'+String(Math.floor(k/6e4)%60).padStart(2,'0')+'.'].filter(Boolean).join(' '),e=$('el2');if(e.textContent!==s){e.textContent=s;ligne(e)}},
+ achat:(t,L)=>actif()?T[L].acheter:t,
+ // Avatar d'une liste, et grand avatar : tailles de l'ancien design, puis échelle du dessin dans le nouveau
+ av:(l,w,h,k,n)=>{const e=n*unite();return actif()?avCanvas(l,100*e,125*e,e):avCanvas(l,w,h,k)},
+ grand:()=>{const e=3.06*unite();return actif()?[100*e,125*e,e]:[170,200,1.45]},
  // f : redessine l'écran quand la fenêtre passe d'un design à l'autre. Rien n'est remis à zéro : ni le temps, ni le texte tapé, ni les réponses.
- change:f=>grand.addEventListener('change',()=>{if(NOUVEAU)f()}),
+ // Les avatars dessinés sont aussi refaits quand la fenêtre change de taille.
+ change:f=>{grand.addEventListener('change',()=>{if(NOUVEAU)f()});let m=0;addEventListener('resize',()=>{clearTimeout(m);m=setTimeout(()=>{if(actif()&&unite()!==taille&&(calS||ecran==='rank'||ecran==='skin'))f()},150)})},
  // Ces valeurs ne changent rien dans l'ancien design
  echelle:()=>actif()?unite():1,jauge:()=>actif()?102:78,pied:()=>actif()?3*unite():-6,
- // Hauteur des sauts de la foule : pareille jusqu'à 40, puis freinée, pour ne jamais monter jusqu'au contenu
- saut:a=>actif()&&a>40?40+(a-40)*.17:a,
- // Hauteur d'où tombent les lunettes : dans le nouveau design, juste sous le contenu
- chute:()=>actif()?136:12,
+ // Sauts de la foule : entiers à partir de 1440 x 810, freinés petit à petit dans une fenêtre plus petite
+ saut:a=>actif()&&a>40?40+(a-40)*vif():a,
+ // Hauteur d'où tombent les lunettes : plus basse dans une petite fenêtre
+ chute:()=>actif()?172+124*(1-vif())/.83:12,
+ // Hauteur de la zone où la foule est dessinée. Même valeur dans bureau.css (#crowd). Plus haute que l'ancienne : les têtes ne sont plus coupées.
+ foule:()=>actif()?480:320,
  // Points d'une étiquette : en plus gras dans le nouveau design. Dans l'ancien, un seul texte, comme avant.
  points:(nom,p)=>actif()?[nom,el('bdi',p)]:[nom+p],
  // La police du jeu n'a pas l'espace fine des milliers : on prend l'espace insécable, comme dans la maquette

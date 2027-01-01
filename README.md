@@ -27,11 +27,11 @@ La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne re
 
 Dans une fenêtre d'au moins 1024 x 600, le jeu a deux designs. Le téléphone et les petites fenêtres gardent toujours l'ancien.
 
-- **Choisir** : dans `config.js`, `const DESIGN='nouveau';` ou `const DESIGN='ancien';`. Rien d'autre à changer : même jeu, mêmes comptes, même sauvegarde.
-- **Comparer sans rien changer** : ajoute `?design=ancien` ou `?design=nouveau` à l'adresse du jeu.
-- **Revenir en arrière** : mets `'ancien'`. Pour retirer tout le code du nouveau design, repars du commit `9ffe2fe`, le dernier avant ce travail.
+- **Choisir** : dans `config.js`, `const DESIGN='nouveau';` ou `const DESIGN='ancien';`. Il est à `'ancien'` pendant les essais sur le vrai site. Rien d'autre à changer : même jeu, mêmes comptes, même sauvegarde.
+- **Comparer sans rien changer** : ajoute `?design=ancien` ou `?design=nouveau` à l'adresse du jeu. Le choix reste actif dans l'onglet, même après la connexion Google. L'autre paramètre l'annule, et fermer l'onglet aussi.
+- **Revenir en arrière** : mets `'ancien'`. Pour retirer tout le code du nouveau design, reprends le commit `890aa68`, le dernier de `main` sans ce travail (le travail a commencé au commit `9ffe2fe`).
 
-Le nouveau design couvre pour l'instant l'accueil et la question (`FAITS` dans `bureau.js`). Les autres écrans gardent l'ancien.
+Le nouveau design couvre tous les écrans, les fenêtres (règles, compte, nom, mode dev, Stats) et les pages `aide.html` et `confidentialite.html`. Le calendrier y est un écran entier, posé par-dessus l'écran en cours. Les tailles viennent d'une maquette de 1440 x 810 : tout grandit avec la fenêtre (`--u` dans `bureau.css`), et un texte trop long passe à la taille suivante (`palier` dans `bureau.js`).
 
 ## Fichiers
 
