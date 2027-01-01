@@ -95,7 +95,8 @@ async function sync(){const l=L;R=null;remoteDay=null;if(DEV||!SUIVI.url)return;
 const bump=(o,k,n=1)=>o[k]=(o[k]||0)+n;
 function track(c,h,wrong){
  const o=(sv.st[L]||={})[c.cid]||={};bump(o,'#n');bump(o,'#a',h.got.length);bump(o,'#s',h.gain);bump(o,'#w',wrong.length);h.got.forEach(g=>g.k0&&bump(o,g.k0));
- rpc('joue',{p:{l:L,c:c.cid,a:h.got.length,s:h.gain,w:wrong.length,i:h.got.map(g=>g.k0).filter(Boolean),m:wrong}}).catch(()=>{})}
+ // Suivi mondial : seulement avec un compte, pour que la base compte chaque question une fois par jour (securite.sql)
+ if(sv.u)rpcJ('joue',{l:L,c:c.cid,a:h.got.length,s:h.gain,w:wrong.length,i:h.got.map(g=>g.k0).filter(Boolean),m:wrong}).catch(()=>{})}
 // La rareté suit les vrais joueurs dès qu'un thème a été joué 30 fois
 const tier=(c,it)=>{const s=R?.[c.cid],n=s?.['#n']||0;if(it.risk||n<30||!(it.k0 in s))return it.t;const q=s[it.k0]/n;return q>.35?0:q>.18?1:q>.08?2:q>.02?3:4};
 const topOf=(s,c)=>{const e=Object.entries(s).filter(x=>x[0][0]!=='#'&&!c.m.get(norm(x[0]))?.it.risk).sort((a,b)=>b[1]-a[1])[0];const it=e&&c.m.get(norm(e[0]))?.it;return it?[it.n,Math.round(e[1]/s['#n']*100)]:null};
@@ -226,7 +227,7 @@ $('lang').replaceChildren(...Object.entries(LANGS).map(([k,v])=>{const o=el('opt
 // Bouton « Partager » : partage.js lit ici la partie affichée. Seulement les niveaux des réponses (rows), jamais les réponses.
 const aPartager=()=>({lang:L,l:S.l||L,num:S.day!=null?'#'+S.day:'',theme:S.th||'',score:fmt(S.score),res:$('em').textContent,av:sv.av,rows:S.hist.map(h=>h.got.map(g=>g.t)),serie:S.day!=null&&sv.streak>1?U().streak(sv.streak):'',bas:S.score<RANK[1],dev:DEV});
 // --- Classement mondial : réservé aux comptes, avec le nom du compte. Rien n'est envoyé avant que le joueur choisisse d'y entrer. sv.j = il y est.
-// Seuls ces appels portent la connexion du joueur ; le suivi des réponses reste anonyme.
+// Ces appels portent la connexion du joueur, comme le suivi des réponses (track). Pour ce suivi, la base garde des compteurs anonymes et, par compte, les questions déjà comptées aujourd'hui.
 const rpcJ=async(f,p)=>{const t=await window.AURACOMPTES?.jeton?.();if(sv.u&&!t)throw 0;return rpc(f,{p},t?{headers:{'content-type':'application/json',apikey:SUIVI.key,authorization:'Bearer '+t}}:{})};
 // Développeur : la base le dit dans sa réponse (dev). Il a le badge DEV au classement et la liasse de billets dans la boutique.
 const estDev=()=>DEV||BD?.dev===true;
@@ -370,7 +371,7 @@ const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:()=>{home();$('bday').click()},go:d=>{devDay=d;panne=false;home();avance()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=gains=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261231d';document.body.append(s)};
+ const s=el('script');s.src='dev.js?v=20261231e';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
@@ -378,7 +379,7 @@ else if(AVEC){
  window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
   {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=gains=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261231d';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
+ const s=el('script');s.src='comptes.js?v=20261231e';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}avance();requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
