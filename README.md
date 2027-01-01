@@ -16,6 +16,13 @@ Ouvre `index.html` dans un navigateur. Il n'y a rien à installer ni à compiler
 
 Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 
+## Changer d'adresse
+
+1. Dans `index.html`, change la ligne `og:image` et garde `apercu.png` à la fin. C'est le seul endroit du projet où l'adresse est écrite : l'aperçu du lien, l'image et le texte de partage la prennent là.
+2. Dans Supabase, **Authentication > URL Configuration**, ajoute la nouvelle adresse. Sinon, la connexion Google ne revient pas au jeu.
+
+La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne retrouve pas sa série ni son aura sur la nouvelle.
+
 ## Fichiers
 
 | Fichier | Contenu |
@@ -33,6 +40,8 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `.claude/skills/semaine/` | La commande `/semaine` pour Claude Code |
 | `avatar.js` | Dessin de l'avatar, éléments à débloquer et textes du classement |
 | `son.js` | Bruitages doux, synthétisés par le navigateur |
+| `partage.js` | Bouton « Partager » : image du score dessinée par le navigateur, textes et copie |
+| `apercu.png` | Image fixe de l'aperçu, quand on colle le lien du jeu dans une conversation |
 | `aide.html` | Page d'aide dans les 4 langues, avec le courriel |
 | `config.js` | Adresses du suivi mondial et des comptes |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
@@ -47,6 +56,7 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 | `classements.sql` | Passage de l'ancien classement aux trois classements, seulement si `suivi.sql` a été lancé avant le 1er janvier 2027 |
 | `badge-dev.sql` | Badge DEV et liasse de billets, seulement si `suivi.sql` a été lancé avant le badge. À relancer si `classements.sql` est relancé |
 | `numeros.sql` | Questions au-delà du numéro 99, seulement si `suivi.sql` a été lancé avant les semaines |
+| `securite.sql` | Protections contre les faux scores, les envois en masse et les tricheurs masqués. À lancer en dernier, et à relancer chaque fois qu'un autre fichier `.sql` est relancé |
 | `game.js` | Règles, jauge, scores et animation de la foule |
 | `dev.js` | Panneau du mode développeur, chargé seulement quand il est actif |
 
@@ -78,9 +88,10 @@ node outils/semaine.mjs teste 2027-01-04      teste les 7 jours dans les 4 langu
 
 1. Crée un projet gratuit sur supabase.com.
 2. Dans **SQL Editor**, colle le contenu de `suivi.sql`, puis **Run**.
-3. Dans `config.js`, `SUIVI` reprend l'adresse et la clé publique de `COMPTES`. Ne mets jamais la clé `service_role` ou secrète.
+3. Fais pareil avec `securite.sql`, toujours en dernier. La requête à la fin du fichier vérifie que tout est en place.
+4. Dans `config.js`, `SUIVI` reprend l'adresse et la clé publique de `COMPTES`. Ne mets jamais la clé `service_role` ou secrète.
 
-Le suivi n'enregistre que des compteurs anonymes par thème et par réponse, et les mots refusés.
+Le suivi n'enregistre que des compteurs anonymes par question et par réponse, et les mots refusés. Seuls les joueurs connectés le font avancer : chaque question compte une fois par jour et par compte. Pour cela, la table `envois` garde une ligne par compte, avec les questions déjà comptées dans la journée.
 Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et scores, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql`, `pseudos.sql` et `developpeurs.sql` déjà lancés.
 
 ### Classements et jetons
@@ -90,7 +101,9 @@ Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et s
 - **Fermeture** : une journée ferme le lendemain à 12 h UTC, quand elle est finie partout. La première visite qui suit paie toutes les journées fermées, une seule fois chacune. Il n'y a rien à programmer.
 - **Retards** : un score ou une inscription arrivés après la fermeture ne donnent pas de jetons et ne changent pas les places payées. Le score compte pour la semaine et tout le temps.
 - **Valeurs** : les gains (`jetons`) et les prix (`prix`) sont dans `suivi.sql`, avec les mêmes valeurs dans `avatar.js` (`GAIN`, `COST`). Change toujours les deux.
-- **Tricheur** : mets `masque` à `true` dans la table `joueurs`. S'il est masqué avant la fermeture, il n'est pas payé et ne prend la place de personne.
+- **Scores** : la base refuse une partie impossible (points qui n'existent pas, total faux, plus de 40 réponses à une question). L'aura totale vient seulement des parties enregistrées avec un compte. Une fausse partie inventée avec soin peut encore passer, car les réponses sont vérifiées par le navigateur.
+- **Règles à garder pareilles** : si tu changes le nombre de questions, les points ou la hype dans `game.js`, change aussi `partie_ok` dans `securite.sql`, sinon la base refusera les vraies parties. Si tu changes l'aura demandée par un élément (`LOCK` dans `avatar.js`), change aussi `aura_min`.
+- **Tricheur** : mets `masque` à `true` dans la table `joueurs`. S'il est masqué avant la fermeture, il n'est pas payé et ne prend la place de personne. Il reste masqué s'il quitte le classement puis revient. Pour lui pardonner, remets `masque` à `false` ou, s'il a quitté le classement, efface sa ligne dans la table `masques`.
 
 ## Activer les comptes
 
