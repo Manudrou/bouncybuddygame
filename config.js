@@ -6,4 +6,4 @@ const SUIVI=COMPTES;
 const AIDE='bouncybuddygame@gmail.com';
 // Design sur ordinateur (fenêtre d'au moins 1024 x 600) : 'nouveau' (bureau.css et bureau.js) ou 'ancien'. Le téléphone ne change jamais.
 // Pour comparer sans toucher à ce réglage : ajoute ?design=ancien ou ?design=nouveau à l'adresse du jeu. Ce choix vaut pour l'onglet, même après la connexion Google.
-const DESIGN='ancien';
+const DESIGN='nouveau';
