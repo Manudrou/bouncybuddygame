@@ -23,11 +23,14 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 
 La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne retrouve pas sa série ni son aura sur la nouvelle.
 
-## Design sur ordinateur
+## Design
 
-Dans une fenêtre d'au moins 1024 x 600, le jeu a deux designs. Le téléphone et les petites fenêtres gardent toujours l'ancien.
+Le jeu a deux designs, l'ancien et le nouveau. Le nouveau a deux versions :
 
-- **Réglage** : `DESIGN` dans `config.js`, à `'nouveau'`. Même jeu, mêmes comptes et même sauvegarde dans les deux designs. Ne retire pas les anciens styles : le téléphone les utilise.
+- **Ordinateur** (`bureau.css`) : une fenêtre d'au moins 1024 x 600, avec une souris.
+- **Téléphone** (`telephone.css`) : tout le reste, donc les téléphones, les petites fenêtres et les tablettes, même couchées.
+
+- **Réglage** : `DESIGN` dans `config.js`, à `'nouveau'`. Même jeu, mêmes comptes et même sauvegarde dans les deux designs. `'ancien'` redonne l'ancien design partout, sur téléphone et sur ordinateur. Ne retire pas les anciens styles : le nouveau design s'appuie dessus.
 - **Comparer sans rien changer** : ajoute `?design=ancien` ou `?design=nouveau` à l'adresse du jeu. Le choix reste actif dans l'onglet, même après la connexion Google. L'autre paramètre l'annule, et fermer l'onglet aussi.
 
 Pour revenir à l'ancien design :
@@ -35,7 +38,11 @@ Pour revenir à l'ancien design :
 1. Le plus simple : mets `const DESIGN='ancien';` dans `config.js`, et change le `?v=` de `config.js` dans `index.html`, `aide.html` et `confidentialite.html`.
 2. Sinon, reprends le tag `ancien-design` : c'est `main` juste avant le nouveau design, donc sans aucun changement fait ensuite.
 
-Le nouveau design couvre tous les écrans, les fenêtres (règles, compte, nom, mode dev, Stats) et les pages `aide.html` et `confidentialite.html`. Le calendrier y est un écran entier, posé par-dessus l'écran en cours. Les tailles viennent d'une maquette de 1440 x 810 : tout grandit avec la fenêtre (`--u` dans `bureau.css`), et un texte trop long passe à la taille suivante (`palier` dans `bureau.js`).
+Le nouveau design couvre tous les écrans, les fenêtres (règles, compte, nom, mode dev, Stats) et les pages `aide.html` et `confidentialite.html`. Le calendrier y est un écran entier, posé par-dessus l'écran en cours. Les tailles viennent de deux maquettes, 1440 x 810 sur ordinateur et 390 x 720 sur téléphone : `--u` est un pixel de la maquette et grandit avec la fenêtre. Un texte trop long passe à la taille suivante (`palier` dans `bureau.js`).
+
+Sur téléphone, pendant une question, `telephone.js` mesure la place au-dessus du clavier (`visualViewport`) et range tout dedans. Les noms des objets de l'avatar (`NOMS`) suivent l'ordre de `LOCK` dans `avatar.js` : si tu ajoutes un objet, ajoute son nom dans les 4 langues.
+
+Si tu changes un de ces fichiers, change son `?v=` dans `index.html`, `aide.html` et `confidentialite.html`.
 
 ## Fichiers
 
@@ -57,8 +64,9 @@ Le nouveau design couvre tous les écrans, les fenêtres (règles, compte, nom, 
 | `partage.js` | Bouton « Partager » : image du score dessinée par le navigateur, textes et copie |
 | `apercu.png` | Image fixe de l'aperçu, quand on colle le lien du jeu dans une conversation |
 | `aide.html` | Page d'aide dans les 4 langues, avec le courriel |
-| `config.js` | Adresses du suivi mondial et des comptes, et choix du design sur ordinateur (`DESIGN`) |
-| `bureau.css`, `bureau.js` | Nouveau design sur ordinateur : styles, puis menu, textes et tailles. Sans effet dans l'ancien design et sur téléphone |
+| `config.js` | Adresses du suivi mondial et des comptes, et choix du design (`DESIGN`) |
+| `bureau.css`, `bureau.js` | Nouveau design : styles sur ordinateur, puis menu, textes et tailles des deux versions. Sans effet dans l'ancien design |
+| `telephone.css`, `telephone.js` | Nouveau design sur téléphone et tablette : styles, menu du bas, réglages, clavier et noms des objets |
 | `comptes.js` | Comptes facultatifs, chargé seulement hors du mode développeur |
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
 | `partie-unique.sql` | Une seule partie par jour et par compte, à lancer après `comptes.sql` |

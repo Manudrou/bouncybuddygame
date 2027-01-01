@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bouncy Buddy : confidentialité / privacy</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
-<!-- Nouveau design sur ordinateur : voir bureau.css et README.md -->
+<!-- Nouveau design : bureau.css sur ordinateur, telephone.css ailleurs. Voir README.md -->
 <link rel="stylesheet" href="bureau.css?v=20270101b" media="(min-width:1024px) and (min-height:600px)">
+<link rel="stylesheet" href="telephone.css?v=20270101a" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
 <script src="config.js?v=20270101c"></script>
-<script src="bureau.js?v=20270101b"></script>
+<script src="bureau.js?v=20270101c"></script>
 <style>
-html:not(.bureau) .logo{display:none}
+html:not(.bureau):not(.telephone) .logo{display:none}
 *{box-sizing:border-box}
 body{margin:0;color-scheme:light;background:#bf5a3c;color:#111;font:600 17px/1.5 "Baloo 2",system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:16px;display:grid;gap:14px}

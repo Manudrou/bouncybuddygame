@@ -1,21 +1,30 @@
-// Nouveau design sur ordinateur : choix du design, menu, textes et paliers de taille. Les styles sont dans bureau.css.
+// Nouveau design : choix du design, menu, textes et paliers de taille. Les styles sont dans bureau.css (ordinateur) et telephone.css (téléphone, tablette et petite fenêtre).
+// Ce qui ne sert qu'au téléphone est dans telephone.js : menu du bas, réglages, clavier, noms des objets et petites différences des autres écrans.
 // Les règles, les scores et la sauvegarde restent dans game.js. Ici, on lit l'état du jeu et on l'affiche : rien n'est calculé ni enregistré.
 const BUREAU=(()=>{
 // ?design=nouveau ou ?design=ancien vaut pour tout l'onglet : au retour de Google, l'adresse n'a plus ce paramètre. Fermer l'onglet l'oublie.
 const voulu=()=>{const ok=x=>['nouveau','ancien'].includes(x)?x:'',v=ok(new URLSearchParams(location.search).get('design'));
  try{if(v)sessionStorage.setItem('maxaura-design',v);return v||ok(sessionStorage.getItem('maxaura-design'))}catch{return v}};
 const NOUVEAU=(voulu()||DESIGN)==='nouveau';
-// Même limite que le lien vers bureau.css, dans index.html
-const grand=matchMedia('(min-width:1024px) and (min-height:600px)');
+// Même limite que le lien vers bureau.css, dans index.html. Une tablette couchée est assez large, mais elle se commande au doigt et son clavier cacherait la case : elle prend le design téléphone.
+const grand=matchMedia('(min-width:1024px) and (min-height:600px)'),doigt=matchMedia('(pointer:coarse)'),ordi=()=>grand.matches&&!doigt.matches;
+// Un objet à part pour être prévenu : Chrome peut oublier de prévenir celui dont le code lit souvent « matches »
+const previent=f=>{for(const q of[grand,doigt])matchMedia(q.media).addEventListener('change',f)};
 let ecran='home';
-const actif=()=>NOUVEAU&&grand.matches,racine=document.documentElement;
-const classe=()=>{const a=actif(),avant=racine.classList.contains('bureau');if(a!==avant)racine.classList.toggle('bureau',a);
+const racine=document.documentElement,PAGE=racine.classList.contains('page');
+// actif : nouveau design sur ordinateur. tel : nouveau design sur téléphone et tablette. neuf : l'un des deux.
+const actif=()=>NOUVEAU&&ordi(),tel=()=>NOUVEAU&&!ordi(),neuf=()=>NOUVEAU;
+const vue0=document.querySelector('meta[name=viewport]'),vueA=vue0?.content;
+const classe=()=>{const a=neuf(),nom=actif()?'bureau':tel()?'telephone':'',avant=['bureau','telephone'].find(x=>racine.classList.contains(x))||'';if(nom!==avant){if(avant)racine.classList.remove(avant);if(nom)racine.classList.add(nom);
+  // Bas des iPhone : la page va jusqu'au bord, et telephone.css laisse la place de la barre (safe-area)
+  if(vue0)vue0.content=vueA+(nom==='telephone'?',viewport-fit=cover,interactive-widget=resizes-visual':'')}
  // Graisse 700 de la maquette : chargée seulement ici, pour ne rien changer dans l'ancien design
  if(a&&!document.getElementById('b700'))document.head.append(Object.assign(document.createElement('link'),{id:'b700',rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&display=swap'}));
- const p=document.getElementById('b700');if(p)p.media=a?'all':'not all';return a!==avant};
+ const p=document.getElementById('b700');if(p)p.media=a?'all':'not all';return nom!==avant};
 classe();
-// 1 = un pixel de la maquette (1440 x 810). Même calcul que --u dans bureau.css.
-const unite=()=>Math.min(innerWidth/1440,innerHeight/810);
+if(PAGE)previent(classe);
+// 1 = un pixel de la maquette : 1440 x 810 sur ordinateur, 390 x 720 sur téléphone. Même calcul que --u dans bureau.css et telephone.css.
+const unite=()=>tel()?innerWidth<=480?innerWidth/390:Math.min(innerWidth/390,Math.max(1,racine.clientHeight/720)):Math.min(innerWidth/1440,innerHeight/810);
 const vif=()=>Math.min(1,.17+.83*Math.max(0,(unite()-.72)/.28));
 
 const T={
@@ -34,11 +43,13 @@ const $=i=>document.getElementById(i),el=(t,x,...e)=>{const n=document.createEle
 // --- Paliers de taille : un texte trop long prend la taille suivante, d'un seul coup et avant l'affichage. Les tailles sont dans bureau.css (data-p).
 const palier=(e,max,tient)=>{for(let i=0;i<=max;i++){e.dataset.p=i;if(tient())return}};
 const large=e=>e.scrollWidth<=e.clientWidth+1,bas=e=>e.offsetTop+e.offsetHeight;
-function ajuste(){if(!actif())return;const u=unite();
+function ajuste(){if(!neuf())return;const u=unite();
  if(ecran==='home'){
-  const b=$('bday');palier(b,3,()=>large(b)&&b.scrollHeight<=b.clientHeight+1);
+  const b=$('bday');palier(b,tel()?4:3,()=>large(b)&&b.scrollHeight<=b.clientHeight+1);
   // Le thème tient si la phrase, dessous, ne touche pas le bouton
-  const t=$('bct');palier(t,4,()=>large(t)&&bas($('bcp'))+10*u<=b.offsetTop)}
+  const t=$('bct'),c=$('bc');if(tel())c.style.flexBasis='0px';
+  palier(t,4,()=>large(t)&&(tel()?bas(b)+12*u<=c.clientHeight:bas($('bcp'))+10*u<=b.offsetTop));c.style.flexBasis=''}
+ if(tel()){TELEPHONE.ajuste(calS?'cal':ecran);return}
  if(ecran==='play'){
   const q=$('q'),f=$('f'),fin=()=>['con','vibe'].map($).find(e=>!e.hidden&&e.textContent)||q;
   palier(q,6,()=>large(q)&&bas(fin())+18*u<=f.offsetTop&&bas(f)+73*u<=$('pg').clientHeight);message();liste()}
@@ -60,7 +71,7 @@ function liste(){const g=$('got');palier(g,1,()=>g.scrollHeight<=g.clientHeight+
 // --- Fenêtre « Comment jouer » : elle emprunte les règles et les paliers de l'accueil, puis les remet à leur place
 let emprunts=[];
 const rends=()=>{for(const[e,p,s]of emprunts.reverse())p.insertBefore(e,s);emprunts=[]};
-function regles(){for(const i of['rules','tiers','ai','aid']){const e=$(i);emprunts.push([e,e.parentNode,e.nextSibling]);$('bdr').append(e)}$('bd').showModal()}
+function regles(){for(const i of['rules','tiers','ai','aid']){const e=$(i);emprunts.push([e,e.parentNode,e.nextSibling]);$('bdr').append(e)}$('bd').showModal();if(tel())$('bd').scrollTop=0}
 
 // --- Après la question, et résultat. Les réponses les plus rares d'abord.
 const court=q=>{const s=q.replace(/^(Nomme|Name|Nombra a|Nombra|Diga) /,'');return s[0].toUpperCase()+s.slice(1)};
@@ -74,58 +85,64 @@ function apres(c,t){const{S,u,fmt}=c,h=S.hist[S.i],[q,con]=lis(c,S.qs[S.i]),[a,b
  $('rdq').textContent=q+(con?' · '+con:'');$('rdt').replaceChildren(...etiqs(h,c,u));
  $('rdx').hidden=!h.ex.length;$('rdx').children[0].textContent=u.also.replace(/\s*:\s*$/,'');$('rdx').children[1].textContent=h.ex.join(', ')}
 let vuFin='';
-function fin(c,t){const{S,sv,L,u,x,fmt}=c,pl=S.l||L,lu=LANGS[pl],rec=sv.b[pl]||0;
+function fin(c,t){const{S,sv,L,u,x,fmt}=c,aura2=()=>{if(tel())$('edo').textContent=x.tot+fmt(sv.tot)},pl=S.l||L,lu=LANGS[pl],rec=sv.b[pl]||0;
  $('et').textContent=S.day!=null?u.day+(S.th?', '+S.th:''):u.free;$('ea').textContent=fmt(S.score);
  $('el1').textContent=['rb'in S&&rec===S.score?t.neuf:rec?t.record.replace('#',fmt(rec)):'',S.day!=null&&sv.streak?t.serie(sv.streak):''].filter(Boolean).join(' ');
  if(S.day==null)$('el2').textContent='';
  sauve();$('edt').textContent=t.tes(S.hist.length);$('eda').textContent=x.tot+fmt(sv.tot);
  // La liste n'est refaite que si elle change : une question ouverte reste ouverte
- const k=JSON.stringify([L,pl,S.day,S.hist.map(h=>[h.gain,h.got.length]),S.no,$('dbl').hidden]);if(k===vuFin&&$('edl').children.length)return;vuFin=k;
+ const k=JSON.stringify([L,pl,S.day,S.hist.map(h=>[h.gain,h.got.length]),S.no,$('dbl').hidden,tel()]);if(k===vuFin&&$('edl').children.length){aura2();return}vuFin=k;
  const ol=el('ol');ol.lang=pl;ol.append(...S.hist.map((h,i)=>{const[q,con]=lis(c,S.qs[i],pl),d=el('details'),s=el('summary'),g=el('span'),n=el('span'),r=el('div');
   n.className='car';n.setAttribute('role','img');n.setAttribute('aria-label',T[pl].trouve(h.got.length));n.append(...[...h.got].sort((a,b)=>a.t-b.t).map(y=>{const e=el('i');e.className='c'+y.t;return e}));
   g.append(el('span',court(q)+(con?' · '+con:'')),n);s.append(g,el('b','+'+fmt(h.gain)));r.className='edr';r.append(...etiqs(h,c,lu));d.append(s,r);if(h.ex?.length)d.append(el('p',lu.also+h.ex.join(', ')+'.'));
   d.addEventListener('toggle',()=>defile($('edl'),'edt'));return el('li',null,d)}));
  const note=(i,c)=>{if($(i).hidden)return'';const p=el('p',$(i).textContent);p.className=c;return p};
- $('edl').replaceChildren(note('dbl','avis'),ol,note('miss','miss'))}
+ // Téléphone : ta place, la prochaine partie et l'aura totale sont en bas de la liste
+ $('edl').replaceChildren(...tel()?[ol,...['edp','edo'].map(i=>Object.assign(el('p'),{id:i})),note('dbl','avis'),note('miss','miss')]:[note('dbl','avis'),ol,note('miss','miss')]);aura2()}
 // Sans compte, le deuxième bouton du résultat propose de sauvegarder la série. cpe : l'invitation de comptes.js, cachée quand un compte est connecté.
 const sansCompte=()=>!!$('cpe')&&!$('cpe').hidden;
-function sauve(){if(actif()&&C&&ecran==='end'){$('ebs').textContent=sansCompte()?T[C.L].sauve:C.x.lb;ligne($('ebs'))}}
+// Téléphone : ce bouton est là seulement sans compte. Le classement est déjà dans le menu du bas.
+function sauve(){if(neuf()&&C&&ecran==='end'){const b=$('ebs');b.textContent=sansCompte()?T[C.L].sauve:C.x.lb;b.hidden=tel()&&!sansCompte();ligne(b)}}
 
 // Un avatar dessiné. bras : 0 = baissés, 1 = levés.
 function dessin(look,k,bras){const c=avCanvas(look,100*k,125*k,k),g=c.getContext('2d');if(bras){g.clearRect(0,0,100*k,125*k);drawAv(g,50*k,125*k,k,look,{arm:bras})}return c}
 
 // --- Classement : les trois premières lignes de la liste montent sur le podium. À égalité, même marche.
-function rang(top,x){if(!actif())return;const l=[...$('lbl').children];
+function rang(top,x,prov){if(!neuf())return;const l=[...$('lbl').children];
  for(const c of $('lbl').querySelectorAll('.coin'))c.textContent+=' '+x.coins;
  $('brd').textContent=$('lbd').hidden?'':un($('lbd').textContent,C.L);$('brh').hidden=$('lbh').hidden;$('brh').textContent=$('lbh').textContent;
  $('brm').replaceChildren(...[...$('lbm').childNodes].map(n=>n.cloneNode(true)));
  $('bp').style.setProperty('--dv',$('lbl').style.getPropertyValue('--dv'));
  $('bp').replaceChildren(...[0,1,2].map(i=>{const t=top[i],s=t&&l[i],r=Math.min(3,t?.[3]??i+1),li=el('li'),d=el('div');li.dataset.r=r;li.className=s?.classList.contains('me')?'moi':'';
   d.append(el('b',s?s.children[0].textContent:i+1));if(s){const n=s.children[2].cloneNode(true),c=s.querySelector('.coin');n.className='nom';const p=el('b',s.children[3].textContent);p.className='pts';d.append(n,p);if(c)d.append(el('span',c.textContent));
-   const k=[1.66,1.32,1.2][r-1]*unite();li.append(dessin(t[1],k,[1.25,.95,.8][r-1]))}else li.setAttribute('aria-hidden',true);
-  li.append(d);return li}))}
+   const k=(tel()?[.8,.68,.62]:[1.66,1.32,1.2])[r-1]*unite();li.append(dessin(t[1],k,(tel()?[1.1,.7,.6]:[1.25,.95,.8])[r-1]))}else li.setAttribute('aria-hidden',true);
+  li.append(d);return li}));if(tel())TELEPHONE.rang(prov)}
 
 // --- Avatar : une catégorie à la fois. Jaune : ce que montre le grand avatar.
 let choix=2,B=null;
-function boutique(b){B=b;if(!actif())return;const t=T[b.L],k=[...b.x.cat,b.x.out];$('skj').textContent=b.fmt(b.pc);
- if($('bk').children.length!==6)$('bk').replaceChildren(...k.map((_,i)=>{const e=el('button');e.onclick=()=>{choix=i;marque()};return e}));
- [...$('bk').children].forEach((e,i)=>e.textContent=k[i]);
- [...$('skc').children].forEach((f,c)=>[...f.querySelectorAll('button')].forEach((e,i)=>{const s=e.querySelector('small');if(s)s.textContent+=' aura';else if(!e.querySelector('.coin'))e.append(el('small',b.porte[c]===i?t.porte:t.atoi))}));
+const onglets=()=>[...$('bk').children].sort((a,b)=>a.dataset.c-b.dataset.c);
+function boutique(b){B=b;if(!neuf())return;const t=T[b.L],k=[...b.x.cat,b.x.out];$('skj').textContent=b.fmt(b.pc);
+ if($('bk').children.length!==6)$('bk').replaceChildren(...k.map((_,i)=>{const e=el('button');e.dataset.c=i;e.onclick=()=>{choix=i;marque();if(tel())TELEPHONE.onglet(e)};return e}));
+ onglets().forEach((e,i)=>e.textContent=k[i]);
+ [...$('skc').children].forEach((f,c)=>[...f.querySelectorAll('button')].forEach((e,i)=>{e.dataset.i=i;const s=e.querySelector('small');if(s){if(actif())s.textContent+=' aura'}else if(!e.querySelector('.coin'))e.append(el('small',b.porte[c]===i?t.porte:t.atoi))}));
+ if(tel())TELEPHONE.boutique(b,onglets());else $('bk').append(...onglets());
  marque()}
-function marque(){if(!B||!actif())return;const v=B.essai();$('skc').dataset.c=choix;
- [...$('bk').children].forEach((e,i)=>e.setAttribute('aria-pressed',i===choix));
- [...$('skc').children].forEach((f,c)=>[...f.querySelectorAll('button')].forEach((e,i)=>e.classList.toggle('vu',v[c]===i)));ligne($('skbuy'))}
+function marque(){if(!B||!neuf())return;const v=B.essai();$('skc').dataset.c=choix;
+ onglets().forEach((e,i)=>e.setAttribute('aria-pressed',i===choix));
+ [...$('skc').children].forEach((f,c)=>{for(const e of f.querySelectorAll('button'))e.classList.toggle('vu',v[c]===+e.dataset.i)});if(tel())TELEPHONE.objet(choix,B);ligne($('skbuy'))}
 
 // --- Calendrier : un écran entier, posé par-dessus l'écran en cours. calS : la partie ou l'écran ouvert dessous. Il se ferme quand on va ailleurs.
 let calS=null,J=null;
 const cal=j=>{J=j;if(calS)jours()};
-function jours(){const{D0,d,L,x,quand,maj,fmt,log,theme}=J,t=T[L];
+function jours(){if(tel()){TELEPHONE.jours(J,T[J.L]);return}const{D0,d,L,x,quand,maj,fmt,log,theme}=J,t=T[L];for(const i of['bca1','bca2'])$(i).removeAttribute('aria-label');
  $('bcat').textContent=un($('cals').textContent,L);$('bca1').textContent=x.avant;$('bca2').textContent=x.apres;$('bca1').disabled=$('calp').disabled;$('bca2').disabled=$('caln').disabled;
  $('bcaj').replaceChildren(...[0,1,2,3,4,5,6].map(i=>{const D=D0+i,li=el('li'),now=D===d,s=log[D],b=el('b',quand(D,{month:undefined})),h=el('span',theme(D)),p=el('p');h.className='th';b.className='num';
   li.className=now?'now':D>d?'plus':'';if(now)li.setAttribute('aria-current','date');
   if(s!=null){const n=el('b',fmt(s));n.className='sc';p.append(n,el('span','aura'))}else p.textContent=now?t.ajouer:D<d?t.pas:t.avenir;
   li.append(el('span',now?x.today:maj(quand(D,{weekday:'long',day:undefined,month:undefined})).replace('-feira','')),b,h,p);if(now)li.append(dessin(J.av,1.3*unite()));return li}))}
-function calendrier(){if(!actif()||!C)return false;calS=C.S;jours();pose();ajuste();return true}
+function calendrier(){if(!neuf()||!C)return false;calS=C.S;jours();pose();if(tel())TELEPHONE.menu();ajuste();return true}
+// Revenir à l'accueil : le calendrier se ferme, et les autres écrans ont déjà un bouton pour ça
+function maison(){if(calS){calS=null;if(ecran==='home'){pose();ajuste();return}}$({end:'again',rank:'lbb',skin:'skb'}[ecran])?.click()}
 
 // --- Menu : sur tous les écrans, sauf pendant et juste après une question
 function pose(){const e=calS?'cal':ecran;racine.dataset.e=e;$('bcal').hidden=!calS;$('bm').hidden=e==='play'||e==='res';$('bmo').hidden=e==='home';
@@ -142,52 +159,60 @@ function branche(){if(pret)return;pret=true;
  // Le menu utilise les boutons de l'accueil : même action, même code
  for(const b of $('bm').querySelectorAll('[data-b]'))b.onclick=()=>$(b.dataset.b).click();
  $('bmc').onclick=()=>$('cpb').click();$('bmr').onclick=regles;
- $('bmo').onclick=()=>{if(calS){calS=null;if(ecran==='home'){pose();ajuste();$('bday').focus();return}}$({end:'again',rank:'lbb',skin:'skb'}[ecran])?.click();$('bday').focus()};
+ $('bmo').onclick=()=>{maison();$('bday').focus()};
  $('ebs').onclick=()=>sansCompte()?window.AURACOMPTES.ouvre():$('elb').click();$('brh').onclick=()=>$('lbh').click();
  $('bca1').onclick=()=>$('calp').click();$('bca2').onclick=()=>$('caln').click();$('skc').addEventListener('click',marque);
- addEventListener('keydown',e=>{if(e.key==='Escape'&&actif()&&ecran==='end'&&!$('parm').hidden&&!document.querySelector('dialog[open]')){$('part').click();$('part').focus()}});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&neuf()&&ecran==='end'&&!$('parm').hidden&&!document.querySelector('dialog[open]')){$('part').click();$('part').focus()}});
  // comptes.js arrive après l'affichage : le bouton Compte et l'invitation à sauvegarder apparaissent alors
  window.AURACOMPTES?.charge?.then(()=>{$('bmc').hidden=!$('cpb');sauve();if($('cpe'))new MutationObserver(sauve).observe($('cpe'),{attributes:true,attributeFilter:['hidden']})});
  const d=$('bd');$('bdx').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.addEventListener('close',rends);
  $('bl').append(...Object.entries(LANGS).map(([k,v])=>{const b=el('button',v.name);b.lang=k;b.onclick=()=>{cache();const s=$('lang');s.value=k;s.dispatchEvent(new Event('change'))};return b}));
  // Navigateur sans petit menu (Safari 16 et avant) : le bouton passe à la langue suivante
  if(!$('bl').showPopover)$('bml').onclick=()=>{const b=[...$('bl').children],i=b.findIndex(x=>x.getAttribute('aria-current')==='true');b[(i+1)%b.length].click()};
- new MutationObserver(()=>{if(actif()&&ecran==='play')message()}).observe($('say'),{childList:true});
+ new MutationObserver(()=>{if(ecran!=='play')return;if(actif())message();else if(tel())TELEPHONE.message()}).observe($('say'),{childList:true});
  addEventListener('resize',ajuste);document.fonts.ready.then(ajuste);document.fonts.addEventListener('loadingdone',ajuste)}
 
 // Appelés par show(), dans game.js, à chaque changement d'écran ou de texte. va : avant de remplir l'écran, vrai si on passe d'un design à l'autre. vue : après.
 const va=v=>{ecran=v;return classe()};
-function vue(c){const{S,sv,L,u,x,fmt,quand,maj,jour,fini,theme,attend,panne}=C=c;
- if(!actif()){calS=null;delete racine.dataset.e;if(pret){$('bd').close();cache()}return}
+// L'accueil, le même sur ordinateur et sur téléphone
+function accueil({sv,L,x,fmt,quand,maj,jour,fini,theme,attend,panne},t){
+ // Série : 0 quand elle est perdue, comme dans l'ancien accueil qui la cache
+ const serie=sv.sd>=jour-1&&sv.streak||0;
+ $('bs').replaceChildren(...[[fmt(sv.tot),t.aura],[t.jours(serie),t.suite],[fmt(sv.pc),x.coins]].map(([n,m])=>el('div',null,el('dt',m),el('dd',n))));
+ $('bcd').textContent=un(maj(quand(jour,{weekday:'long'})),L);
+ $('bct').textContent=fini&&fini.l===L&&fini.th||theme(jour);$('bcp').textContent=t.phrase;
+ if(!attend&&!panne)$('bday').textContent=fini?t.revoir:t.jouer}
+function vue(c){const{S,L}=C=c;
+ if(!neuf()){calS=null;delete racine.dataset.e;if(pret){$('bd').close();cache()}TELEPHONE.quitte();return}
  branche();const t=T[L];taille=unite();
+ if(tel())cache();else TELEPHONE.quitte();
  if($('cald').open){$('cald').close();calS=S}else if(calS&&calS!==S)calS=null;
  if(calS)c.showCal();menu(c);pose();
  if(ecran==='res')apres(c,t);if(ecran==='end')fin(c,t);
- if(ecran==='home'){
-  // Série : 0 quand elle est perdue, comme dans l'ancien accueil qui la cache
-  const serie=sv.sd>=jour-1&&sv.streak||0;
-  $('bs').replaceChildren(...[[fmt(sv.tot),t.aura],[t.jours(serie),t.suite],[fmt(sv.pc),x.coins]].map(([n,m])=>el('div',null,el('dt',m),el('dd',n))));
-  $('bcd').textContent=un(maj(quand(jour,{weekday:'long'})),L);
-  $('bct').textContent=fini&&fini.l===L&&fini.th||theme(jour);$('bcp').textContent=t.phrase;
-  if(!attend&&!panne)$('bday').textContent=fini?t.revoir:t.jouer}
+ if(ecran==='home')accueil(c,t);
+ if(tel()){TELEPHONE.vue(c,t);ajuste();return}
  if(ecran==='play'){$('qn').textContent=t.q(S.i+1,S.qs.length);$('bsx').replaceChildren(t.reste[0],el('br'),t.reste[1]);$('bgt').textContent=t.rep}
  ajuste()}
 
-return{va,vue,actif,
+return{va,vue,actif,tel,neuf,unite,palier,large,regles,defile,ligne,maison,un,dessin,
+ // Téléphone : un joueur qui a déjà joué garde le message des jetons gagnés hier pendant toute sa visite
+ garde:deja=>tel()&&!!deja,
  // La jauge montre l'article essayé, seulement sur l'écran « Mon avatar »
  essai:()=>actif()&&ecran==='skin'&&!calS,
  cal,calendrier,rang,boutique,
  // Temps avant la prochaine partie, en millisecondes
- reste:k=>{if(!actif()||!C||ecran!=='end')return;const s=[C.place&&C.place+'.',C.u.nx+Math.floor(k/36e5)+':'+String(Math.floor(k/6e4)%60).padStart(2,'0')+'.'].filter(Boolean).join(' '),e=$('el2');if(e.textContent!==s){e.textContent=s;ligne(e)}},
- achat:(t,L)=>actif()?T[L].acheter:t,
+ reste:k=>{if(!neuf()||!C||ecran!=='end')return;const s=[C.place&&C.place+'.',C.u.nx+Math.floor(k/36e5)+':'+String(Math.floor(k/6e4)%60).padStart(2,'0')+'.'].filter(Boolean).join(' '),e=$(tel()?'edp':'el2');if(e&&e.textContent!==s){e.textContent=s;if(actif())ligne(e)}},
+ achat:(t,L)=>actif()?T[L].acheter:tel()?T[L].acheter.replace(', ','\n'):t,
  // Avatar d'une liste, et grand avatar : tailles de l'ancien design, puis échelle du dessin dans le nouveau
- av:(l,w,h,k,n)=>{const e=n*unite();return actif()?avCanvas(l,100*e,125*e,e):avCanvas(l,w,h,k)},
- grand:()=>{const e=3.06*unite();return actif()?[100*e,125*e,e]:[170,200,1.45]},
+ av:(l,w,h,k,n)=>{const e=(tel()?n>.5?.6:.32:n)*unite();return neuf()?avCanvas(l,100*e,125*e,e):avCanvas(l,w,h,k)},
+ grand:()=>{const e=(tel()?1.86:3.06)*unite();return neuf()?[100*e,125*e,e]:[170,200,1.45]},
  // f : redessine l'écran quand la fenêtre passe d'un design à l'autre. Rien n'est remis à zéro : ni le temps, ni le texte tapé, ni les réponses.
  // Les avatars dessinés sont aussi refaits quand la fenêtre change de taille.
- change:f=>{grand.addEventListener('change',()=>{if(NOUVEAU)f()});let m=0;addEventListener('resize',()=>{clearTimeout(m);m=setTimeout(()=>{if(actif()&&unite()!==taille&&(calS||ecran==='rank'||ecran==='skin'))f()},150)})},
+ change:f=>{previent(()=>{if(NOUVEAU)f()});let m=0;addEventListener('resize',()=>{clearTimeout(m);m=setTimeout(()=>{if(neuf()&&unite()!==taille&&(calS||ecran==='rank'||ecran==='skin'))f()},150)})},
  // Ces valeurs ne changent rien dans l'ancien design
- echelle:()=>actif()?unite():1,jauge:()=>actif()?102:78,pied:()=>actif()?3*unite():-6,
+ echelle:()=>actif()?unite():tel()?.5653*unite():1,jauge:()=>actif()?102:tel()?100:78,pied:()=>actif()?3*unite():tel()?2*unite():-6,
+ // Premier bonhomme à gauche de l'écran : la même foule que dans la maquette du téléphone
+ decale:()=>tel()?212:0,
  // Sauts de la foule : entiers à partir de 1440 x 810, freinés petit à petit dans une fenêtre plus petite
  saut:a=>actif()&&a>40?40+(a-40)*vif():a,
  // Hauteur d'où tombent les lunettes : plus basse dans une petite fenêtre
@@ -195,6 +220,6 @@ return{va,vue,actif,
  // Hauteur de la zone où la foule est dessinée. Même valeur dans bureau.css (#crowd). Plus haute que l'ancienne : les têtes ne sont plus coupées.
  foule:()=>actif()?480:320,
  // Points d'une étiquette : en plus gras dans le nouveau design. Dans l'ancien, un seul texte, comme avant.
- points:(nom,p)=>actif()?[nom,el('bdi',p)]:[nom+p],
+ points:(nom,p)=>neuf()?[nom,el('bdi',p)]:[nom+p],
  // La police du jeu n'a pas l'espace fine des milliers : on prend l'espace insécable, comme dans la maquette
- nombre:x=>actif()?x.replace(/\u202f/g,'\u00a0'):x}})();
+ nombre:x=>neuf()?x.replace(/\u202f/g,'\u00a0'):x}})();

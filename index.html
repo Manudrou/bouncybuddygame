@@ -18,10 +18,13 @@ ADRESSE DU JEU : la ligne og:image est le seul endroit où elle est écrite, et 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <!-- Nouveau design sur ordinateur. bureau.js met la classe « bureau » sur la page quand il est actif. Dans l'ancien design et sur téléphone, .nv est caché et .dc ne change rien. -->
 <link rel="stylesheet" href="bureau.css?v=20270101b" media="(min-width:1024px) and (min-height:600px)">
+<!-- Nouveau design partout ailleurs : téléphone, tablette (même couchée) et petite fenêtre. bureau.js met alors la classe « telephone ». Ailleurs, .nt est caché. -->
+<link rel="stylesheet" href="telephone.css?v=20270101a" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
 <script src="config.js?v=20270101c"></script>
-<script src="bureau.js?v=20270101b"></script>
+<script src="bureau.js?v=20270101c"></script>
+<script src="telephone.js?v=20270101a"></script>
 <style>
-.dc{display:contents}html:not(.bureau) .nv{display:none!important}
+.dc{display:contents}html:not(.bureau):not(.telephone) .nv,html:not(.telephone) .nt{display:none!important}
 :root{--ink:#111;--hot:#ff2f5f;--lime:#ffe500;--lv:#bf5a3c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color-scheme:light;background:var(--lv);color:var(--ink);font:600 17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;transition:background .6s}
@@ -79,6 +82,7 @@ details[open] #tiers canvas{animation:saut .6s both}@keyframes saut{from{transfo
 details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:center}details[open]{display:grid;gap:10px}
 </style>
 <section class="card" id="home">
+<div id="th" class="nt"><button id="thr" aria-haspopup="dialog"></button><button id="thc" aria-haspopup="dialog" hidden></button><button id="tho" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.9 4.3L10.1 1.2L13.9 1.2L14.1 4.3L15.9 5.0L18.4 3.0L21.0 5.6L19.0 8.1L19.7 9.9L22.8 10.1L22.8 13.9L19.7 14.1L19.0 15.9L21.0 18.4L18.4 21.0L15.9 19.0L14.1 19.7L13.9 22.8L10.1 22.8L9.9 19.7L8.1 19.0L5.6 21.0L3.0 18.4L5.0 15.9L4.3 14.1L1.2 13.9L1.2 10.1L4.3 9.9L5.0 8.1L3.0 5.6L5.6 3.0L8.1 5.0zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg></button></div>
 <div id="head"><h1 id="logo">BOUNCY<br>BUDDY</h1><button id="cbt" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5v5M16 2.5v5"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-width="3"/></svg></button></div>
 <dl id="bs" class="nv"></dl>
 <p id="gn" class="coin" role="status" hidden></p>
@@ -206,6 +210,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <div id="skg" class="dc">
 <span id="skj" class="coin nv"></span>
 <canvas id="skp" aria-hidden="true"></canvas>
+<b id="skh" class="nt"></b>
 <div id="skf" class="dc">
 <p class="small" id="skm" style="font-weight:800"></p>
 <p class="small" id="skn" role="status"></p>
@@ -220,6 +225,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 </div>
 <aside id="gauge" aria-hidden="true"><b id="mult">×1</b><div id="tube"><div id="fill"></div><i style="bottom:75%;transform:translateY(100%)">×3</i><i style="bottom:40%;transform:translateY(100%)">×2</i><canvas id="gav"></canvas></div><span id="hl">HYPE</span></aside>
 </main>
+<nav id="tn" class="nt" aria-label="Menu"><button data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span></span></button><button data-v="rank" data-b="olb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-7h6v7M9 20V5h6v15M15 20v-10h6v10z"/></svg><span></span></button><button data-v="skin" data-b="oav"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M4 21c0-5 3-7 8-7s8 2 8 7"/></svg><span></span></button><button data-v="cal" data-b="cbt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/></svg><span></span></button></nav>
 <style>
 #snd{right:10px;display:grid;place-items:center;position:fixed;z-index:3;bottom:10px;min-height:44px;width:44px;padding:0;font-size:20px;background:#fff}
 #snd:not(.off) .no,#snd.off .on{display:none}
@@ -239,6 +245,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <button id="snd" aria-label="Son / Sound"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#111"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="no" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 <div id="fx" aria-hidden="true"></div>
 <dialog id="bd" class="nv" aria-labelledby="bdt"><h2 id="bdt"></h2><div id="bdr"></div><button class="main" id="bdx" autofocus></button></dialog>
+<dialog id="tr" class="nt" aria-labelledby="trt"><h2 id="trt"></h2><h3 id="trl"></h3><div id="trg" role="group" aria-labelledby="trl"></div><h3 id="trs"></h3><button id="trb" role="switch" aria-labelledby="trs"><span></span></button><button class="main" id="trx"></button></dialog>
 <script src="ui.js?v=20270101b"></script>
 <script src="data.js?v=20270101a"></script>
 <script src="more.js?v=20270101a"></script>
@@ -251,6 +258,6 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <script src="son.js?v=20270101a"></script>
 <script src="partage.js?v=20270101a"></script>
 <script src="semaines/liste.js?v=20270101a"></script>
-<script src="game.js?v=20270101e"></script>
+<script src="game.js?v=20270101f"></script>
 </body>
 </html>
