@@ -49,6 +49,15 @@ Thèmes : Sport, Films et séries, Jeux vidéo, Internet, Musique, Marques.
 - **Vendredi : Maison et style.** Nomme un objet ou un meuble de la maison (c39) ; Nomme un objet qu'on trouve dans une cuisine (c37) ; Nomme un vêtement ou un accessoire (c35) ; Nomme une couleur (c34) ; Nomme un style ou une esthétique (Y2K, gothique...) (c49) ; Nomme une coiffure ou une coupe de cheveux (c101)
 - **Samedi : Vacances.** Nomme un truc qu'on trouve à la plage (c43) ; Nomme un moyen de transport (c40) ; Nomme un jeu de société ou de cartes (c29) ; Nomme un parfum de glace (c46) ; Nomme un sport (c13) ; Nomme un parc d’attractions (c102)
 
+## Semaine du 2027-01-11
+
+- **Lundi : Célébrités.** Nomme une personne célèbre morte en 1950 ou après (c137) ; Nomme un ou une humoriste (c138) ; Nomme une célébrité née en 2000 ou après (c139) ; Nomme un ou une milliardaire (même du passé) (c140) ; Nomme un ou une mannequin (c141) ; Nomme un réalisateur ou une réalisatrice de films (c142)
+- **Mardi : En forme.** Nomme un muscle du corps humain (c147) ; Nomme une maladie ou un problème de santé (c143) ; Nomme un exercice de gym ou de mise en forme (squat, planche...) (c144) ; Nomme un art martial ou un sport de combat (c145) ; Nomme un médicament (nom ou marque) (c146) ; Nomme un os du corps humain (c148)
+- **Mercredi : Enfance.** Nomme un jeu de cour d'école (cache-cache...) (c149) ; Nomme un personnage de Bob l'éponge (c150) ; Nomme une marque de céréales (c151) ; Nomme une émission de Disney Channel ou de Nickelodeon (c152) ; Nomme un livre ou une série de livres pour enfants ou ados (c153) ; Nomme une gamme LEGO (City, Technic...) (c154)
+- **Jeudi : Enquête et mystère.** Nomme un détective ou un enquêteur de fiction (c157) ; Nomme un crime ou un délit (vol, fraude...) (c155) ; Nomme une chose qui porte chance ou malheur (c156) ; Nomme un pirate, un gangster ou un bandit (réel ou inventé) (c158) ; Nomme une carte de tarot (c159) ; Nomme une légende urbaine, un mystère ou une théorie du complot (c160)
+- **Vendredi : Magasinage.** Nomme une chaîne de restaurants ou de fast-food (c41) ; Nomme une marque de boisson (c22) ; Nomme un produit de beauté ou d'hygiène (mascara, savon...) (c161) ; Nomme une marque de savon, de dentifrice ou de produit ménager (c162) ; Nomme une sorte de souliers (c163) ; Nomme un tissu ou une matière (coton, soie...) (c164)
+- **Samedi : Anime.** Nomme un mot japonais connu partout (sushi, ninja...) (c165) ; Nomme un personnage de Dragon Ball (c166) ; Nomme un personnage de Naruto (c167) ; Nomme un personnage de One Piece (c168) ; Nomme un personnage de Demon Slayer (c169) ; Nomme un personnage d'un film du Studio Ghibli (c170)
+
 ## Semaine de secours (réservée)
 
 - **Lundi : Mondes magiques.** Nomme un personnage de Harry Potter (c24) ; Nomme un personnage de Star Wars (c25) ; Nomme un dieu, une déesse ou un héros de la mythologie (c103) ; Nomme un conte de fées ou un conte classique (c104) ; Nomme un personnage du Seigneur des anneaux ou du Hobbit (c105) ; Nomme un personnage de Game of Thrones (c106)
