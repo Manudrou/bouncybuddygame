@@ -149,18 +149,23 @@ async function disparu(){const id=user?.id||G.get().u;oublie(id);await db.auth.s
 // --- Entrer et sortir d'un compte
 const garde=(sv,uid)=>{if(attente(sv))ls.set('maxaura-u-'+uid,sv);else ls.del('maxaura-u-'+uid)};
 const invite=()=>{const sv=G.get(),i=ls.get('maxaura-invite');ls.del('maxaura-invite');G.set(i?{...i,lang:sv.lang,mute:sv.mute}:vide(sv));G.store();G.show()};
-const oublie=id=>{user=null;etat='';sansNom=false;classe=null;ls.del('maxaura-u-'+id);const i=ls.get('maxaura-ids')||{};delete i[id];ls.set('maxaura-ids',i);if(G.get().u)invite();vue()};
-function detache(){const sv=G.get();user=null;etat='';ask=null;sansNom=false;classe=null;$('cpn').close();if(sv.u){garde(sv,sv.u);invite()}vue();if(!ls.has(SES))quitte()}
+const oublie=id=>{user=null;window.TABLEAU?.ferme();etat='';sansNom=false;classe=null;ls.del('maxaura-u-'+id);const i=ls.get('maxaura-ids')||{};delete i[id];ls.set('maxaura-ids',i);if(G.get().u)invite();vue()};
+function detache(){const sv=G.get();user=null;window.TABLEAU?.ferme();etat='';ask=null;sansNom=false;classe=null;$('cpn').close();if(sv.u){garde(sv,sv.u);invite()}vue();if(!ls.has(SES))quitte()}
 // --- Mode développeur : est_dev() (developpeurs.sql) dit si le compte connecté y a droit. Aucun compte n'est écrit ici.
-let droit='',vuDev='';
+let droit='',vuDev='',reponse=null;
 const quitte=()=>{if(G.dev)G.modeDev()};
-// Demandé une fois, à l'ouverture du menu Compte. Après une panne, rien ne s'affiche et on redemande plus tard.
-async function regardeDev(){const id=user?.id;if(!id||vuDev===id)return;vuDev=id;
- try{if(await lire(db.rpc('est_dev'))===true&&user?.id===id){droit=id;vue()}}catch{vuDev=''}}
+// Demandé une fois, à l'ouverture du menu Compte ou au début d'une partie. Rend vrai ou faux. Après une panne (null), rien ne s'affiche et on redemande plus tard.
+const regardeDev=()=>{const id=user?.id;if(!id)return Promise.resolve(null);if(vuDev===id)return reponse;vuDev=id;
+ return reponse=(async()=>{try{const oui=await lire(db.rpc('est_dev'))===true;if(user?.id!==id)return null;if(oui){droit=id;G.horsStats();vue()}return oui}catch{vuDev='';return null}})()};
+// --- Page Stats : tableau.js, chargé seulement au clic. La base vérifie encore est_dev() avant de donner les chiffres (stats.sql).
+let page=null;
+async function ouvreStats(){const id=user?.id;msg='';
+ try{await(page||=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='tableau.js?v=20270101a';s.onload=ok;s.onerror=()=>{page=null;s.remove();ko(Error('tableau.js'))};document.body.append(s)}))}catch{msg=T().err;ouvre();return}
+ if(id&&user?.id===id)window.TABLEAU.ouvre({auj:G.today(),lis:()=>lire(db.rpc('stats_lire')),jour:async(l,d)=>(await lire(db.rpc('day',{l,d,q:null})))?.q})}
 // Mode actif : la base confirme à chaque chargement, pour le compte qui l'a activé. Sinon, retour au mode normal.
 async function confirme(){const id=user.id;
  if(id===G.dev){if(droit===id)return true;
-  try{if(await lire(db.rpc('est_dev'))===true&&user?.id===id){droit=vuDev=id;G.panneau();vue();return true}}catch{}}
+  try{if(await lire(db.rpc('est_dev'))===true&&user?.id===id){droit=vuDev=id;reponse=Promise.resolve(true);G.horsStats();G.panneau();vue();return true}}catch{}}
  quitte();return false}
 
 let entree=null;
@@ -221,7 +226,7 @@ function vue(v){
  else if(on&&conf)x.push(el('p',t.dq),el('button',t.dy,{style:'background:#d3123f;color:#fff',onclick:e=>{e.currentTarget.disabled=true;supprime()}}),el('button',t.no,{onclick:()=>{conf=false;msg='';vue()}}));
  else if(on){if(sv.nom)x.push(s(t.who+'\u2068'+sv.nom[0]+'\u2069'));if(user&&(sv.nom||sansNom)){const le=sv.nom?Date.parse(sv.nom[1])+2592e6:0;x.push(le>Date.now()?s(t.nd.replace('#',new Date(le).toLocaleDateString(G.lang(),{day:'numeric',month:'long',year:'numeric'}))):el('button',sv.nom?t.nm:t.nt,{onclick:()=>{d.close();ouvreNom(false)}}))}
   const m=etat==='ok'&&!attente(sv)?t.ok:etat==='off'||!navigator.onLine?t.off:'...';x.push(s(m),el('button',t.out,{onclick:e=>{e.currentTarget.disabled=true;sort()}}));if(user)x.push(el('button',t.del,{onclick:()=>{conf=true;msg='';vue()}}));
-  if(user&&droit===user.id)x.push(el('button',G.dev?'Mode dev : désactiver':'Mode dev : activer',{id:'cpm',lang:'fr',dir:'ltr',onclick:()=>G.modeDev(G.dev?'':user.id)}));
+  if(user&&droit===user.id)x.push(el('button','Stats',{id:'cps',lang:'fr',dir:'ltr',onclick:()=>{d.close();ouvreStats()}}),el('button',G.dev?'Mode dev : désactiver':'Mode dev : activer',{id:'cpm',lang:'fr',dir:'ltr',onclick:()=>G.modeDev(G.dev?'':user.id)}));
   x.push(priv(),ferme())}
  else x.push(el('p',t.p),google(),priv(),ferme());
  if(msg)x.splice(1,0,el('p',msg,{role:'status'}));
@@ -236,6 +241,8 @@ $('cpn').addEventListener('close',()=>{essai++;setTimeout(demandeNom,0)});
 
 // --- Branchements avec le jeu
 G.vue=vue;
+// Pour les stats anonymes : ce compte est-il développeur ? Vrai, faux, ou null si on ne sait pas (hors ligne).
+G.estDev=async()=>{await connu;return regardeDev()};
 // Pour le classement : la connexion n'est donnée que si la sauvegarde affichée est bien celle du compte, et jamais à un autre projet Supabase
 const site=u=>u.replace(/\/$/,'');
 G.jeton=async()=>{if(!db||!user||G.get().u!==user.id||site(SUIVI.url)!==site(COMPTES.url))return null;return(await db.auth.getSession()).data.session?.access_token||null};

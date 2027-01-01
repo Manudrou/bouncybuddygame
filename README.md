@@ -48,7 +48,7 @@ La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne re
 | `comptes.sql` | Tables et règles d'accès des comptes, à lancer une fois dans Supabase |
 | `partie-unique.sql` | Une seule partie par jour et par compte, à lancer après `comptes.sql` |
 | `pseudos.sql` | Noms d'utilisateur : règles, insultes et noms réservés, à lancer après `comptes.sql` |
-| `developpeurs.sql` | Comptes qui ont droit au mode développeur, au badge DEV et à la liasse de billets, à lancer après `comptes.sql` et avant `suivi.sql` |
+| `developpeurs.sql` | Comptes qui ont droit à la page Stats, au mode développeur, au badge DEV et à la liasse de billets, à lancer après `comptes.sql` et avant `suivi.sql` |
 | `supabase.js` | Bibliothèque officielle supabase-js 2.121.0 (licence MIT), chargée seulement si un compte est utilisé |
 | `confidentialite.html` | Page de confidentialité dans les 4 langues |
 | `google8fc4210cfe02143a.html` | Preuve pour Google que le site est à nous. Ne pas supprimer ni modifier |
@@ -56,8 +56,10 @@ La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne re
 | `classements.sql` | Passage de l'ancien classement aux trois classements, seulement si `suivi.sql` a été lancé avant le 1er janvier 2027 |
 | `badge-dev.sql` | Badge DEV et liasse de billets, seulement si `suivi.sql` a été lancé avant le badge. À relancer si `classements.sql` est relancé |
 | `numeros.sql` | Questions au-delà du numéro 99, seulement si `suivi.sql` a été lancé avant les semaines |
-| `securite.sql` | Protections contre les faux scores, les envois en masse et les tricheurs masqués. À lancer en dernier, et à relancer chaque fois qu'un autre fichier `.sql` est relancé |
-| `game.js` | Règles, jauge, scores et animation de la foule |
+| `securite.sql` | Protections contre les faux scores, les envois en masse et les tricheurs masqués. À lancer après tous les autres, sauf `stats.sql`, et à relancer chaque fois que l'un d'eux est relancé |
+| `stats.sql` | Totaux anonymes de la page Stats et leur lecture réservée aux développeurs, à lancer après `securite.sql`. Rien à refaire si un autre fichier est relancé |
+| `tableau.js` | Page Stats, chargée seulement quand un développeur l'ouvre |
+| `game.js` | Règles, jauge, scores, animation de la foule et compteurs anonymes (`mesure`) |
 | `dev.js` | Panneau du mode développeur, chargé seulement quand il est actif |
 
 ## Les semaines
@@ -88,10 +90,10 @@ node outils/semaine.mjs teste 2027-01-04      teste les 7 jours dans les 4 langu
 
 1. Crée un projet gratuit sur supabase.com.
 2. Dans **SQL Editor**, colle le contenu de `suivi.sql`, puis **Run**.
-3. Fais pareil avec `securite.sql`, toujours en dernier. La requête à la fin du fichier vérifie que tout est en place.
+3. Fais pareil avec `securite.sql`, toujours après les autres, puis avec `stats.sql` pour la page Stats. La requête à la fin de chaque fichier vérifie que tout est en place.
 4. Dans `config.js`, `SUIVI` reprend l'adresse et la clé publique de `COMPTES`. Ne mets jamais la clé `service_role` ou secrète.
 
-Le suivi n'enregistre que des compteurs anonymes par question et par réponse, et les mots refusés. Seuls les joueurs connectés le font avancer : chaque question compte une fois par jour et par compte. Pour cela, la table `envois` garde une ligne par compte, avec les questions déjà comptées dans la journée.
+Ce suivi des réponses n'enregistre que des compteurs anonymes par question et par réponse, et les mots refusés. Seuls les joueurs connectés le font avancer : chaque question compte une fois par jour et par compte. Pour cela, la table `envois` garde une ligne par compte, avec les questions déjà comptées dans la journée.
 Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et scores, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql`, `pseudos.sql` et `developpeurs.sql` déjà lancés.
 
 ### Classements et jetons
@@ -113,6 +115,30 @@ Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et s
 
 Le jeu reste jouable sans compte. L'avatar, l'aura totale et la place au classement suivent le compte. Chaque compte a un seul nom d'utilisateur, modifiable une fois tous les 30 jours et utilisé par le classement. Pour retirer un nom déplacé, efface sa ligne dans la table `pseudos` : le joueur devra en choisir un autre. Le suivi mondial (`SUIVI`) peut être coupé à part : ses statistiques anonymes et les mots refusés sont décrits dans `confidentialite.html`.
 
+## Page Stats
+
+Dans le jeu, **Compte > Stats**, seulement pour les comptes de la table `developpeurs`. Elle montre 7 ou 30 jours : joueurs, retours, parties, abandons, scores, partages, questions passées et mots refusés.
+
+1. Lance `stats.sql` dans **SQL Editor**, après `developpeurs.sql`, `suivi.sql` et `securite.sql`. La requête à la fin du fichier vérifie que tout est en place.
+2. Mets le site à jour. Avant le SQL, le jeu marche comme d'habitude, mais rien n'est compté.
+
+**Ce que veulent dire les chiffres**
+
+- **Joueur** : quelqu'un qui commence une partie. Chaque navigateur compte une fois par jour. La base ne connaît pas le nombre de personnes différentes sur 7 ou 30 jours.
+- **Retour** : une partie commencée exactement 1 ou 7 jours après la première. Aujourd'hui n'est pas compté, et les joueurs d'avant les stats non plus.
+- **Abandon** : la question a été atteinte, mais pas terminée. Pour la sixième, il faut aller jusqu'au résultat final.
+- **Question passée** : « Passer » sans aucune bonne réponse. **Partage** : un clic par partie. **Score médian** : à 500 points près.
+- **Mots refusés** : joueurs avec compte seulement, pendant 30 jours, et au moins 2 fois.
+- Sous 20 joueurs ou 20 parties, la page écrit « Pas encore assez de données » au lieu d'un pourcentage.
+
+**Vie privée** : le navigateur retient le jour de la première partie dans `maxaura-stats` et envoie seulement des mots comme `nouveau`, `retour1` ou `q3`, sans la connexion du joueur. La base garde des totaux par jour et par langue.
+
+**Ne comptent pas** : le mode dev, les comptes développeurs, `localhost`, et tout navigateur où un développeur s'est connecté, même déconnecté ensuite. Pour le compter de nouveau, efface les données du site dans ce navigateur (la série d'un joueur sans compte part aussi).
+
+**Sécurité** : `stats_lire()` vérifie `est_dev()` avant de répondre. `compteur()` refuse toute valeur hors de sa liste et s'arrête à 20 000 par total, par jour et par langue. Comme les envois sont anonymes, quelqu'un peut encore gonfler ces totaux, ou bloquer un total pour la journée en atteignant la limite. La page affiche « Chiffres à vérifier » quand ils se contredisent, mais pas si le tricheur envoie des chiffres cohérents. Le classement, l'aura et les jetons n'utilisent jamais ces totaux.
+
+**À garder pareil** : si tu changes le nombre de questions dans `game.js`, change aussi `compteur` dans `stats.sql` et `tableau.js`. Les seuils des résultats (`RANK`) doivent rester des multiples de 500.
+
 ## Mode développeur
 
 Le badge « DEV » ouvre un panneau pour rejouer, choisir une date ou un thème et effacer les données de test.
@@ -131,10 +157,10 @@ Les comptes de cette table ont aussi, dans le vrai jeu :
 - **Le badge DEV** à côté de leur nom, dans les trois classements. La base envoie seulement vrai ou faux pour chaque ligne.
 - **La liasse de billets** (tenue `5-7`), gratuite dans leur boutique. Les autres ne la voient pas et ne peuvent pas l'acheter. La base la retire de l'avatar de tout autre compte.
 
-Effacer une ligne de la table retire le mode, le badge et la liasse.
+Ils ont aussi la page Stats. Effacer une ligne de la table retire le mode, le badge, la liasse et la page Stats.
 
 Le mode vaut pour un seul onglet. La base le confirme à chaque chargement, et il se coupe à la déconnexion ou au changement de compte. N'écris jamais de courriel ni d'identifiant de compte dans le projet.
-Le code du site est public : ce réglage cache le panneau aux joueurs, mais les prochaines questions restent lisibles dans les fichiers. À part le badge et la liasse, il ne donne aucun droit de plus dans la base.
+Le code du site est public : ce réglage cache le panneau aux joueurs, mais les prochaines questions restent lisibles dans les fichiers. À part le badge, la liasse et la lecture des stats, il ne donne aucun droit de plus dans la base.
 
 ## Ajouter des réponses
 
