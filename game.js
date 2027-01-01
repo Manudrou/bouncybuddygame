@@ -210,9 +210,6 @@ function show(){
   u.tiers.forEach((t,i)=>{const[,n,p]=$('tiers').children[i].children;n.textContent=t+' ';p.textContent=fmt(PTS[i])});
   $('ll').textContent=u.lang;$('how').textContent=u.how;$('aid').textContent=u.sig[1];$('aid').href='aide.html?lang='+L;$('lang').value=L;
   const p=[];if(sv.sd>=d-1&&sv.streak)p.push(u.streak(sv.streak));if(sv.b[L])p.push(u.best+fmt(sv.b[L]));$('stats').textContent=p.join('  •  ')||u.intro;$('olb').textContent=x.lb;$('oav').replaceChildren(avCanvas(sv.av,40,42,.36),el('span','',x.av));$('tot').replaceChildren(x.tot+fmt(sv.tot),coin(sv.pc));
-  const st=R&&Object.keys(R).length?R:sv.st[L]||{},rows=Object.entries(st).filter(([k,o])=>cats(L).by[k]&&o['#n']).sort((a,b)=>b[1]['#a']/b[1]['#n']-a[1]['#a']/a[1]['#n']).slice(0,6),mx=Math.max(1,...rows.map(([,o])=>o['#a']/o['#n']));
-  $('trend').hidden=!rows.length;$('tt').textContent=R&&st===R?u.trend:u.trendme;
-  $('tl').replaceChildren(...rows.map(([k,o])=>{const l=el('li'),c=cats(L).by[k],v=o['#a']/o['#n'],b=el('i');b.style.width=v/mx*100+'%';l.append(el('span','',c.q),el('b','',v.toLocaleString(U().loc,{maximumFractionDigits:1})),b);return l}));
   $('ai').hidden=!ask1;$('ai').textContent=aiOn?u.aion:u.ai;
  }
  if(S.v==='play'){

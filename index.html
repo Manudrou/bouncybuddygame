@@ -69,7 +69,6 @@ main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr
 details[open] #tiers canvas{animation:saut .6s both}@keyframes saut{from{transform:translateY(var(--h))}55%{transform:translateY(-.34em)}80%{transform:translateY(.15em)}}
 #got span,#rec i{border:2px solid var(--ink);border-radius:6px;padding:0 8px;color:var(--ink)}#got small,#rec small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .t0{background:#fff;transform:rotate(-.6deg)}.t1{background:#00d5ff;transform:rotate(.8deg)}.t2{background:#ffe500;transform:rotate(-1.2deg)}.t3{background:#ff9d3c;transform:rotate(1.5deg)}.t4{background:#ff2f5f;transform:rotate(-2deg);font-size:1.15em}
-#tl{list-style:none;display:grid;gap:8px;font-size:15px}#tl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}#tl i{height:8px;border-radius:5px;background:var(--hot);grid-column:1/-1}
 details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:center}details[open]{display:grid;gap:10px}
 </style>
 <section class="card" id="home">
@@ -82,7 +81,6 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <button id="ai" class="small" hidden></button>
 <p class="small" id="stats"></p>
 <label class="small"><span id="ll"></span><select id="lang"></select></label>
-<details id="trend" hidden><summary id="tt"></summary><ul id="tl"></ul></details>
 <details><summary id="how"></summary><ul id="rules"></ul><ul id="tiers"></ul></details>
 <a class="lien2" id="aid"></a>
 </section>
@@ -197,7 +195,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 </style>
 <button id="snd" aria-label="Son / Sound"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#111"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="no" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 <div id="fx" aria-hidden="true"></div>
-<script src="ui.js?v=20270101a"></script>
+<script src="ui.js?v=20270101b"></script>
 <script src="data.js?v=20270101a"></script>
 <script src="more.js?v=20270101a"></script>
 <script src="cult.js?v=20270101a"></script>
@@ -210,6 +208,6 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <script src="partage.js?v=20270101a"></script>
 <script src="semaines/liste.js?v=20270101a"></script>
 <script src="config.js?v=20270101a"></script>
-<script src="game.js?v=20270101b"></script>
+<script src="game.js?v=20270101c"></script>
 </body>
 </html>
