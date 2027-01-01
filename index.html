@@ -62,8 +62,13 @@ main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr
 #calw{display:flex;align-items:center;gap:8px;margin-bottom:10px}#calw b{flex:1;text-align:center;line-height:1.2}#calw button{flex:none;width:48px;padding:0;font-size:24px}#calw button:disabled{opacity:.35}#cal{list-style:none;display:grid;gap:7px}#cal li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1ece8;border-radius:14px;padding:8px 12px;line-height:1.2;border:3px solid transparent}#cal small{display:block;font-size:14px;color:#5c4a42}#cal li>div{flex:1}#cal li>span{flex:none;font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}#cal .now{background:var(--lime);border-color:var(--ink)}#cal .now small{color:var(--ink)}#cal .old{background:#f8f5f3}
 .coin{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.coin::before{content:"";width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#ffe88a 0 32%,#ffc400 36%);border:2px solid var(--ink)}#tot,#lbm,#skm{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between}#lbl .coin{display:flex;font-size:14px}.coin.pos::before{background:#fff;border-style:dashed}#gn{white-space:normal;background:var(--lime);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;line-height:1.2}#gn::before{flex:none}#skc .coin{font-size:14px;gap:3px}#skc .coin::before{width:12px;height:12px}
 #lang{width:100%}
-#tiers{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}#tiers span,#got span,#rec i{border-radius:9px;padding:1px 9px}
-.t0{background:#e6e6e6}.t1{background:#aee6ff}.t2{background:#ffe500}.t3{background:#ff9d3c}.t4{background:#d3123f;color:#fff}
+/* Paliers : 5 bonshommes sur la même ligne de sol. --h : hauteur du saut, donnée par game.js */
+#tiers{list-style:none;position:relative;display:flex;justify-content:space-between;width:min(100% + 24px,30em);margin:10px max(-12px,(100% - 30em)/2) 0;font-size:clamp(10px,3.2vw,18px);line-height:1.15;text-align:center}
+#tiers::before{content:"";position:absolute;inset:11.4em 0 auto;height:4px;border-radius:2px;background:var(--ink)}
+#tiers li{min-width:min-content;display:flex;flex-direction:column;align-items:center}#tiers li:first-child{min-width:3.2em}#tiers div{width:4.2em;height:11.4em;margin:0 -1em 8px;overflow:hidden}#tiers canvas{display:block;width:4.2em;height:11.76em}#tiers b{margin-top:auto;font-size:1.4em}
+details[open] #tiers canvas{animation:saut .6s both}@keyframes saut{from{transform:translateY(var(--h))}55%{transform:translateY(-.34em)}80%{transform:translateY(.15em)}}
+#got span,#rec i{border:2px solid var(--ink);border-radius:6px;padding:0 8px;color:var(--ink)}#got small,#rec small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.t0{background:#fff;transform:rotate(-.6deg)}.t1{background:#00d5ff;transform:rotate(.8deg)}.t2{background:#ffe500;transform:rotate(-1.2deg)}.t3{background:#ff9d3c;transform:rotate(1.5deg)}.t4{background:#ff2f5f;transform:rotate(-2deg);font-size:1.15em}
 #tl{list-style:none;display:grid;gap:8px;font-size:15px}#tl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}#tl i{height:8px;border-radius:5px;background:var(--hot);grid-column:1/-1}
 details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:center}details[open]{display:grid;gap:10px}
 </style>
@@ -78,7 +83,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <p class="small" id="stats"></p>
 <label class="small"><span id="ll"></span><select id="lang"></select></label>
 <details id="trend" hidden><summary id="tt"></summary><ul id="tl"></ul></details>
-<details><summary id="how"></summary><ul id="rules"></ul><div id="tiers" style="margin-top:10px"></div></details>
+<details><summary id="how"></summary><ul id="rules"></ul><ul id="tiers"></ul></details>
 <a class="lien2" id="aid"></a>
 </section>
 <style>
@@ -92,7 +97,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 #say b{font-size:23px;line-height:1.15;background:var(--ink);color:#fff;border-radius:14px;border-end-start-radius:0;padding:6px 14px;animation:pop .25s}
 @keyframes pop{from{transform:scale(.5) rotate(-8deg)}}
 #say em{flex-basis:100%;font-style:normal;font-size:15px}#say em b{all:unset;font-weight:800;color:#d3123f}
-#got{display:flex;flex-wrap:wrap;gap:6px;font-size:15px}
+#got{display:flex;flex-wrap:wrap;align-items:center;gap:9px 7px;font-size:15px}
 .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 </style>
 <section class="card" id="play" hidden>
@@ -116,7 +121,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <a class="lien2" id="sig"></a>
 </section>
 <style>
-#rec{list-style:none;display:grid;gap:8px;font-size:15px}#rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}#rec div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}#rec li{border-top:2px solid #eadfd9;padding-top:9px}#rec div{gap:5px}#rec i{font-style:normal;font-weight:800;overflow-wrap:anywhere}#rec p{grid-column:1/-1;font-size:14px;color:#5c4a42}
+#rec{list-style:none;display:grid;gap:8px;font-size:15px}#rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}#rec div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}#rec li{border-top:2px solid #eadfd9;padding-top:9px}#rec div{align-items:center;gap:9px 7px;padding:4px 0}#rec i{font-style:normal;font-weight:800;overflow-wrap:anywhere}#rec p{grid-column:1/-1;font-size:14px;color:#5c4a42}
 #part{min-height:66px;font-size:26px}#parm button{padding:6px 12px;font-size:16px}
 </style>
 <section class="card" id="end" hidden>
@@ -205,6 +210,6 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <script src="partage.js?v=20270101a"></script>
 <script src="semaines/liste.js?v=20270101a"></script>
 <script src="config.js?v=20270101a"></script>
-<script src="game.js?v=20270101a"></script>
+<script src="game.js?v=20270101b"></script>
 </body>
 </html>
