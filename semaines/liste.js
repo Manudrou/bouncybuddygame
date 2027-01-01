@@ -1,6 +1,6 @@
 // Fait par « node outils/semaine.mjs liste » : ne pas modifier à la main. Semaines prêtes, version de leur fichier et thèmes de lundi à samedi.
 window.SEMAINES={
-'2027-01-04':{v:'49dc8a6a',noms:[
+'2027-01-04':{v:'b09d175c',noms:[
  {"fr":"Bouffe","en":"Food","es":"Comida","pt":"Comida"},
  {"fr":"Tour du monde","en":"Around the world","es":"Vuelta al mundo","pt":"Volta ao mundo"},
  {"fr":"Animaux","en":"Animals","es":"Animales","pt":"Animais"},

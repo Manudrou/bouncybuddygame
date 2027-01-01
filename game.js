@@ -115,6 +115,11 @@ const chiffres=t=>t.replace(/\P{N}/gu,''),proche=(t,k)=>t.length>4&&chiffres(t)=
 // Une page que presque personne ne lit reste « Rare » : un mot tapé au hasard ne doit pas valoir « Légendaire ».
 const palier=n=>n>1e5?1:n>2e4?2:n>2e3?3:n>=300?4:3,lus=p=>Object.values(p?.pageviews||{}).reduce((t,n)=>t+n,0);
 const INFOS={prop:'categories|langlinks|pageprops|pageviews|info',clshow:'!hidden',ppprop:'disambiguation',lllang:'en',lllimit:'max',pvipdays:30},ARTICLES={en:['The'],fr:['Le','La','Les'],es:['El','La','Los','Las'],pt:['O','A','Os','As']};
+// Une personne ne compte que si la question demande des gens : sinon « Lionel Messi » est une ville, car « sportsmen » contient « ports ».
+// La question en demande si sa règle reconnaît la fin d'au moins une de ces catégories. Nouvelle sorte de personnes (une semaine à venir) : ajoute-la ici.
+// Exception : une marque qui porte le nom de son créateur (Vera Wang), si c'est cette catégorie qui répond à la question.
+const MARQUE=/\bbrands\b|companies established|fashion designers/i,PERSONNE=/^\d\S*( BC)? (births|deaths)$|^(possibly )?living people$|^year of (birth|death) /i,GENS='2005 births|1821 deaths|1980 deaths|Missing people|Athletes|Businesspeople|Internet personalities|YouTubers|Internet memes|Singers|Musicians|Rappers|Composers|Male film actors|Film actresses|Comedians|Film directors|Female models|Dancers|Club DJs|Journalists|Novelists|Writers|Poets|Painters|Artists|Fashion designers|Chefs|Scientists|Physicists|Inventors|Explorers|Philosophers|Astronauts|Politicians|Presidents|Prime ministers|Monarchs|Kings|Queens regnant|Popes|Saints|Activists|Billionaires|Nobel laureates|Footballers|Formula One drivers|Tennis players|Montreal Canadiens players|Dallas Cowboys players|People in the NBA|Ice hockey goaltenders|American football quarterbacks|Coaches|Professional wrestlers|Magicians|Pirates|Gangsters|Serial killers'.split('|');
+const demandeGens=re=>{const fin=new RegExp('(?:'+re.source+')\\w*$',re.flags);return GENS.some(g=>fin.test(g))};
 // Wikipédia, dans la langue du joueur et en anglais. Ordre : le titre exact, le même sans article (« Matrix »), une redirection, puis une faute de frappe si aucune page ne porte ce titre.
 async function encyclo(api,good,x,cap,words){
  const k=norm(x),kl=letters(x),WL=L+'.wikipedia.org/w/api.php',loc=api===WP&&L!=='en'?WL:'',ou=loc?[loc,WP]:[api],vu=Object.fromEntries(ou.map(h=>[h,new Map()]));let existe=false;
@@ -147,7 +152,7 @@ async function lookup(c,x){
  // Une ancienne version du jeu gardait un simple nom, parfois faux (« Heat 2 ») : on le cherche de nouveau. Maintenant : [nom, palier].
  const ck=L+c.cid+norm(x);if(Array.isArray(sv.web[ck]))return{n:sv.web[ck][0],t:sv.web[ck][1]};let out=null;
  if(!inClaude){const src=SRC[L+':'+c.cid]||SRC[c.cid];if(!src)return null;const[api,re]=src;x=nu(x);const k=norm(x);
-  const good=p=>(p.categories||[]).some(y=>re.test(y.title.replace(/^[^:]*:/,'')));
+  const gens=!/\.wikipedia\.org/.test(api)||demandeGens(re),good=p=>{const l=(p.categories||[]).map(y=>y.title.replace(/^[^:]*:/,'')),m=l.filter(y=>re.test(y));return m.length>0&&(gens||m.some(y=>MARQUE.test(y))||!l.some(y=>PERSONNE.test(y)))};
   const cap=x[0].toUpperCase()+x.slice(1),words=x.replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
   if(/\.wikipedia\.org/.test(api))out=await encyclo(api,good,x,cap,words);
   else{const[a,b]=await Promise.all([wiki(api,{titles:[...new Set([x,cap,words])].join('|')}),wiki(api,{generator:'search',gsrsearch:x,gsrlimit:5})].map(p=>p.catch(()=>[])));b.sort((m,n)=>m.index-n.index);
@@ -406,7 +411,7 @@ const panneau=()=>{
  const home=()=>{S={v:'home'};show();scrollTo(0,0)};
  window.AURADEV={ouvert:!!DEVC,today,day:dayNo,theme:themeOf,jour,play:()=>{home();$('bday').click()},go:d=>{devDay=d;panne=false;home();avance()},
   aura:n=>{sv.tot+=n;sv.pc+=n/20;store();home()},wipe(){const{lang,mute}=sv;sv={lang,mute};BD=gains=null;fill();devDay=null;try{localStorage.removeItem(KEY)}catch{}home()}};
- const s=el('script');s.src='dev.js?v=20261231f';document.body.append(s)};
+ const s=el('script');s.src='dev.js?v=20261231g';document.body.append(s)};
 if(DEVL)panneau();
 else if(AVEC){
  // Comptes facultatifs : tout est dans comptes.js. En mode dev, il garde la vraie sauvegarde à part et ne voit jamais celle de test.
@@ -414,7 +419,7 @@ else if(AVEC){
  window.AURACOMPTES={today,lang:()=>L,dev:DEVC,modeDev,panneau,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
   {get:()=>sv,set:o=>{if(o.u!==sv.u)BD=gains=null;sv=o;fill();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid)revoir(p);else if(S.v==='home')show()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20261231f';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
+ const s=el('script');s.src='comptes.js?v=20261231g';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 const boot=d=>{const nav=(navigator.languages||[navigator.language||'en']).map(x=>x.slice(0,2)).find(x=>LANGS[x]);setLang([d?.L,sv.lang,nav].find(x=>LANGS[x])||'en');if(d?.S?.v){S=d.S;hype=d.hype||0;show();$('a').value=d.a||''}avance();requestAnimationFrame(loop)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
