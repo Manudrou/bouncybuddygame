@@ -18,7 +18,9 @@ Dans le dépôt : **Settings > Pages > Deploy from a branch**, branche `main`, d
 
 ## Changer d'adresse
 
-1. Dans `index.html`, change la ligne `og:image` et garde `apercu.png` à la fin. C'est le seul endroit du projet où l'adresse est écrite : l'aperçu du lien, l'image et le texte de partage la prennent là.
+L'adresse du jeu est https://bouncybuddygame.com/. Le fichier `CNAME` la donne à GitHub Pages : ne le supprime pas.
+
+1. Dans `index.html`, change les lignes `canonical`, `og:url` et `og:image` (garde `apercu.png` à la fin). L'image et le texte de partage prennent l'adresse dans `og:image`. Change aussi la ligne `canonical` de `aide.html` et de `confidentialite.html`.
 2. Dans Supabase, **Authentication > URL Configuration**, ajoute la nouvelle adresse. Sinon, la connexion Google ne revient pas au jeu.
 
 La sauvegarde du navigateur est liée à l'adresse : un joueur sans compte ne retrouve pas sa série ni son aura sur la nouvelle.
