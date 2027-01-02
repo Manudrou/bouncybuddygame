@@ -23,10 +23,10 @@ ADRESSE DU JEU : la ligne og:image est le seul endroit où elle est écrite, et 
 <!-- Nouveau design sur ordinateur. bureau.js met la classe « bureau » sur la page quand il est actif. Dans l'ancien design et sur téléphone, .nv est caché et .dc ne change rien. -->
 <link rel="stylesheet" href="bureau.css?v=20270101d" media="(min-width:1024px) and (min-height:600px)">
 <!-- Nouveau design partout ailleurs : téléphone, tablette (même couchée) et petite fenêtre. bureau.js met alors la classe « telephone ». Ailleurs, .nt est caché. -->
-<link rel="stylesheet" href="telephone.css?v=20270101c" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
+<link rel="stylesheet" href="telephone.css?v=20270101d" media="(max-width:1023.98px),(max-height:599.98px),(pointer:coarse)">
 <script src="config.js?v=20270101c"></script>
 <script src="bureau.js?v=20270101e"></script>
-<script src="telephone.js?v=20270101b"></script>
+<script src="telephone.js?v=20270101c"></script>
 <style>
 .dc{display:contents}html:not(.bureau):not(.telephone) .nv,html:not(.telephone) .nt{display:none!important}
 :root{--ink:#111;--hot:#ff2f5f;--lime:#ffe500;--lv:#bf5a3c}
@@ -183,6 +183,8 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 #lbl .p1{background:#ffd84a}#lbl .p2{background:#dfe3ea}#lbl .p3{background:#f0bd92}#lbl .me{background:var(--lime);outline:3px solid var(--ink)}#lbl .gap{display:block;text-align:center;line-height:1}
 #lbo,#lbj{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#lbj{justify-content:space-between}#lbj:not(:has(>:not([hidden]))){display:none}#lbo button{flex:1 1 auto;padding:6px 10px;font-size:16px}#lbo [aria-pressed=true]{background:var(--ink);color:#fff}#lbh{min-height:44px}
 .dv{display:inline-block;margin:2px 3px;padding:0 7px;background:var(--ink);color:var(--lime);border:2px solid var(--lime);border-radius:99px;font:800 12px/15px "Baloo 2",sans-serif;letter-spacing:.05em;white-space:nowrap;vertical-align:1px;box-shadow:0 0 0 1.5px var(--ink),0 0 8px 3px #ffb300;animation:dv 1s ease-in-out var(--dv,0ms) 3}@keyframes dv{50%{opacity:.4;box-shadow:0 0 0 1.5px var(--ink),0 0 0 0 #ffb300}}
+/* OG : même forme, en doré. Le reflet traverse le badge 3 fois, puis reste caché à gauche. */
+.dv.og{color:#111;border-color:#111;box-shadow:none;background:linear-gradient(105deg,transparent 42%,#fff 50%,transparent 58%) 150% 0/250% 100% no-repeat padding-box,#ffc400;animation-name:og}@keyframes og{to{background-position:-50% 0,0 0}}
 /* Téléphone : le nom sur toute la largeur, puis le score et les jetons dessous */
 @media(max-width:480px){#lbl li>span:nth-child(3){grid-area:1/3/auto/-1!important}#lbl li>b:nth-child(4){grid-area:2/3}#lbl .coin{grid-area:2/4}}
 @media(max-width:350px){#lbl canvas{display:none}#lbl li{grid-template-columns:3ch minmax(0,1fr) auto}#lbl li>span:nth-child(3){grid-area:1/2/auto/-1!important}#lbl li>b:nth-child(4){grid-area:2/2}#lbl .coin{grid-area:2/3}#lbo button{padding:6px 5px;font-size:14px}}
@@ -261,10 +263,10 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 <script src="themes2.js?v=20270101a"></script>
 <script src="themes3.js?v=20270101a"></script>
 <script src="genz.js?v=20270101a"></script><script src="semaine.js?v=20270101a"></script>
-<script src="avatar.js?v=20270101a"></script>
+<script src="avatar.js?v=20270101b"></script>
 <script src="son.js?v=20270101a"></script>
 <script src="partage.js?v=20270101a"></script>
 <script src="semaines/liste.js?v=20270101a"></script>
-<script src="game.js?v=20270101h"></script>
+<script src="game.js?v=20270101i"></script>
 </body>
 </html>

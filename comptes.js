@@ -1,15 +1,15 @@
 // Comptes facultatifs : connexion Google par Supabase et sauvegarde du progrès. Chargé par game.js, sauf avec ?dev=1.
 // La sauvegarde du jeu reste la clé « maxaura ». Champs ajoutés : id (cette sauvegarde), u (compte), a (statistiques venues
 // des autres appareils), cq (parties à envoyer), jp (partie qui compte pour hier, aujourd'hui et demain), jj (jours dont la base a la partie), dbl (jour d'un doublon retiré), vu (empreinte du dernier progrès envoyé), avt (avatar et heure du choix),
-// nom ([nom d'utilisateur, date du choix]). Les règles du nom sont dans pseudos.sql.
+// nom ([nom d'utilisateur, date du choix]), ogv (message « Tu es OG » déjà vu). Les règles du nom sont dans pseudos.sql.
 // En mode dev, G.get() donne toujours la vraie sauvegarde : la partie de test reste dans game.js.
 {
 const G=window.AURACOMPTES,SES='maxaura-session';
 const TXT={
-fr:{c:`Compte`,on:`Compte connecté`,t:`Sauvegarde ta série`,p:`Retrouve ta série, ton record, ton aura et ton avatar sur tous tes appareils. C'est facultatif.`,g:`Continuer avec Google`,priv:`Confidentialité`,x:`Fermer`,who:`Connecté : `,ok:`Progrès sauvegardé`,off:`Hors ligne. Ton progrès est gardé ici et sera envoyé plus tard.`,out:`Se déconnecter`,del:`Supprimer mon compte`,dq:`Supprimer ton compte et tout son progrès, partout ? C'est définitif.`,dy:`Oui, tout supprimer`,no:`Annuler`,iq:`Ce compte a déjà un progrès. Ajouter aussi celui de cet appareil ?`,iy:`Oui, l'ajouter`,in:`Non, ce n'est pas le mien`,err:`Ça n'a pas marché. Réessaie plus tard.`,gone:`Compte supprimé.`,late:`Déconnecté. Le progrès pas encore envoyé partira à ta prochaine connexion ici.`,nt:`Choisis ton nom`,np:`C'est le nom que les autres verront au classement. N'utilise pas ton vrai nom.`,nr:`3 à 15 caractères : lettres sans accent, chiffres et _. Tu pourras le changer dans 30 jours.`,nl:`Ton nom d'utilisateur`,na:`Un autre nom`,ng:`Choisir ce nom`,nm:`Changer de nom`,n0:`Je vérifie...`,n1:`Ce nom est libre`,n2:`Ce nom est déjà pris`,n3:`Ce nom n'est pas permis. Essaie autre chose.`,n4:`Il faut 3 à 15 caractères : lettres sans accent, chiffres et _`,n5:`Impossible de vérifier pour l'instant. Réessaie plus tard.`,nd:`Tu pourras changer de nom à partir du #.`},
-en:{c:`Account`,on:`Account connected`,t:`Save your streak`,p:`Keep your streak, best score, aura and avatar on all your devices. It's optional.`,g:`Continue with Google`,priv:`Privacy`,x:`Close`,who:`Signed in: `,ok:`Progress saved`,off:`Offline. Your progress is kept here and will be sent later.`,out:`Sign out`,del:`Delete my account`,dq:`Delete your account and all its progress, everywhere? This can't be undone.`,dy:`Yes, delete everything`,no:`Cancel`,iq:`This account already has progress. Add this device's progress too?`,iy:`Yes, add it`,in:`No, it's not mine`,err:`That didn't work. Try again later.`,gone:`Account deleted.`,late:`Signed out. Unsent progress will be sent next time you sign in here.`,nt:`Pick your name`,np:`This is the name others will see on the leaderboard. Don't use your real name.`,nr:`3 to 15 characters: letters without accents, numbers and _. You can change it in 30 days.`,nl:`Your username`,na:`Another name`,ng:`Use this name`,nm:`Change name`,n0:`Checking...`,n1:`This name is free`,n2:`This name is taken`,n3:`This name isn't allowed. Try something else.`,n4:`Use 3 to 15 characters: letters without accents, numbers and _`,n5:`Can't check right now. Try again later.`,nd:`You can change your name from #.`},
-es:{c:`Cuenta`,on:`Cuenta conectada`,t:`Guarda tu racha`,p:`Encuentra tu racha, tu récord, tu aura y tu avatar en todos tus dispositivos. Es opcional.`,g:`Continuar con Google`,priv:`Privacidad`,x:`Cerrar`,who:`Conectado: `,ok:`Progreso guardado`,off:`Sin conexión. Tu progreso se queda aquí y se enviará después.`,out:`Cerrar sesión`,del:`Eliminar mi cuenta`,dq:`¿Eliminar tu cuenta y todo su progreso, en todas partes? Es definitivo.`,dy:`Sí, eliminar todo`,no:`Cancelar`,iq:`Esta cuenta ya tiene progreso. ¿Agregar también el de este dispositivo?`,iy:`Sí, agregarlo`,in:`No, no es mío`,err:`No funcionó. Inténtalo más tarde.`,gone:`Cuenta eliminada.`,late:`Sesión cerrada. Lo que falta por enviar saldrá la próxima vez que entres aquí.`,nt:`Elige tu nombre`,np:`Es el nombre que los demás verán en la clasificación. No uses tu nombre real.`,nr:`De 3 a 15 caracteres: letras sin acento, números y _. Podrás cambiarlo en 30 días.`,nl:`Tu nombre de usuario`,na:`Otro nombre`,ng:`Elegir este nombre`,nm:`Cambiar de nombre`,n0:`Comprobando...`,n1:`Este nombre está libre`,n2:`Este nombre ya está usado`,n3:`Este nombre no está permitido. Prueba otro.`,n4:`Usa de 3 a 15 caracteres: letras sin acento, números y _`,n5:`No se puede comprobar ahora. Inténtalo más tarde.`,nd:`Podrás cambiar de nombre a partir del #.`},
-pt:{c:`Conta`,on:`Conta conectada`,t:`Salve sua sequência`,p:`Tenha sua sequência, seu recorde, sua aura e seu avatar em todos os seus aparelhos. É opcional.`,g:`Continuar com o Google`,priv:`Privacidade`,x:`Fechar`,who:`Conectado: `,ok:`Progresso salvo`,off:`Sem conexão. Seu progresso fica aqui e será enviado depois.`,out:`Sair da conta`,del:`Excluir minha conta`,dq:`Excluir sua conta e todo o progresso, em todo lugar? Não dá para desfazer.`,dy:`Sim, excluir tudo`,no:`Cancelar`,iq:`Esta conta já tem progresso. Adicionar também o deste aparelho?`,iy:`Sim, adicionar`,in:`Não, não é meu`,err:`Não deu certo. Tente mais tarde.`,gone:`Conta excluída.`,late:`Você saiu. O que falta enviar vai na próxima vez que você entrar aqui.`,nt:`Escolha seu nome`,np:`É o nome que os outros vão ver no ranking. Não use seu nome real.`,nr:`De 3 a 15 caracteres: letras sem acento, números e _. Você poderá mudar em 30 dias.`,nl:`Seu nome de usuário`,na:`Outro nome`,ng:`Usar este nome`,nm:`Mudar de nome`,n0:`Verificando...`,n1:`Este nome está livre`,n2:`Este nome já existe`,n3:`Este nome não é permitido. Tente outro.`,n4:`Use de 3 a 15 caracteres: letras sem acento, números e _`,n5:`Não dá para verificar agora. Tente mais tarde.`,nd:`Você poderá mudar de nome a partir de #.`}};
+fr:{c:`Compte`,on:`Compte connecté`,t:`Sauvegarde ta série`,p:`Retrouve ta série, ton record, ton aura et ton avatar sur tous tes appareils. C'est facultatif.`,g:`Continuer avec Google`,priv:`Confidentialité`,x:`Fermer`,who:`Connecté : `,ok:`Progrès sauvegardé`,off:`Hors ligne. Ton progrès est gardé ici et sera envoyé plus tard.`,out:`Se déconnecter`,del:`Supprimer mon compte`,dq:`Supprimer ton compte et tout son progrès, partout ? C'est définitif.`,dy:`Oui, tout supprimer`,no:`Annuler`,iq:`Ce compte a déjà un progrès. Ajouter aussi celui de cet appareil ?`,iy:`Oui, l'ajouter`,in:`Non, ce n'est pas le mien`,err:`Ça n'a pas marché. Réessaie plus tard.`,gone:`Compte supprimé.`,late:`Déconnecté. Le progrès pas encore envoyé partira à ta prochaine connexion ici.`,nt:`Choisis ton nom`,np:`C'est le nom que les autres verront au classement. N'utilise pas ton vrai nom.`,nr:`3 à 15 caractères : lettres sans accent, chiffres et _. Tu pourras le changer dans 30 jours.`,nl:`Ton nom d'utilisateur`,na:`Un autre nom`,ng:`Choisir ce nom`,nm:`Changer de nom`,n0:`Je vérifie...`,n1:`Ce nom est libre`,n2:`Ce nom est déjà pris`,n3:`Ce nom n'est pas permis. Essaie autre chose.`,n4:`Il faut 3 à 15 caractères : lettres sans accent, chiffres et _`,n5:`Impossible de vérifier pour l'instant. Réessaie plus tard.`,nd:`Tu pourras changer de nom à partir du #.`,og:`OG n° @ sur 100`,o1:`Tu es OG n° @ !`,o2:`Ta tuque t'attend dans ton avatar.`,o3:`Voir ma tuque`},
+en:{c:`Account`,on:`Account connected`,t:`Save your streak`,p:`Keep your streak, best score, aura and avatar on all your devices. It's optional.`,g:`Continue with Google`,priv:`Privacy`,x:`Close`,who:`Signed in: `,ok:`Progress saved`,off:`Offline. Your progress is kept here and will be sent later.`,out:`Sign out`,del:`Delete my account`,dq:`Delete your account and all its progress, everywhere? This can't be undone.`,dy:`Yes, delete everything`,no:`Cancel`,iq:`This account already has progress. Add this device's progress too?`,iy:`Yes, add it`,in:`No, it's not mine`,err:`That didn't work. Try again later.`,gone:`Account deleted.`,late:`Signed out. Unsent progress will be sent next time you sign in here.`,nt:`Pick your name`,np:`This is the name others will see on the leaderboard. Don't use your real name.`,nr:`3 to 15 characters: letters without accents, numbers and _. You can change it in 30 days.`,nl:`Your username`,na:`Another name`,ng:`Use this name`,nm:`Change name`,n0:`Checking...`,n1:`This name is free`,n2:`This name is taken`,n3:`This name isn't allowed. Try something else.`,n4:`Use 3 to 15 characters: letters without accents, numbers and _`,n5:`Can't check right now. Try again later.`,nd:`You can change your name from #.`,og:`OG #@ of 100`,o1:`You're OG #@!`,o2:`Your beanie is waiting in your avatar.`,o3:`See my beanie`},
+es:{c:`Cuenta`,on:`Cuenta conectada`,t:`Guarda tu racha`,p:`Encuentra tu racha, tu récord, tu aura y tu avatar en todos tus dispositivos. Es opcional.`,g:`Continuar con Google`,priv:`Privacidad`,x:`Cerrar`,who:`Conectado: `,ok:`Progreso guardado`,off:`Sin conexión. Tu progreso se queda aquí y se enviará después.`,out:`Cerrar sesión`,del:`Eliminar mi cuenta`,dq:`¿Eliminar tu cuenta y todo su progreso, en todas partes? Es definitivo.`,dy:`Sí, eliminar todo`,no:`Cancelar`,iq:`Esta cuenta ya tiene progreso. ¿Agregar también el de este dispositivo?`,iy:`Sí, agregarlo`,in:`No, no es mío`,err:`No funcionó. Inténtalo más tarde.`,gone:`Cuenta eliminada.`,late:`Sesión cerrada. Lo que falta por enviar saldrá la próxima vez que entres aquí.`,nt:`Elige tu nombre`,np:`Es el nombre que los demás verán en la clasificación. No uses tu nombre real.`,nr:`De 3 a 15 caracteres: letras sin acento, números y _. Podrás cambiarlo en 30 días.`,nl:`Tu nombre de usuario`,na:`Otro nombre`,ng:`Elegir este nombre`,nm:`Cambiar de nombre`,n0:`Comprobando...`,n1:`Este nombre está libre`,n2:`Este nombre ya está usado`,n3:`Este nombre no está permitido. Prueba otro.`,n4:`Usa de 3 a 15 caracteres: letras sin acento, números y _`,n5:`No se puede comprobar ahora. Inténtalo más tarde.`,nd:`Podrás cambiar de nombre a partir del #.`,og:`OG n.º @ de 100`,o1:`¡Eres OG n.º @!`,o2:`Tu gorro te espera en tu avatar.`,o3:`Ver mi gorro`},
+pt:{c:`Conta`,on:`Conta conectada`,t:`Salve sua sequência`,p:`Tenha sua sequência, seu recorde, sua aura e seu avatar em todos os seus aparelhos. É opcional.`,g:`Continuar com o Google`,priv:`Privacidade`,x:`Fechar`,who:`Conectado: `,ok:`Progresso salvo`,off:`Sem conexão. Seu progresso fica aqui e será enviado depois.`,out:`Sair da conta`,del:`Excluir minha conta`,dq:`Excluir sua conta e todo o progresso, em todo lugar? Não dá para desfazer.`,dy:`Sim, excluir tudo`,no:`Cancelar`,iq:`Esta conta já tem progresso. Adicionar também o deste aparelho?`,iy:`Sim, adicionar`,in:`Não, não é meu`,err:`Não deu certo. Tente mais tarde.`,gone:`Conta excluída.`,late:`Você saiu. O que falta enviar vai na próxima vez que você entrar aqui.`,nt:`Escolha seu nome`,np:`É o nome que os outros vão ver no ranking. Não use seu nome real.`,nr:`De 3 a 15 caracteres: letras sem acento, números e _. Você poderá mudar em 30 dias.`,nl:`Seu nome de usuário`,na:`Outro nome`,ng:`Usar este nome`,nm:`Mudar de nome`,n0:`Verificando...`,n1:`Este nome está livre`,n2:`Este nome já existe`,n3:`Este nome não é permitido. Tente outro.`,n4:`Use de 3 a 15 caracteres: letras sem acento, números e _`,n5:`Não dá para verificar agora. Tente mais tarde.`,nd:`Você poderá mudar de nome a partir de #.`,og:`OG nº @ de 100`,o1:`Você é OG nº @!`,o2:`Seu gorro espera por você no seu avatar.`,o3:`Ver meu gorro`}};
 const T=()=>TXT[G.lang()]||TXT.en;
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}},has:k=>{try{return localStorage.getItem(k)!=null}catch{return false}}};
 const uuid=G.uuid;
@@ -33,14 +33,14 @@ const partie=(sv,l,p)=>{const q=clone({...p,sid:p.sid||sv.id+l+p.day});delete q.
 const journal=(a,b)=>{const o={...a};for(const[d,s]of Object.entries(b||{}))if(+d>=0&&Number.isFinite(s))o[d]=Math.max(o[d]||0,s);return o};
 // Note l'heure de chaque changement d'avatar : le choix le plus récent gagne
 const dateAv=sv=>{if(sv.av&&sv.av!==sv.avt?.[0])sv.avt=[sv.av,sv.avt?Date.now():sv.av===AV0?0:1]};
-const progres=sv=>({b:sv.b||{},streak:sv.streak||0,sd:sv.sd??null,st:propre(sv),log:sv.log||{},avt:sv.avt,...(sv.j?{}:{q:sv.q||[]})});
+const progres=sv=>({b:sv.b||{},streak:sv.streak||0,sd:sv.sd??null,st:propre(sv),log:sv.log||{},avt:sv.avt,...(sv.j?{}:{q:sv.q||[]}),...(sv.ogv?{ogv:1}:{})});
 const empreinte=o=>{const s=JSON.stringify(o);let h=5381;for(let i=0;i<s.length;i++)h=h*33+s.charCodeAt(i)|0;return s.length+'.'+h};
 const attente=sv=>{dateAv(sv);return!!sv.cq?.length||empreinte(progres(sv))!==sv.vu};
 // Remplit la file avec les dernières parties gardées sur l'appareil. La première jouée du jour passe devant : une seule comptera.
 const file=sv=>{sv.cq||=[];for(const[l,p]of Object.entries(sv.d||{}))if(p?.day!=null&&p.hist){p.sid||=sv.id+l+p.day;if(!sv.cq.some(x=>x.lang===l&&x.day===p.day))sv.cq.push(partie(sv,l,p))}sv.cq.sort((x,y)=>x.day-y.day||y.c-x.c)};
 
 // --- Client Supabase, chargé seulement si un compte est utilisé
-let db=null,dbP=null,user=null,etat='',ask=null,msg='';
+let db=null,dbP=null,user=null,etat='',ask=null,msg='',og1=0;
 const client=()=>dbP||=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='supabase.js?v=2.121.0';s.onload=()=>{
  db=window.supabase.createClient(COMPTES.url,COMPTES.key,{auth:{flowType:'pkce',storageKey:SES,detectSessionInUrl:false},global:{fetch:(u,o={})=>fetch(u,o.signal?o:{...o,signal:AbortSignal.timeout(8000)})}});
  // Pas d'appel Supabase dans ce rappel : on sort d'abord de la fonction
@@ -94,7 +94,7 @@ async function recoit(sv){
  const[rows,dates,parties]=await Promise.all([lignes(),lire(db.from('comptes_parties').select('day').order('day',{ascending:false}).limit(1000)),lire(db.from('comptes_parties').select('lang,day,partie').in('day',[j-1,j,j+1]).order('cree'))]);
  const autres=rows.filter(r=>r.sauvegarde!==sv.id),a=autres.reduce((s,r)=>cumul(s,r.progres.st),{});
  sv.st=cumul(propre(sv),a);sv.a=a;recoitAura(sv,autres);
- for(const{progres:p}of autres)sv.b=records(sv.b,p.b);
+ for(const{progres:p}of autres)sv.b=records(sv.b,p.b);if(rows.some(r=>r.progres.ogv))sv.ogv=1;
  const s=serie([...suite(sv),...rows.flatMap(r=>suite(r.progres)),...dates.map(x=>[x.day,x.day])]);if(s){sv.sd=s[1];sv.streak=s[1]-s[0]+1}
  sv.jj=[...new Set(dates.map(x=>x.day))];sv.jp={};for(const x of parties)if(!sv.jp[x.day])retient(sv,x.day,x);
 }
@@ -117,6 +117,10 @@ async function lisNom(){const sv=G.get();if(!user||sv.u!==user.id)return;
  demandeNom()}
 // L'écran attend l'accueil et la fin des autres questions. Après une panne, il laisse jouer jusqu'au prochain chargement.
 const demandeNom=()=>{if(sansNom&&!plusTard&&!ask&&vu1==='home'&&G.get().u&&!$('cpn').open){$('cpd').close();ouvreNom(true)}};
+// « Tu es OG n° 12 ! » : une seule fois par compte, sur l'accueil et jamais pendant une partie. « Déjà vu » (ogv) part avec le progrès, pour les autres appareils :
+// on attend donc d'avoir reçu le leur (etat).
+const annonce=()=>{const sv=G.get(),n=G.og?.();if(!n||sv.ogv||etat!=='ok'||!user||sv.u!==user.id||ask||sansNom||!G.libre()||document.hidden||document.querySelector('dialog[open]'))return;
+ sv.ogv=1;G.store();msg='';conf=false;og1=n;ouvre()};
 const MOTS=[['Turbo','Mega','Super','Ninja','Cosmo','Pixel','Disco','Funky','Zippy','Happy','Lucky','Jumbo','Robo','Magic'],['Panda','Koala','Taco','Mango','Banana','Pizza','Lama','Gecko','Dino','Yeti','Kiwi','Robot','Donut','Zebra','Cactus','Avocado','Samurai','Dragon','Waffle','Pickle']];
 const hasard=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,nomHasard=()=>MOTS[0][hasard(14)]+MOTS[1][hasard(20)]+(10+hasard(90));
 const verifie=n=>lire(db.rpc('pseudo_verifie',{n}));
@@ -137,7 +141,7 @@ function ouvreNom(premier){
  f.onsubmit=async e=>{e.preventDefault();if(ok.disabled||!bon())return;const k=++essai,uid=user?.id;ok.disabled=true;dit('n0');
   try{const r=await lire(db.rpc('pseudo_choisir',{n:i.value})),sv=G.get();if(sv.u!==uid)return;
    if(r.nom){sv.nom=[r.nom,r.change];sansNom=false;G.store()}
-   if(r.etat==='ok'||r.etat==='attente'){d.close();vue();if(SUIVI.url&&sv.j)G.push();G.rang();return}
+   if(r.etat==='ok'||r.etat==='attente'){d.close();vue();/* la base vient peut-être de donner une place OG */if(SUIVI.url)G.push();G.rang();return}
    if(k===essai)dit(r.etat==='pris'?'n2':'n3','non')}
   catch(e){if(e?.code==='23503'){sansNom=false;d.close();disparu();return}if(k===essai){ok.disabled=false;panne()}}};
  const l=el('label',t.nl);l.append(i);f.append(l,m,ok,autre);
@@ -215,7 +219,7 @@ const priv=()=>el('a',T().priv,{href:'confidentialite.html?lang='+G.lang(),class
 let conf=false;
 const ouvre=()=>{vue();const d=$('cpd');if(!d.open)d.showModal();regardeDev()};
 function vue(v){
- if(v){vu1=v;if(v==='home'&&sansNom)setTimeout(demandeNom,0)}
+ if(v){vu1=v;if(v==='home')setTimeout(sansNom?demandeNom:annonce,0)}
  const t=T(),sv=G.get(),on=!!(user||sv.u);dateAv(sv);
  // Un avatar changé ou un classement rejoint part au retour à l'accueil. Après une panne, on attend la prochaine relance.
  if(v==='home'&&user&&sv.u&&etat==='ok'&&!cours&&attente(sv))setTimeout(synchro,0);
@@ -224,21 +228,23 @@ function vue(v){
  const e=$('cpe');e.hidden=on;if(!on)e.replaceChildren(el('b',t.t),el('p',t.p,{className:'small'}),google(),priv());
  const d=$('cpd'),h=el('h2',on?t.c:t.t,{id:'cph'}),x=[h],ferme=()=>el('button',t.x,{onclick:()=>d.close()}),s=x=>el('p',x,{className:'small'});
  if(ask)x.push(el('p',t.iq),el('button',t.iy,{className:'main',onclick:()=>{ask(true);d.close()}}),el('button',t.in,{onclick:()=>{ask(false);d.close()}}));
+ else if(on&&og1){h.textContent=t.o1.replace('@',og1);x.push(el('p',t.o2),el('button',t.o3,{className:'main',onclick:()=>{d.close();G.tuque()}}),ferme())}
  else if(on&&conf)x.push(el('p',t.dq),el('button',t.dy,{style:'background:#d3123f;color:#fff',onclick:e=>{e.currentTarget.disabled=true;supprime()}}),el('button',t.no,{onclick:()=>{conf=false;msg='';vue()}}));
- else if(on){if(sv.nom)x.push(s(t.who+'\u2068'+sv.nom[0]+'\u2069'));if(user&&(sv.nom||sansNom)){const le=sv.nom?Date.parse(sv.nom[1])+2592e6:0;x.push(le>Date.now()?s(t.nd.replace('#',new Date(le).toLocaleDateString(G.lang(),{day:'numeric',month:'long',year:'numeric'}))):el('button',sv.nom?t.nm:t.nt,{onclick:()=>{d.close();ouvreNom(false)}}))}
+ else if(on){if(sv.nom)x.push(s(t.who+'\u2068'+sv.nom[0]+'\u2069'));if(user&&G.og?.())x.push(el('p',t.og.replace('@',G.og()),{id:'cpo'}));if(user&&(sv.nom||sansNom)){const le=sv.nom?Date.parse(sv.nom[1])+2592e6:0;x.push(le>Date.now()?s(t.nd.replace('#',new Date(le).toLocaleDateString(G.lang(),{day:'numeric',month:'long',year:'numeric'}))):el('button',sv.nom?t.nm:t.nt,{onclick:()=>{d.close();ouvreNom(false)}}))}
   const m=etat==='ok'&&!attente(sv)?t.ok:etat==='off'||!navigator.onLine?t.off:'...';x.push(s(m),el('button',t.out,{onclick:e=>{e.currentTarget.disabled=true;sort()}}));if(user)x.push(el('button',t.del,{onclick:()=>{conf=true;msg='';vue()}}));
   if(user&&droit===user.id)x.push(el('button','Stats',{id:'cps',lang:'fr',dir:'ltr',onclick:()=>{d.close();ouvreStats()}}),el('button',G.dev?'Mode dev : désactiver':'Mode dev : activer',{id:'cpm',lang:'fr',dir:'ltr',onclick:()=>G.modeDev(G.dev?'':user.id)}));
   x.push(priv(),ferme())}
  else x.push(el('p',t.p),google(),priv(),ferme());
  if(msg)x.splice(1,0,el('p',msg,{role:'status'}));
  d.replaceChildren(...x);if(d.open)regardeDev()}
-$('cpb').onclick=()=>{msg='';conf=false;ouvre()};
+$('cpb').onclick=()=>{msg='';conf=false;og1=0;ouvre()};
+$('cpd').addEventListener('close',()=>{if(og1){og1=0;vue();synchro()}else setTimeout(annonce,0)});
 // La question d'import attend une vraie réponse
 $('cpd').addEventListener('cancel',e=>{if(ask)e.preventDefault()});
 
 // Au premier choix, la touche Échap ne ferme pas l'écran
 $('cpn').addEventListener('cancel',e=>{if($('cpn').dataset.p)e.preventDefault()});
-$('cpn').addEventListener('close',()=>{essai++;setTimeout(demandeNom,0)});
+$('cpn').addEventListener('close',()=>{essai++;setTimeout(sansNom?demandeNom:annonce,0)});
 
 // --- Branchements avec le jeu
 G.vue=vue;
@@ -249,7 +255,7 @@ const site=u=>u.replace(/\/$/,'');
 G.jeton=async()=>{if(!db||!user||G.get().u!==user.id||site(SUIVI.url)!==site(COMPTES.url))return null;return(await db.auth.getSession()).data.session?.access_token||null};
 G.nom=()=>G.get().u?G.get().nom?.[0]:undefined;
 G.titre=()=>G.get().u?T().nt:T().c;
-G.ouvre=()=>{msg='';conf=false;if(G.get().u&&sansNom)ouvreNom(false);else ouvre()};
+G.ouvre=()=>{msg='';conf=false;og1=0;if(G.get().u&&sansNom)ouvreNom(false);else ouvre()};
 // Une réponse encore cherchée sur le web peut ajouter des points juste après la fin. On attend sa réponse (cherche), 7 s au plus,
 // pour que le score enregistré soit celui affiché. La partie est déjà dans la file : rien n'est perdu si la page se ferme.
 G.fin=(l,p,cherche)=>{const sv=G.get();p.sid=sv.id+l+p.day;if(!sv.u)return;(sv.cq||=[]).push(partie(sv,l,p));
