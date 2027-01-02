@@ -81,7 +81,8 @@ Si tu changes un de ces fichiers, change son `?v=` dans `index.html`, `aide.html
 | `classements.sql` | Passage de l'ancien classement aux trois classements, seulement si `suivi.sql` a été lancé avant le 1er janvier 2027 |
 | `badge-dev.sql` | Badge DEV et liasse de billets, seulement si `suivi.sql` a été lancé avant le badge. À relancer si `classements.sql` est relancé |
 | `numeros.sql` | Questions au-delà du numéro 99, seulement si `suivi.sql` a été lancé avant les semaines |
-| `securite.sql` | Protections contre les faux scores, les envois en masse et les tricheurs masqués. À lancer après tous les autres, sauf `stats.sql`, et à relancer chaque fois que l'un d'eux est relancé |
+| `securite.sql` | Protections contre les faux scores, les envois en masse et les tricheurs masqués. À lancer après tous les autres, sauf `badge-og.sql` et `stats.sql`, et à relancer chaque fois que l'un d'eux est relancé, toujours suivi de `badge-og.sql` |
+| `badge-og.sql` | Badge OG et tuque OG des 100 premiers joueurs, à lancer juste après `securite.sql`, et à relancer chaque fois que `securite.sql` est relancé |
 | `stats.sql` | Totaux anonymes de la page Stats et leur lecture réservée aux développeurs, à lancer après `securite.sql`. Rien à refaire si un autre fichier est relancé |
 | `tableau.js` | Page Stats, chargée seulement quand un développeur l'ouvre |
 | `game.js` | Règles, jauge, scores, animation de la foule et compteurs anonymes (`mesure`) |
@@ -115,11 +116,14 @@ node outils/semaine.mjs teste 2027-01-04      teste les 7 jours dans les 4 langu
 
 1. Crée un projet gratuit sur supabase.com.
 2. Dans **SQL Editor**, colle le contenu de `suivi.sql`, puis **Run**.
-3. Fais pareil avec `securite.sql`, toujours après les autres, puis avec `stats.sql` pour la page Stats. La requête à la fin de chaque fichier vérifie que tout est en place.
+3. Fais pareil avec `securite.sql`, puis `badge-og.sql`, puis `stats.sql` pour la page Stats. La requête à la fin de chaque fichier vérifie que tout est en place.
 4. Dans `config.js`, `SUIVI` reprend l'adresse et la clé publique de `COMPTES`. Ne mets jamais la clé `service_role` ou secrète.
 
 Ce suivi des réponses n'enregistre que des compteurs anonymes par question et par réponse, et les mots refusés. Seuls les joueurs connectés le font avancer : chaque question compte une fois par jour et par compte. Pour cela, la table `envois` garde une ligne par compte, avec les questions déjà comptées dans la journée.
 Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et scores, seulement pour les joueurs connectés qui choisissent d'y entrer. Il faut donc le même projet Supabase dans `SUIVI` et `COMPTES`, avec `comptes.sql`, `pseudos.sql` et `developpeurs.sql` déjà lancés.
+
+**Ordre pour une nouvelle installation** : `comptes.sql`, `partie-unique.sql`, `pseudos.sql`, `developpeurs.sql`, `suivi.sql`, `securite.sql`, `badge-og.sql`, `stats.sql`.
+**Si tu relances un fichier plus tard** : relance ensuite `securite.sql`, puis `badge-og.sql`. Seuls `stats.sql` et `badge-og.sql` se relancent seuls. Sans `badge-og.sql` à la fin, le badge OG disparaît et un OG qui ouvre le jeu perd sa tuque. Son numéro reste gardé, mais il devra remettre sa tuque.
 
 ### Classements et jetons
 
@@ -139,6 +143,17 @@ Le même fichier crée les classements mondiaux : nom d'utilisateur, avatar et s
 3. Mets l'adresse du projet et sa clé « publishable » dans `COMPTES`, dans `config.js`. Jamais la clé secrète.
 
 Le jeu reste jouable sans compte. L'avatar, l'aura totale et la place au classement suivent le compte. Chaque compte a un seul nom d'utilisateur, modifiable une fois tous les 30 jours et utilisé par le classement. Pour retirer un nom déplacé, efface sa ligne dans la table `pseudos` : le joueur devra en choisir un autre. Le suivi mondial (`SUIVI`) peut être coupé à part : ses statistiques anonymes et les mots refusés sont décrits dans `confidentialite.html`.
+
+## Les 100 premiers joueurs (OG)
+
+Les 100 premiers joueurs qui ont un compte et un nom gardent pour toujours un badge OG doré au classement et la **tuque OG** (chapeau `2-16`, jamais en vente). Tout est dans `badge-og.sql`.
+
+- **Qui** : au premier lancement, les comptes qui ont déjà un nom, du plus ancien au plus récent. Ensuite, chaque compte qui choisit son premier nom, tant qu'il reste une place. Changer de nom ou le perdre ne change rien.
+- **Numéro** : de 1 à 100, jamais redonné, même si le compte est supprimé. Seul le joueur voit le sien, dans le menu **Compte**. Le classement dit seulement vrai ou faux pour chaque ligne.
+- **Développeurs** : ils ne prennent pas de place et gardent le badge DEV, mais ils peuvent porter la tuque.
+- **Triche** : la base décide seule qui est OG. Elle retire la tuque de l'avatar des autres et refuse son achat.
+- **Une panne OG ne bloque jamais un nom** : le nom est gardé, mais le compte n'a pas de place. La vérification à la fin du fichier compte ces oublis (`oublies`), et la dernière ligne du fichier explique comment en réparer un.
+- **Un objet réservé de plus** : ajoute-le à `permis` dans `avatar.js`, à `avatar_permis` et à `acheter` dans la base.
 
 ## Page Stats
 
@@ -181,6 +196,7 @@ Les comptes de cette table ont aussi, dans le vrai jeu :
 
 - **Le badge DEV** à côté de leur nom, dans les trois classements. La base envoie seulement vrai ou faux pour chaque ligne.
 - **La liasse de billets** (tenue `5-7`), gratuite dans leur boutique. Les autres ne la voient pas et ne peuvent pas l'acheter. La base la retire de l'avatar de tout autre compte.
+- **La tuque OG** (chapeau `2-16`), sans prendre une des 100 places.
 
 Ils ont aussi la page Stats. Effacer une ligne de la table retire le mode, le badge, la liasse et la page Stats.
 

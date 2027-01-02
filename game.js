@@ -343,21 +343,23 @@ $('part').addEventListener('click',()=>{if(!ancienne())mesure(S,'partage')});
 const rpcJ=async(f,p)=>{const t=await window.AURACOMPTES?.jeton?.();if(sv.u&&!t)throw 0;return rpc(f,{p},t?{headers:{'content-type':'application/json',apikey:SUIVI.key,authorization:'Bearer '+t}}:{})};
 // Développeur : la base le dit dans sa réponse (dev). Il a le badge DEV au classement et la liasse de billets dans la boutique.
 const estDev=()=>DEV||BD?.dev===true;
+// OG : un des 100 premiers joueurs (badge-og.sql). og = son numéro, donné par la base à lui seul. Absent tant que ce fichier n'est pas lancé, et pour un développeur.
+const numOG=()=>!DEV&&BD?.og>0?BD.og:0;
 const coin=n=>{const s=el('span','coin',fmt(n));s.title=TX[L].coins;return s};
 // BD : réponse de classement() (suivi.sql), soit le classement de tout le temps, plus jour, hier et semaine. gains : journées payées à montrer une fois.
 let BD=null,bdS='',counted=null,bye=0,onglet='jour',veille=false,gains=null;
 // On envoie les 30 derniers jours joués, pas seulement ceux en attente : après un départ ou sur un autre appareil, sv.q peut être vide.
 // La base ne compte jamais deux fois le même jour.
 // Une partie pas encore reçue par le compte attend : elle est peut-être un doublon. comptes.js relance alors le classement après l'envoi.
-async function push(entrer){const moi=sv,dv=estDev();bdS='load';if(S.v==='rank')show();if(!DEV&&sv.cq?.length){await window.AURACOMPTES?.envoie?.();if(sv!==moi)return push()}
+async function push(entrer){const moi=sv,dv=estDev(),og=numOG();bdS='load';if(S.v==='rank')show();if(!DEV&&sv.cq?.length){await window.AURACOMPTES?.envoie?.();if(sv!==moi)return push()}
  const q=Object.entries({...sv.log,...Object.fromEntries(sv.q)}).map(([d,s])=>[+d,s]).filter(([d])=>DEV||!sv.cq?.some(x=>x.day===d)).sort((a,b)=>a[0]-b[0]).slice(-30);
  try{if(DEV)BD=demo();else{const b=await rpcJ('classement',sv.u?{entrer:!!entrer,av:sv.av,q,j:dayNo(),...(sv.gvu!=null?{vu:sv.gvu}:{})}:{j:dayNo()});if(sv!==moi)return push();BD=b;
    if(b.moi){sv.j=1;sv.pc=b.moi.pieces;sv.own=b.moi.achats||[];delete sv.won;if(b.moi.av)sv.av=avOk(b.moi.av).join('-');sv.tot=b.moi.total;const m=Math.max(-1,...q.map(x=>x[0]));const late=sv.q.filter(x=>x[0]>m);sv.q=late;sv.tot+=late.reduce((s,x)=>s+x[1],0);store()}else if(sv.j){delete sv.j;store()}
-   const z=sansReserve(sv.av);if(!estDev()&&z!==avOk(sv.av).join('-')){sv.av=z;store()}}
+   const z=sansReserve(sv.av,estDev(),numOG());if(z!==avOk(sv.av).join('-')){sv.av=z;store()}}
    const g=(BD.moi?.gains||[]).filter(z=>z[0]>(sv.gvu??-1));if(g.length)gains={l:g};
   bdS=''}catch{bdS=SUIVI.url?'net':'soon'}
- if(['rank','end','home'].includes(S.v)||S.v==='skin'&&dv!==estDev())show()}
-// Mode développeur : faux joueurs, clairement nommés, pour voir les écrans remplis. Ils n'ont jamais la liasse ni le badge.
+ if(['rank','end','home'].includes(S.v)||S.v==='skin'&&(dv!==estDev()||og!==numOG()))show()}
+// Mode développeur : faux joueurs, clairement nommés, pour voir les écrans remplis. Ils n'ont jamais la liasse, la tuque OG ni un badge.
 const demo=()=>{const r=rng(7),d=dayNo(),toi=TX[L].you;
  const faux=(n,max,score,paie)=>{const t=Array.from({length:n},(_,i)=>['Test '+(i+1),sansReserve(LOCK.map(l=>r()*l.length|0).join('-')),Math.round(max/(i+2)/100)*100]);if(score!=null)t.push([toi,sv.av,score]);t.sort((a,b)=>b[2]-a[2]);
   t.forEach((x,i)=>{x[3]=i&&t[i-1][2]===x[2]?t[i-1][3]:i+1;if(paie)x[4]=GAIN(x[3]);x[5]=x[0]===toi});return{n:t.length,top:t.slice(0,99),moi:t.find(x=>x[0]===toi)?.slice(2)||null}};
@@ -369,11 +371,11 @@ function showGains(){const g=$('gn');g.hidden=S.v!=='home'||!gains;
  if(g.hidden){if(gains?.vu&&!BUREAU.garde(faite(dayNo())))gains=null;return}
  const x=TX[L],[[d,r]]=gains.l,n=fmt(gains.l.reduce((s,z)=>s+z[2],0));g.textContent=gains.l.length>1?x.wons(fmt(gains.l.length),n):x.won(d===dayNo()-1?x.hier:maj(quand(d,{weekday:'long'})),fmt(r),n);
  if(!gains.vu&&!document.hidden){gains.vu=1;sv.gvu=gains.l.at(-1)[0];store();setTimeout(()=>push(),0)}}
-// Le badge flashe 3 fois quand on ouvre un classement, puis reste allumé. Si la liste est refaite entre-temps, il continue où il en était.
+// Le badge flashe 3 fois quand on ouvre un classement, puis reste allumé (OG : un reflet passe 3 fois). Si la liste est refaite entre-temps, il continue où il en était.
 let flashe='',debutF=0;
-function showRank(){const x=TX[L],m=BD?.moi,auj=onglet==='jour',tout=onglet==='tout',b=tout?BD&&{n:BD.n,top:BD.top,moi:m&&[m.total,m.rang,null,estDev()]}:BD?.[auj&&veille?'hier':onglet],prov=b?.etat==='provisoire';
+function showRank(){const x=TX[L],m=BD?.moi,auj=onglet==='jour',tout=onglet==='tout',b=tout?BD&&{n:BD.n,top:BD.top,moi:m&&[m.total,m.rang,null,estDev(),!!numOG()]}:BD?.[auj&&veille?'hier':onglet],prov=b?.etat==='provisoire';
  // Une ligne : nom, avatar, score, place et jetons. Tant que la journée n'est pas fermée, les jetons sont un gain possible.
- const row=([n,a,t,i,g,dv],me)=>{const l=el('li',me?'me':i<4?'p'+i:''),nom=el('span','',n);if(dv===true)nom.append(' ',el('i','dv','DEV'));l.append(el('b','',fmt(i)),BUREAU.av(a,40,44,.38,.4),nom,el('b','',fmt(t)));if(g){const c=coin(g);c.textContent='+'+fmt(g);if(prov){c.classList.add('pos');c.title=x.poss}l.append(c)}return l};
+ const row=([n,a,t,i,g,dv,og],me)=>{const l=el('li',me?'me':i<4?'p'+i:''),nom=el('span','',n);if(dv===true)nom.append(' ',el('i','dv','DEV'));else if(og===true)nom.append(' ',el('i','dv og','OG'));l.append(el('b','',fmt(i)),BUREAU.av(a,40,44,.38,.4),nom,el('b','',fmt(t)));if(g){const c=coin(g);c.textContent='+'+fmt(g);if(prov){c.classList.add('pos');c.title=x.poss}l.append(c)}return l};
  $('lbt').textContent=x.lb;[...$('lbo').children].forEach((t,i)=>{t.textContent=x.tabs[i];t.setAttribute('aria-pressed',t.dataset.v===onglet)});
  $('lbh').hidden=!auj;$('lbh').textContent=veille?x.va:x.vh;
  const d=b?.d??dayNo()-veille,lu=dayNo()-jour(dayNo());$('lbd').hidden=tout;$('lbd').textContent=auj?(veille?x.hier+'  •  ':'')+maj(quand(d,{weekday:'long'})):x.du(quand(lu),quand(lu+6));
@@ -382,7 +384,7 @@ function showRank(){const x=TX[L],m=BD?.moi,auj=onglet==='jour',tout=onglet==='t
  // Inscrit mais sans place : dire pourquoi
  const j=auj?d:dayNo(),mien=sv.log[j]??sv.jp?.[j]?.score,note=!m||!b||b.moi?'':mien==null?veille?'':x.jouer:mien===0?x.zero:b.etat==='payee'?x.tard:'';$('lbn').textContent=note;$('lbn').hidden=!note;
  $('lbr').textContent=auj?x.rj(fmt(GAIN(1)),fmt(GAIN(51))):tout?x.rule:x.rs;
- const top=b?.top||[],rows=top.map((t,i)=>row([t[0],t[1],t[2],t[3]??i+1,t[4],t[5]],!!m&&t[0]===m.nom));if(b?.moi&&!top.some(t=>t[0]===m.nom))rows.push(el('li','gap','...'),row([m.nom,sv.av,...b.moi],1));$('lbl').replaceChildren(...rows);
+ const top=b?.top||[],rows=top.map((t,i)=>row([t[0],t[1],t[2],t[3]??i+1,t[4],t[5],t[6]],!!m&&t[0]===m.nom));if(b?.moi&&!top.some(t=>t[0]===m.nom))rows.push(el('li','gap','...'),row([m.nom,sv.av,...b.moi],1));$('lbl').replaceChildren(...rows);
  if($('lbl').querySelector('.dv')){const v=onglet+veille,t=performance.now();if(flashe!==v){flashe=v;debutF=t}$('lbl').style.setProperty('--dv',Math.round(debutF-t)+'ms')}
  const msg=bdS==='load'&&!BD?x.load:bdS==='soon'?x.soon:bdS==='net'||BD&&!b?x.net:DEV?x.test:b&&!top.length?veille?x.vide:x.empty:'';$('lbs').textContent=msg;$('lbs').hidden=!msg;
  const C=window.AURACOMPTES,nom=C?.nom?.(),ask=!DEV&&!!SUIVI.url&&BD&&!sv.j&&!!C?.ouvre;$('jf').hidden=!ask;if(ask){$('jt').textContent=nom?x.join(nom):sv.u?'':x.conn;$('jg').textContent=nom?x.go:C.titre()}
@@ -391,7 +393,7 @@ const cat=c=>TX[L].cat[c]||TX[L].out;let tryOn=null;
 async function buy(id,prix,av){$('skbuy').hidden=true;
  try{if(DEV){sv.pc-=prix;sv.own=[...sv.own,id]}else{const r=await rpcJ('acheter',{item:id});if(!r?.ok)throw 0;sv.pc=r.pieces;sv.own=r.achats}SON.joue('piece');sv.av=av;tryOn=null;store();$('skn').textContent='';show()}catch{$('skn').textContent=TX[L].net}}
 function showSkin(){const x=TX[L],v=avOk(sv.av);$('skt').textContent=x.av;$('skm').replaceChildren(x.tot+fmt(sv.tot),coin(sv.pc));$('skb').textContent=x.back;
- $('skc').replaceChildren(...LOCK.map((l,c)=>{const f=el('fieldset');f.append(el('legend','',cat(c)),...l.map((need,i)=>{if(c+'-'+i===RESERVE&&!estDev())return'';const w=[...v];w[c]=i;const id=c+'-'+i,prix=sv.own.includes(id)?0:COST[id]||0,b=el('button',v[c]===i?'sel':''),no=sv.tot<need||prix;b.type='button';b.setAttribute('aria-pressed',v[c]===i);b.setAttribute('aria-label',cat(c)+' '+(i+1)+(prix?', '+fmt(prix)+' '+x.coins:no?', '+x.need.replace('#',fmt(need)):''));
+ $('skc').replaceChildren(...LOCK.map((l,c)=>{const f=el('fieldset');f.append(el('legend','',cat(c)),...l.map((need,i)=>{const id=c+'-'+i;if(!permis(id,estDev(),numOG()))return'';const w=[...v];w[c]=i;const prix=sv.own.includes(id)?0:COST[id]||0,b=el('button',v[c]===i?'sel':''),no=sv.tot<need||prix;b.type='button';if(id===TUQUE)b.id='tuq';b.setAttribute('aria-pressed',v[c]===i);b.setAttribute('aria-label',cat(c)+' '+(i+1)+(prix?', '+fmt(prix)+' '+x.coins:no?', '+x.need.replace('#',fmt(need)):''));
    if(c<2&&!BUREAU.neuf()){const s=el('i');s.style.background=SKIN[i];b.append(s)}else{b.append(BUREAU.av(w.join('-'),52,58,.5,.86));if(prix)b.append(coin(prix));else if(no)b.append(el('small','',fmt(need)))}
    if(no)b.className=prix?'pay':'no';b.onclick=()=>{$('skbuy').hidden=true;tryOn=null;if(prix){tryOn=w.join('-');const ok=sv.pc>=prix;$('skn').textContent=DEV||SUIVI.url?ok?'':x.miss.replace('#',fmt(prix-sv.pc)):x.cshop;if(ok){$('skbuy').hidden=false;$('skbuy').textContent=BUREAU.achat(x.buy,L).replace('#',fmt(prix));$('skbuy').onclick=()=>buy(id,prix,w.join('-'))}$('skp').scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});return}if(no){$('skn').textContent=x.need.replace('#',fmt(need));return}$('skn').textContent='';sv.av=w.join('-');store();const y=scrollY;showSkin();$('skc').children[c].querySelector('.sel').focus({preventScroll:true});scrollTo(0,y)};return b}));return f}));
  BUREAU.boutique({x,L,fmt,pc:sv.pc,porte:v,essai:()=>avOk(tryOn||sv.av)})}
@@ -407,7 +409,7 @@ $('lv').onclick=async()=>{if(!bye){bye=1;show();return}try{await rpcJ('quitter',
 const ac2=$('gav'),ag=ac2.getContext('2d');let aw=0,ah=0,aph=0,asy=1,avv=0,acool=0,asad=0;
 const avSize=()=>{const d=Math.min(devicePixelRatio||1,2);aw=ac2.clientWidth;ah=ac2.clientHeight;ac2.width=aw*d;ac2.height=ah*d;ag.setTransform(d,0,0,d,0,0)};avSize();new ResizeObserver(avSize).observe(ac2);
 // Hauteur affichée de la jauge : elle s'arrête un peu avant le haut pour laisser voir l'avatar écrasé
-const avK=()=>aw/BUREAU.jauge(),avH=()=>(avOk(sv.av)[2]?108:88)*avK(),cap=()=>ah?Math.min(100,100*(1-(avH()*.36+aw*.16+7)/ah)):100;
+const avK=()=>aw/BUREAU.jauge(),avH=()=>avHaut(sv.av)*avK(),cap=()=>ah?Math.min(100,100*(1-(avH()*.36+aw*.16+7)/ah)):100;
 function gaugeAv(dt){if(!aw)return;ag.clearRect(0,0,aw,ah);const k=avK(),H=avH(),top=ah*(1-Math.min(hype,cap())/100)+BUREAU.pied(),room=top-aw*.1;acool=Math.max(0,acool-dt);asad=Math.max(0,asad-dt);
  const want=Math.max(.34,Math.min(1,room/H));if(calm.matches)asy=want;else{avv+=((want-asy)*260-avv*15)*dt;asy=Math.max(.3,Math.min(1.1,asy+avv*dt))}asy=Math.min(asy,want+.06);
  aph=(aph+dt*(acool?2.1:1.5))%1;const flat=asy<.62,A=Math.max(0,Math.min((acool?62:34)*k,room-H));let up=0;
@@ -486,7 +488,7 @@ function loop(t){
  if(S.v==='play'){leak=Math.max(0,leak-dt);hype=Math.max(0,hype-(leak?LEAK:DRAIN)*dt);S.left-=dt;{const n=Math.max(0,Math.ceil(S.left));$('sec').textContent=$('bsec').textContent=n;if(n<6&&n>0&&n!==ticS)SON.joue('tic');ticS=n}if(hype<85)plein=0;$('bar').firstChild.style.width=Math.max(0,S.left/SEC*100)+'%';if(S.left<=0)finish()}
  const m=mult();const hh=Math.round(Math.min(hype,cap())*5)/5;if(hh!==lh){lh=hh;$('fill').style.transform='translateY('+(100-hh)+'%)'}$('gauge').className=leak&&S.v==='play'?'leak':'';const c=['home','rank','skin'].includes(S.v)||m===1?'':'l'+m;if(document.body.className!==c)document.body.className=c;if(m!==lm){$('mult').textContent='×'+(lm=m);$('mult').dataset.m=m}
  if(S.v==='end'){const d=new Date(),k=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d,x=S.day!=null?U().nx+Math.floor(k/36e5)+':'+String(Math.floor(k/6e4)%60).padStart(2,'0')+(sv.streak?'  •  '+U().streak(sv.streak):''):U().best+fmt(sv.b[L]||0);if(x!==cd||!$('cd').textContent)$('cd').textContent=cd=x;if(S.day!=null)BUREAU.reste(k)}
- drawCrowd(dt);gaugeAv(dt);if(S.v==='skin'){const c=$('skp'),d=Math.min(devicePixelRatio||1,2),[l,h,k]=BUREAU.grand();if(c.width!==Math.floor(l*d)){c.width=l*d;c.height=h*d}const z=c.getContext('2d');z.setTransform(d,0,0,d,0,0);z.clearRect(0,0,l,h);const w=calm.matches?0:Math.abs(Math.sin(t/330));drawAv(z,l/2,h,k,tryOn||sv.av,{arm:.3+w*.7,up:w*16-4})}requestAnimationFrame(loop);
+ drawCrowd(dt);gaugeAv(dt);if(S.v==='skin'){const c=$('skp'),d=Math.min(devicePixelRatio||1,2),[l,h,k]=BUREAU.grand();if(c.width!==Math.floor(l*d)){c.width=l*d;c.height=h*d}const z=c.getContext('2d');z.setTransform(d,0,0,d,0,0);z.clearRect(0,0,l,h);const w=calm.matches?0:Math.abs(Math.sin(t/330));const av=tryOn||sv.av;/* un chapeau très haut saute moins : il reste dans le cadre */drawAv(z,l/2,h,k,av,{arm:.3+w*.7,up:w*(avHaut(av)>108?13:16)-4})}requestAnimationFrame(loop);
 }
 if(inClaude&&window.claude.use)window.claude.use('sample').then(x=>{ask1=x;if(S.v==='home')show()}).catch(()=>{});
 $('ai').onclick=async()=>{if(aiOn){aiOn=false;show();return}$('ai').textContent='...';try{await ask1('Reply with OK.',{modelTier:'quick'});aiOn=true;show()}catch{$('ai').textContent=U().aino}};
@@ -503,8 +505,10 @@ else if(AVEC){
  let vrai={};if(DEVC){try{vrai=JSON.parse(localStorage.getItem('maxaura')||'{}')||{}}catch{}complete(vrai)}
  window.AURACOMPTES={today,uuid,lang:()=>L,dev:DEVC,modeDev,panneau,horsStats,...DEVC?
   {get:()=>vrai,set:o=>{vrai=o;complete(vrai)},store:()=>{try{localStorage.setItem('maxaura',JSON.stringify(vrai))}catch{}},show(){},push(){},rang(){}}:
-  {get:()=>sv,set:o=>{if(o.u!==sv.u){BD=gains=null;annule();if(S.revue!=null)S={v:'home'}}sv=o;fill();amorce();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid&&!ancienne())revoir(p,S.revue);else if(S.v==='home')show();else if(BUREAU.neuf())showCal()},push,rang:()=>{if(S.v==='rank')show()}}};
- const s=el('script');s.src='comptes.js?v=20270101b';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
+  {get:()=>sv,set:o=>{if(o.u!==sv.u){BD=gains=null;annule();if(S.revue!=null)S={v:'home'}}sv=o;fill();amorce();sons()},store,show:()=>{const p=sv.u&&S.v==='end'&&S.sid&&faite(S.day);if(p&&p.sid!==S.sid&&!ancienne())revoir(p,S.revue);else if(S.v==='home')show();else if(BUREAU.neuf())showCal()},push,rang:()=>{if(S.v==='rank')show()},
+   // OG : son numéro, et le chemin vers sa tuque. libre : l'accueil est affiché, sans partie qui commence ni calendrier ouvert.
+   og:numOG,libre:()=>S.v==='home'&&!attend&&!BUREAU.ouvert(),tuque(){$('oav').click();$('bk').querySelector('[data-c="2"]')?.click();$('tuq')?.focus()}}};
+ const s=el('script');s.src='comptes.js?v=20270101c';window.AURACOMPTES.charge=new Promise(r=>{s.onload=r;s.onerror=()=>{r();if(DEVC)modeDev()}});document.body.append(s)}
 const hot=window.claude?.hot;hot?.snapshot(()=>({S,L,hype,a:$('a').value}));
 BUREAU.change(()=>show());
 amorce();

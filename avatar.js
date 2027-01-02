@@ -2,15 +2,16 @@
 // Un avatar s'écrit "tête-corps-chapeau-yeux-bouche-tenue", par exemple "0-4-1-2-0-0".
 const SKIN=['#ffe500','#00d5ff','#ff9d3c','#ffffff','#ff8fc7','#7be36b','#b58cff','#ff2f5f','#f2c6a0','#8d5a3a'];
 // Aura totale demandée pour chaque élément (0 = libre dès le début)
-const LOCK=[SKIN.map(()=>0),SKIN.map(()=>0),[0,0,0,0,0,5e3,1e4,2e4,35e3,6e4,1e5,15e4,0,0,0,0],[0,0,0,5e3,15e3,3e4,5e4,12e4,0,0],[0,0,0,0,0,1e4,0,0],[0,0,8e3,0,0,0,0,0]];
-// La liasse de billets : gratuite pour les comptes de developpeurs.sql, cachée aux autres. La base (suivi.sql) la retire à qui n'y a pas droit.
-const RESERVE='5-7';
+const LOCK=[SKIN.map(()=>0),SKIN.map(()=>0),[0,0,0,0,0,5e3,1e4,2e4,35e3,6e4,1e5,15e4,0,0,0,0,0],[0,0,0,5e3,15e3,3e4,5e4,12e4,0,0],[0,0,0,0,0,1e4,0,0],[0,0,8e3,0,0,0,0,0]];
+// Jamais en vente, et cachés à ceux qui n'y ont pas droit. La liasse de billets : comptes de developpeurs.sql. La tuque OG : les 100 premiers joueurs (badge-og.sql) et les développeurs.
+// La base les retire de l'avatar de tous les autres.
+const LIASSE='5-7',TUQUE='2-16',permis=(id,dev,og)=>id===LIASSE?!!dev:id!==TUQUE||!!(dev||og);
 // Prix en jetons, "catégorie-numéro". Les mêmes prix sont dans suivi.sql et classements.sql (table prix).
 const COST={'5-3':100,'2-12':150,'3-8':200,'4-6':250,'2-13':350,'3-9':450,'5-4':600,'2-14':800,'4-7':1000,'5-5':1300,'5-6':1800,'2-15':2500};
 // Jetons gagnés selon la place finale du jour. Les mêmes gains sont dans suivi.sql et classements.sql (fonction jetons).
 const GAIN=r=>r<1?0:r===1?150:r===2?125:r===3?110:r<11?90:r<21?75:r<31?60:r<41?50:r<51?40:30;
 const avOk=s=>{const v=String(s||'').split('-').map(Number);return LOCK.map((l,i)=>v[i]>=0&&v[i]<l.length?v[i]|0:0)};
-const sansReserve=s=>avOk(s).map((x,i)=>i+'-'+x===RESERVE?0:x).join('-');
+const sansReserve=(s,dev,og)=>avOk(s).map((x,i)=>permis(i+'-'+x,dev,og)?x:0).join('-');
 // Origine : le milieu du bas du corps, coupé net. Hauteur sans chapeau : 86. o = {sx,sy,arm,mood,up} ; up étire le corps.
 function drawAv(g,x,y,k,look,o={}){
  const[c,b,h,e,m,f]=avOk(look),up=o.up||0,w=22*(1-Math.max(-.25,Math.min(.3,up/130))),mood=o.mood||'',sq=(o.sy??1)<.62,arm=o.arm??0,INK='#111',hy=-62;
@@ -72,7 +73,20 @@ function drawAv(g,x,y,k,look,o={}){
  if(h===13){P(()=>g.roundRect(-14,-108,28,34,3),'#333');P(()=>g.rect(-14,-86,28,7),'#d3123f');P(()=>g.roundRect(-25,-79,50,7,3),'#333')}
  if(h===14){P(()=>{g.moveTo(-31,-74);g.quadraticCurveTo(-26,-90,-14,-89);g.quadraticCurveTo(0,-112,14,-89);g.quadraticCurveTo(26,-90,31,-74);g.quadraticCurveTo(0,-84,-31,-74)},'#333');P(()=>g.arc(0,-91,4.5,0,7),'#fff',0);P(()=>g.rect(-2.5,-88,5,4),'#fff',0)}
  if(h===15){P(()=>{g.moveTo(-18,-76);g.lineTo(-23,-103);g.lineTo(-10,-91);g.lineTo(0,-110);g.lineTo(10,-91);g.lineTo(23,-103);g.lineTo(18,-76);g.closePath()},'#8fefff');for(const s of[-1,0,1])P(()=>{g.moveTo(s*10,-90);g.lineTo(s*10+4,-84);g.lineTo(s*10,-79);g.lineTo(s*10-4,-84);g.closePath()},'#fff',0)}
+ // Tuque OG : l'étoile monte jusqu'à 116 (TUQH), un peu plus haut que les autres chapeaux
+ if(h===16){g.translate(0,-6);
+  P(()=>{g.moveTo(-20,-74);g.quadraticCurveTo(-18,-97,0,-97);g.quadraticCurveTo(18,-97,20,-74);g.closePath()},'#ffc400');
+  g.lineWidth=2.6;g.strokeStyle='#ff7a00';for(const s of[-1,1])P(()=>{g.moveTo(s*8,-84);g.quadraticCurveTo(s*7,-90,s*4,-93)},0);
+  g.strokeStyle=INK;g.lineWidth=3.4;
+  P(()=>{for(let i=0;i<10;i++){const r=i%2?4.6:9.5,a=i*Math.PI/5-Math.PI/2;g[i?'lineTo':'moveTo'](Math.cos(a)*r,-98+Math.sin(a)*r)}g.closePath()},'#fff');
+  g.lineWidth=4;P(()=>g.roundRect(-25,-82,50,15,5),'#111');
+  g.strokeStyle='#ffe500';g.lineWidth=2.8;
+  P(()=>g.ellipse(-6.5,-74.5,4.3,4.2,0,0,7),0);
+  P(()=>{g.moveTo(10.2,-77.3);g.bezierCurveTo(7.5,-80,2.4,-78.6,2.4,-74.5);g.bezierCurveTo(2.4,-70.2,7.6,-69.2,10.4,-71.4);g.lineTo(10.4,-74);g.lineTo(7.4,-74)},0);
+  g.strokeStyle=INK;g.lineWidth=4}
  g.restore()}
+// Hauteur de l'avatar, chapeau compris
+const TUQH=116,avHaut=look=>{const h=avOk(look)[2];return h===16?TUQH:h?108:88};
 const avCanvas=(look,w,h,k)=>{const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';c.setAttribute('aria-hidden','true');const g=c.getContext('2d');g.scale(d,d);drawAv(g,w/2,h,k,look);return c};
 const TX={
 fr:{cal:'Calendrier',avant:'Semaine d’avant',apres:'Semaine d’après',close:'Fermer',today:'Aujourd’hui',coins:'jetons',day:'par jour',buy:'Acheter pour # jetons',miss:'Il te manque # jetons',cshop:'Les jetons arrivent avec le classement mondial.',tabs:['Aujourd’hui','Semaine','Tout le temps'],hier:'Hier',vh:'Voir hier',va:'Voir aujourd’hui',prov:(j,h)=>`Classement provisoire. Les jetons arrivent ${j} à ${h.replace(':',' h ').replace(' 00','')}.`,final:'Classement final. Les jetons sont versés.',sans:'Pas de jetons pour cette journée.',poss:'Gain possible',du:(a,b)=>`Du ${a} au ${b}`,sc:'Ton score : ',sem:'Ta semaine : ',jouer:'Joue la partie du jour pour avoir ta place.',zero:'Il faut plus de 0 aura pour avoir une place.',tard:'Score ou inscription arrivés après la fermeture : pas de jetons ce jour-là. Le score compte quand même pour la semaine et l’aura totale.',rj:(a,b)=>`Avec plus de 0 aura, ta place finale du jour donne des jetons : ${a} pour la 1re, ${b} à partir de la 51e. À égalité, même place et même gain.`,rs:'Total de tes parties, du lundi au dimanche.',won:(q,r,n)=>`${q} : ${r}${r==1?"re":"e"} place, +${n} jetons`,wons:(k,n)=>`${k} journées : +${n} jetons`,vide:'Personne ce jour-là.',out:'Tenue',lb:'Classement',av:'Mon avatar',tot:'Aura totale : ',rule:'La première partie de chaque jour s’ajoute à ton aura totale.',soon:'Le classement mondial ouvre bientôt. Ton aura compte déjà.',load:'Chargement...',net:'Le classement ne répond pas. Réessaie plus tard.',join:n=>`Tu entreras avec ton nom ${n}. Tout le monde verra ton nom, ton avatar et tes scores.`,conn:'Connecte-toi pour entrer dans le classement.',go:'Entrer',you:'Toi',place:(r,n)=>`${r}${r==1?"re":"e"} sur ${n}`,leave:'Quitter le classement',sure:'Appuie encore pour effacer ta place, tes jetons et tes achats',empty:'Personne pour l’instant. La première place est libre.',back:'Accueil',need:'À débloquer à # d’aura totale',cat:['Tête','Corps','Chapeau','Yeux','Bouche'],test:'Joueurs de test'},
